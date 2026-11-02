@@ -180,15 +180,26 @@ class HandoffTests(unittest.TestCase):
     def test_sampling_distribution_ranges_and_deadzone(self):
         torch.manual_seed(9)
         commands = sample_commands(30000, "cpu")
+        self.assertEqual(tuple(commands.shape), (30000, 3))
+        self.assertTrue(torch.isfinite(commands).all())
+
         nonzero = commands != 0
-        counts = nonzero.sum(-1)
-        self.assertAlmostEqual((counts == 0).float().mean().item(), .1, delta=.01)
-        self.assertAlmostEqual((counts == 3).float().mean().item(), .6, delta=.015)
+        stand = ~nonzero.any(dim=-1)
+        straight = nonzero[:, 0] & ~nonzero[:, 1] & ~nonzero[:, 2]
+        lateral = ~nonzero[:, 0] & nonzero[:, 1] & ~nonzero[:, 2]
+        yaw = ~nonzero[:, 0] & ~nonzero[:, 1] & nonzero[:, 2]
+        walking_turn = nonzero[:, 0] & ~nonzero[:, 1] & nonzero[:, 2]
+        categories = torch.stack((stand, straight, lateral, yaw, walking_turn))
+        self.assertTrue((categories.sum(dim=0) == 1).all())
+        for category, expected in zip(categories, (.2, .3, .1, .15, .25)):
+            self.assertAlmostEqual(category.float().mean().item(), expected, delta=.01)
+
         for axis, (low, high) in enumerate(((-.6, 1.2), (-.5, .5), (-.7, .7))):
             self.assertTrue(((commands[:, axis] >= low) & (commands[:, axis] <= high)).all())
-            specialist = (counts == 1) & nonzero[:, axis]
-            self.assertAlmostEqual(specialist.float().mean().item(), .1, delta=.01)
-            self.assertTrue((commands[specialist, axis].abs() >= .1 - 1e-7).all())
+            self.assertTrue((commands[nonzero[:, axis], axis].abs() >= .1 - 1e-7).all())
+        self.assertTrue((commands[walking_turn, 1] == 0).all())
+        self.assertTrue((commands[walking_turn][:, (0, 2)] != 0).all())
+        self.assertFalse(nonzero.all(dim=-1).any())
 
     def test_resampling_interval_and_stand_mode(self):
         state = HandoffState(1, "cpu", .02, HandoffSettings(
