@@ -37,27 +37,19 @@ class HandoffSettings:
 
 
 def sample_commands(count, device):
-    """velocity-tracking semantics: stand / axis specialists / moving mixed."""
+    """Sample stand, axis-specialist, or straight-and-turn commands."""
     ranges = ((-0.6, 1.2), (-0.5, 0.5), (-0.7, 0.7))
-    modes = torch.multinomial(torch.tensor([.1, .1, .1, .1, .6], device=device),
+    modes = torch.multinomial(torch.tensor([.2, .3, .1, .15, .25], device=device),
                               count, replacement=True)
     command = torch.zeros(count, 3, device=device)
     for axis, (low, high) in enumerate(ranges):
-        ids = (modes == axis + 1).nonzero().flatten()
+        active = modes == axis + 1
+        if axis in (0, 2):
+            active |= modes == 4
+        ids = active.nonzero().flatten()
         # Uniform over the union [low,-.1] U [.1,high], weighted by length.
         u = torch.rand(len(ids), device=device) * (high - low - .2)
         command[ids, axis] = torch.where(u < -.1 - low, low + u, low + u + .2)
-    remaining = (modes == 4).nonzero().flatten()
-    for _ in range(4):
-        if not len(remaining):
-            break
-        for axis, (low, high) in enumerate(ranges):
-            command[remaining, axis] = low + (high - low) * torch.rand(len(remaining), device=device)
-        moving = ((command[remaining, :2].norm(dim=-1) >= .1)
-                  | (command[remaining, 2].abs() >= .1))
-        remaining = remaining[~moving]
-    if len(remaining):
-        raise RuntimeError("Could not sample moving mixed commands in four retries")
     return command
 
 

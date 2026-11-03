@@ -180,15 +180,31 @@ class HandoffTests(unittest.TestCase):
     def test_sampling_distribution_ranges_and_deadzone(self):
         torch.manual_seed(9)
         commands = sample_commands(30000, "cpu")
+        self.assertEqual(tuple(commands.shape), (30000, 3))
+        self.assertTrue(torch.isfinite(commands).all())
+
         nonzero = commands != 0
-        counts = nonzero.sum(-1)
-        self.assertAlmostEqual((counts == 0).float().mean().item(), .1, delta=.01)
-        self.assertAlmostEqual((counts == 3).float().mean().item(), .6, delta=.015)
+        vx, vy, yaw = nonzero.unbind(dim=1)
+        categories = (
+            ~vx & ~vy & ~yaw,
+            vx & ~vy & ~yaw,
+            ~vx & vy & ~yaw,
+            ~vx & ~vy & yaw,
+            vx & ~vy & yaw,
+        )
+        for category, probability in zip(categories, (.2, .3, .1, .15, .25)):
+            self.assertAlmostEqual(category.float().mean().item(), probability, delta=.01)
+        self.assertTrue(torch.stack(categories).sum(dim=0).eq(1).all())
+        self.assertFalse((vx & vy & yaw).any())
+
         for axis, (low, high) in enumerate(((-.6, 1.2), (-.5, .5), (-.7, .7))):
             self.assertTrue(((commands[:, axis] >= low) & (commands[:, axis] <= high)).all())
-            specialist = (counts == 1) & nonzero[:, axis]
-            self.assertAlmostEqual(specialist.float().mean().item(), .1, delta=.01)
-            self.assertTrue((commands[specialist, axis].abs() >= .1 - 1e-7).all())
+            self.assertTrue((commands[nonzero[:, axis], axis].abs() >= .1 - 1e-7).all())
+
+        walking_yaw = categories[4]
+        self.assertTrue((commands[walking_yaw, 0] != 0).all())
+        self.assertTrue((commands[walking_yaw, 1] == 0).all())
+        self.assertTrue((commands[walking_yaw, 2] != 0).all())
 
     def test_resampling_interval_and_stand_mode(self):
         state = HandoffState(1, "cpu", .02, HandoffSettings(
