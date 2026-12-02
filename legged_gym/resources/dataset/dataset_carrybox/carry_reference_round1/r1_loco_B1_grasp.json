@@ -1,0 +1,213 @@
+{
+  "source": "legged_gym/resources/dataset/dataset_carrybox/loco_direction/B1_-_stand_to_walk_stageii.pt",
+  "source_sha256": "b5183955fe3766bc30901e66c650f3601daf4fd2969125acc5e73e2ba93064bd",
+  "source_frames": [
+    24,
+    342
+  ],
+  "source_fps": 60,
+  "category": "forward_start_stop",
+  "group": "local",
+  "conversion": "Root and all 12 leg joints unchanged; fixed template waist/arms; pelvis-relative box SE(3)",
+  "trim": {
+    "speed_threshold_m_s": 0.08,
+    "smoothing_frames": 21,
+    "transition_padding_frames": 24
+  },
+  "resampling": "none",
+  "ground_z_m": 0.0,
+  "ground_note": "Original world Z retained; penetration is audited, never corrected silently",
+  "file": "r1_loco_B1_grasp.pt",
+  "sha256": "3c5796be4bf15e0522a4c3fc78dda2a255fd9c8559f2c995aa97e71388d53bd7",
+  "fps": 60,
+  "joint_names": [
+    "left_hip_pitch_joint",
+    "left_hip_roll_joint",
+    "left_hip_yaw_joint",
+    "left_knee_joint",
+    "left_ankle_pitch_joint",
+    "left_ankle_roll_joint",
+    "right_hip_pitch_joint",
+    "right_hip_roll_joint",
+    "right_hip_yaw_joint",
+    "right_knee_joint",
+    "right_ankle_pitch_joint",
+    "right_ankle_roll_joint",
+    "waist_yaw_joint",
+    "waist_roll_joint",
+    "waist_pitch_joint",
+    "left_shoulder_pitch_joint",
+    "left_shoulder_roll_joint",
+    "left_shoulder_yaw_joint",
+    "left_elbow_joint",
+    "left_wrist_roll_joint",
+    "left_wrist_pitch_joint",
+    "left_wrist_yaw_joint",
+    "right_shoulder_pitch_joint",
+    "right_shoulder_roll_joint",
+    "right_shoulder_yaw_joint",
+    "right_elbow_joint",
+    "right_wrist_roll_joint",
+    "right_wrist_pitch_joint",
+    "right_wrist_yaw_joint"
+  ],
+  "robot_asset": "legged_gym/resources/robots/g1/urdf/g1_29dof.urdf",
+  "robot_sha256": "427c3b69c2f3f3bfb16e1bfdecd564326a505642efba33198c8d33db44ac974e",
+  "template_sha256": "b313bb24812b184eee8a83b91d338e9c22e5792f560e217e19965f6b0908e97f",
+  "mirrored": false,
+  "coordinates": "xyzw; world-axis root-relative link_position and box_pos_local",
+  "statistics": {
+    "duration_s": 5.283333333333333,
+    "frames": 318,
+    "heading_turn_deg": 4.603828436495104,
+    "planar_path_m": 2.8369414806365967,
+    "pelvis_ground_height_m": [
+      0.7180829048156738,
+      0.773236095905304
+    ],
+    "vx_m_s": {
+      "min": 0.0014840816687559416,
+      "max": 0.8985356699354756,
+      "mean": 0.5239155124479381,
+      "p05": 0.024102799786906676,
+      "p95": 0.8684328246850094
+    },
+    "vy_m_s": {
+      "min": -0.16199039700247791,
+      "max": 0.21283766403964843,
+      "mean": 0.008598926614092828,
+      "p05": -0.1260818076365813,
+      "p95": 0.17142254116482228
+    },
+    "yaw_rad_s": {
+      "min": -0.8676995492391404,
+      "max": 1.0914679544944605,
+      "mean": 0.015607968483341962,
+      "p05": -0.7056226847409223,
+      "p95": 0.8579682255977698
+    },
+    "backward_fraction_vx_lt_minus_0p05": 0.0
+  },
+  "kinematics": "passed",
+  "physics": "not_run",
+  "physics_reason": "Native simulator available; native joint-PD failed original HOLD baseline. No qualified reference pose/height tracking controller; source frozen-policy rollout validates only its observed grasp. ",
+  "audit": {
+    "thresholds": {
+      "fk_m": 2e-05,
+      "grasp_position_m": 2e-05,
+      "grasp_rotation_rad": 2e-05,
+      "hand_gap_m": 0.004,
+      "hand_penetration_m": 0.003,
+      "forbidden_box_penetration_m": 0.003,
+      "sole_penetration_m": 0.005,
+      "stance_slip_p95_m_s": 0.15,
+      "baseline_extra_penetration_m": 0.002,
+      "baseline_extra_slip_m_s": 0.02,
+      "joint_limit_rad": 0.005,
+      "joint_jump_rad": 0.25,
+      "robot_self_penetration_m": 0.01,
+      "box_min_clearance_m": 0.03,
+      "height_foot_pose_m": 0.001,
+      "static_com_outside_m": 0.003,
+      "slow_min_duration_s": 2.5,
+      "derived_velocity_error": 0.0002,
+      "height_foot_rotation_rad": 0.001,
+      "lateral_net_turn_max_deg": 15.0,
+      "root_speed_max_m_s": 3.0,
+      "root_rotation_step_max_rad": 0.12
+    },
+    "metrics": {
+      "fk_max_error_m": 3.729680571773185e-08,
+      "base_height_error_m": 3.1319849602695626e-08,
+      "hand_box_position_error_m": 1.431009099700278e-07,
+      "hand_box_rotation_error_rad": 1.3348125016031306e-07,
+      "quaternion_norm_error": 5.960464477539063e-08,
+      "box_bottom_min_m": 0.8347843005315143,
+      "joint_limit_excess_rad": 0.0016280824737548855,
+      "joint_speed_max_rad_s": 12.848858833312988,
+      "joint_speed_limit_ratio_max": 0.6424429416656494,
+      "joint_step_max_rad": 0.2386898696422577,
+      "recomputed_joint_velocity_error_rad_s": 0.0,
+      "root_speed_max_m_s": 0.9217032790184021,
+      "root_angular_speed_max_rad_s": 1.6850666999816895,
+      "root_rotation_step_max_rad": 0.02808444689471246,
+      "contact_surface_evidence_sha256": "e92bc325330c105db4b2e6dd496d66052ca88b65bcc055e440e8fde94aad9c40",
+      "base_linear_velocity_recomputed_error": 2.6702880859375e-05,
+      "box_linear_velocity_recomputed_error": 9.387731552124023e-06,
+      "base_angular_velocity_recomputed_error": 2.8016284709247996e-06,
+      "box_angular_velocity_recomputed_error": 3.2983742550563022e-06,
+      "sole_min_z_m": -0.05364692619880855,
+      "sole_min_per_foot_m": [
+        -0.05364692619880855,
+        -0.044149730365035826
+      ],
+      "stance_slip_p95_m_s": 2.4052545150923885,
+      "stance_slip_max_m_s": 2.760191914713862,
+      "stance_samples": 622,
+      "foot_center_range_m": [
+        [
+          0.23848416796014615,
+          2.6033379963966827,
+          0.10275305347430747
+        ],
+        [
+          0.17071555728070426,
+          2.9169734992717826,
+          0.12622201418060308
+        ]
+      ],
+      "forbidden_box_min_signed_contact_m": 0.0,
+      "robot_self_min_signed_contact_m": 0.0,
+      "robot_self_contact_pairs_m": {},
+      "total_com_max_outside_support_m": 0.012461966588244056,
+      "com_support_valid_frames": 318
+    },
+    "donor_baseline": {
+      "sole_min_z_m": -0.05364692956181535,
+      "sole_min_per_foot_m": [
+        -0.05364692956181535,
+        -0.044149730064134654
+      ],
+      "stance_slip_p95_m_s": 2.4052539269040087,
+      "stance_slip_max_m_s": 2.760192374838207,
+      "stance_samples": 622,
+      "foot_center_range_m": [
+        [
+          0.23848416858347932,
+          2.6033379936575325,
+          0.10275305347430747
+        ],
+        [
+          0.17071555964593266,
+          2.91697349964785,
+          0.12622201418060308
+        ]
+      ],
+      "forbidden_box_min_signed_contact_m": 0.0,
+      "robot_self_min_signed_contact_m": 0.0,
+      "robot_self_contact_pairs_m": {},
+      "total_com_max_outside_support_m": 0.3791051271240391,
+      "com_support_valid_frames": 318,
+      "root_position_max_difference_m": 0.0,
+      "legs_max_difference_rad": 0.0
+    },
+    "accepted_inherited_artifacts": [
+      {
+        "check": "foot_penetration",
+        "reason": "User-authorized matched-donor tolerance",
+        "new": -0.05364692619880855,
+        "original": -0.05364692956181535,
+        "max_additional_m": 0.002
+      },
+      {
+        "check": "foot_slip",
+        "reason": "User-authorized matched-donor tolerance",
+        "new": 2.4052545150923885,
+        "original": 2.4052539269040087
+      }
+    ],
+    "failures": [],
+    "evidence": "Every frame: independent URDF FK and actual URDF mesh convex collision geometry; no dynamics claim"
+  },
+  "physics_evidence": "evaluation/carry_reference_round1/physics_baseline_pd.json"
+}

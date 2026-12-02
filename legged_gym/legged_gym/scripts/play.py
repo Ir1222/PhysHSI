@@ -20,6 +20,13 @@ from multiprocessing import Process, Value
 
 
 def play(args):
+    if getattr(args, "reference_motion", None):
+        if args.task != "carrybox" or not args.play_dataset:
+            raise ValueError("--reference_motion requires --task carrybox --play_dataset")
+        from pathlib import Path
+        sys.path.insert(0, str(Path(LEGGED_GYM_ROOT_DIR).parent / "tools/carry_reference"))
+        from play_native import play_reference
+        return play_reference(args)
     env_cfg, train_cfg = task_registry.get_cfgs(name=args.task)
     # override some parameters for testing
     env_cfg.env.num_envs = min(env_cfg.env.num_envs, 10)

@@ -1,0 +1,181 @@
+{
+  "source": "evaluation/carry_reference_round1/template_rollout_with_mass.states.npz",
+  "source_sha256": "fb718b8c5d4934524a12a4aad300fe1433c7cc5f8d2c4050dc64f356b68cf40f",
+  "source_frames": [
+    755,
+    756
+  ],
+  "group": "height",
+  "category": "hold_mid",
+  "ik": {
+    "method": "bounded least_squares per frame, warm start",
+    "foot_position_tolerance_m": 0.001,
+    "pelvis_xy_bound_m": 0.04,
+    "knee_min_rad": 0.02,
+    "requested_levels_m": [
+      0.7857728600502014,
+      0.7357728600502014,
+      0.6857728600502014,
+      0.7357728600502014,
+      0.7857728600502014
+    ],
+    "transition_s": 2.0,
+    "pause_s": 0.5,
+    "support_margin_m": 0.005
+  },
+  "resampling": "Direct 60 FPS per-frame constrained IK",
+  "ground_z_m": 0.0,
+  "file": "r1_hold_mid.pt",
+  "sha256": "17232bda17b628771e9e06a91f2300f29c382ed19b8c59d3dc45cc876fa59e4c",
+  "fps": 60,
+  "joint_names": [
+    "left_hip_pitch_joint",
+    "left_hip_roll_joint",
+    "left_hip_yaw_joint",
+    "left_knee_joint",
+    "left_ankle_pitch_joint",
+    "left_ankle_roll_joint",
+    "right_hip_pitch_joint",
+    "right_hip_roll_joint",
+    "right_hip_yaw_joint",
+    "right_knee_joint",
+    "right_ankle_pitch_joint",
+    "right_ankle_roll_joint",
+    "waist_yaw_joint",
+    "waist_roll_joint",
+    "waist_pitch_joint",
+    "left_shoulder_pitch_joint",
+    "left_shoulder_roll_joint",
+    "left_shoulder_yaw_joint",
+    "left_elbow_joint",
+    "left_wrist_roll_joint",
+    "left_wrist_pitch_joint",
+    "left_wrist_yaw_joint",
+    "right_shoulder_pitch_joint",
+    "right_shoulder_roll_joint",
+    "right_shoulder_yaw_joint",
+    "right_elbow_joint",
+    "right_wrist_roll_joint",
+    "right_wrist_pitch_joint",
+    "right_wrist_yaw_joint"
+  ],
+  "robot_asset": "legged_gym/resources/robots/g1/urdf/g1_29dof.urdf",
+  "robot_sha256": "427c3b69c2f3f3bfb16e1bfdecd564326a505642efba33198c8d33db44ac974e",
+  "template_sha256": "b313bb24812b184eee8a83b91d338e9c22e5792f560e217e19965f6b0908e97f",
+  "mirrored": false,
+  "coordinates": "xyzw; world-axis root-relative link_position and box_pos_local",
+  "statistics": {
+    "duration_s": 2.0,
+    "frames": 121,
+    "heading_turn_deg": 0.0,
+    "planar_path_m": 0.0,
+    "pelvis_ground_height_m": [
+      0.7357728600502014,
+      0.7357728600502014
+    ],
+    "vx_m_s": {
+      "min": -3.1730915699878456e-14,
+      "max": 5.212968804979364e-14,
+      "mean": 1.685848954538445e-16,
+      "p05": 0.0,
+      "p95": 0.0
+    },
+    "vy_m_s": {
+      "min": 0.0,
+      "max": 2.2664286699926534e-14,
+      "mean": 2.0136004431745186e-16,
+      "p05": 0.0,
+      "p95": 0.0
+    },
+    "yaw_rad_s": {
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "p05": 0.0,
+      "p95": 0.0
+    },
+    "backward_fraction_vx_lt_minus_0p05": 0.0
+  },
+  "kinematics": "passed",
+  "physics": "not_run",
+  "physics_reason": "Native simulator available; native joint-PD failed original HOLD baseline. No qualified reference pose/height tracking controller; source frozen-policy rollout validates only its observed grasp. ",
+  "audit": {
+    "thresholds": {
+      "fk_m": 2e-05,
+      "grasp_position_m": 2e-05,
+      "grasp_rotation_rad": 2e-05,
+      "hand_gap_m": 0.004,
+      "hand_penetration_m": 0.003,
+      "forbidden_box_penetration_m": 0.003,
+      "sole_penetration_m": 0.005,
+      "stance_slip_p95_m_s": 0.15,
+      "baseline_extra_penetration_m": 0.002,
+      "baseline_extra_slip_m_s": 0.02,
+      "joint_limit_rad": 0.005,
+      "joint_jump_rad": 0.25,
+      "robot_self_penetration_m": 0.01,
+      "box_min_clearance_m": 0.03,
+      "height_foot_pose_m": 0.001,
+      "static_com_outside_m": 0.003,
+      "slow_min_duration_s": 2.5,
+      "derived_velocity_error": 0.0002,
+      "height_foot_rotation_rad": 0.001,
+      "lateral_net_turn_max_deg": 15.0,
+      "root_speed_max_m_s": 3.0,
+      "root_rotation_step_max_rad": 0.12
+    },
+    "metrics": {
+      "fk_max_error_m": 2.2321697971398827e-08,
+      "base_height_error_m": 2.1756318524523977e-08,
+      "hand_box_position_error_m": 5.931749292828449e-08,
+      "hand_box_rotation_error_rad": 2.5109696433901895e-08,
+      "quaternion_norm_error": 5.960464477539063e-08,
+      "box_bottom_min_m": 0.8646178031789551,
+      "joint_limit_excess_rad": 0.0,
+      "joint_speed_max_rad_s": 7.105427357601002e-15,
+      "joint_speed_limit_ratio_max": 2.3684757858670006e-16,
+      "joint_step_max_rad": 0.0,
+      "recomputed_joint_velocity_error_rad_s": 7.62939453125e-06,
+      "root_speed_max_m_s": 5.684341886080802e-14,
+      "root_angular_speed_max_rad_s": 0.0,
+      "root_rotation_step_max_rad": 0.0,
+      "contact_surface_evidence_sha256": "e92bc325330c105db4b2e6dd496d66052ca88b65bcc055e440e8fde94aad9c40",
+      "base_linear_velocity_recomputed_error": 5.684341886080802e-14,
+      "box_linear_velocity_recomputed_error": 2.842170943040401e-14,
+      "base_angular_velocity_recomputed_error": 0.0,
+      "box_angular_velocity_recomputed_error": 0.0,
+      "sole_min_z_m": -5.434234309879132e-06,
+      "sole_min_per_foot_m": [
+        -5.434234309879132e-06,
+        -3.2005132734914954e-06
+      ],
+      "stance_slip_p95_m_s": 0.0,
+      "stance_slip_max_m_s": 0.0,
+      "stance_samples": 240,
+      "foot_center_range_m": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "forbidden_box_min_signed_contact_m": 0.0,
+      "robot_self_min_signed_contact_m": 0.0,
+      "robot_self_contact_pairs_m": {},
+      "total_com_max_outside_support_m": -0.09657667086554511,
+      "com_support_valid_frames": 121,
+      "foot_target_error_m": 1.1252967722335213e-08,
+      "foot_target_rotation_error_rad": 2.2529159460800998e-08
+    },
+    "donor_baseline": null,
+    "accepted_inherited_artifacts": [],
+    "failures": [],
+    "evidence": "Every frame: independent URDF FK and actual URDF mesh convex collision geometry; no dynamics claim"
+  },
+  "physics_evidence": "evaluation/carry_reference_round1/physics_baseline_pd.json"
+}

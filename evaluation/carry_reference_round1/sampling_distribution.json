@@ -1,0 +1,267 @@
+{
+  "expanded": {
+    "config": "legged_gym/resources/config/carrybox_pose_amp_r1_expanded.yaml",
+    "config_sha256": "92067d1508ca71fd1215394b2108f23a916a715318af93fc003228c421fb84f6",
+    "distribution": {
+      "carryWith": {
+        "total_weight": 100.00000000000001,
+        "categories": {
+          "legacy_carrywith1": 0.2777777777777778,
+          "legacy_carrywith2": 0.1111111111111111,
+          "legacy_carrywith3": 0.2777777777777778,
+          "walk_turn_right": 0.049999999999999996,
+          "forward_start_stop": 0.049999999999999996,
+          "forward_walk": 0.049999999999999996,
+          "walk_turn_left": 0.049999999999999996,
+          "backward": 0.06666666666666667,
+          "slow_walk": 0.06666666666666667
+        },
+        "groups": {
+          "legacy": 0.6666666666666667,
+          "local": 0.19999999999999998,
+          "omni": 0.13333333333333333
+        },
+        "height_bins": {
+          "below_0p70": 0.0018737941447865111,
+          "0p70_to_0p75": 0.32854533888058024,
+          "at_least_0p75": 0.6695808669746333
+        },
+        "height_note": "World pelvis Z relative to assumed z=0 ground; original donor ground artifacts remain documented. Trapezoidal approximation to continuous frame sampling.",
+        "entries": [
+          {
+            "file": "carryWith/carrywith1.pt",
+            "weight": 27.777777777777782,
+            "conditional_probability": 0.2777777777777778
+          },
+          {
+            "file": "carryWith/carrywith2.pt",
+            "weight": 11.111111111111112,
+            "conditional_probability": 0.1111111111111111
+          },
+          {
+            "file": "carryWith/carrywith3.pt",
+            "weight": 27.777777777777782,
+            "conditional_probability": 0.2777777777777778
+          },
+          {
+            "file": "carry_reference_round1/r1_loco_B12_grasp.pt",
+            "weight": 5.0,
+            "conditional_probability": 0.049999999999999996
+          },
+          {
+            "file": "carry_reference_round1/r1_loco_B1_grasp.pt",
+            "weight": 2.5,
+            "conditional_probability": 0.024999999999999998
+          },
+          {
+            "file": "carry_reference_round1/r1_loco_B2_grasp.pt",
+            "weight": 2.5,
+            "conditional_probability": 0.024999999999999998
+          },
+          {
+            "file": "carry_reference_round1/r1_loco_B3_grasp.pt",
+            "weight": 5.0,
+            "conditional_probability": 0.049999999999999996
+          },
+          {
+            "file": "carry_reference_round1/r1_loco_B9_grasp_repaired.pt",
+            "weight": 5.0,
+            "conditional_probability": 0.049999999999999996
+          },
+          {
+            "file": "carry_reference_round1/r1_omni_backward_1_reviewed.pt",
+            "weight": 6.666666666666667,
+            "conditional_probability": 0.06666666666666667
+          },
+          {
+            "file": "carry_reference_round1/r1_omni_slow_walk_1_reviewed.pt",
+            "weight": 6.666666666666667,
+            "conditional_probability": 0.06666666666666667
+          }
+        ]
+      },
+      "hold": {
+        "total_weight": 100.0,
+        "categories": {
+          "legacy_hold": 1.0
+        },
+        "groups": {
+          "legacy": 1.0
+        },
+        "height_bins": {
+          "below_0p70": 0.0,
+          "0p70_to_0p75": 0.0,
+          "at_least_0p75": 0.9999999999999998
+        },
+        "height_note": "World pelvis Z relative to assumed z=0 ground; original donor ground artifacts remain documented. Trapezoidal approximation to continuous frame sampling.",
+        "entries": [
+          {
+            "file": "hold_synthetic/hold_carrywith1.pt",
+            "weight": 25.0,
+            "conditional_probability": 0.25
+          },
+          {
+            "file": "hold_synthetic/hold_carrywith2.pt",
+            "weight": 25.0,
+            "conditional_probability": 0.25
+          },
+          {
+            "file": "hold_synthetic/hold_pickup2.pt",
+            "weight": 25.0,
+            "conditional_probability": 0.25
+          },
+          {
+            "file": "hold_synthetic/hold_pickup3.pt",
+            "weight": 25.0,
+            "conditional_probability": 0.25
+          }
+        ]
+      }
+    },
+    "mode_mixture": "Conditional on runner stand_mode; YAML does not set Stand/Moving probability",
+    "budget_policy": "Group budget split equally across available categories, then equally across clips; missing categories receive zero",
+    "note": "Initial configurable weights, not a trained optimum. Original CarryWith internal ratio 5:2:5."
+  },
+  "expanded_height": {
+    "config": "legged_gym/resources/config/carrybox_pose_amp_r1_expanded_height.yaml",
+    "config_sha256": "0d51eeb460d5019a78e8532f436ecd5cf7500f84b5b0634e63375a49b519cd19",
+    "distribution": {
+      "carryWith": {
+        "total_weight": 100.00000000000001,
+        "categories": {
+          "legacy_carrywith1": 0.2777777777777778,
+          "legacy_carrywith2": 0.1111111111111111,
+          "legacy_carrywith3": 0.2777777777777778,
+          "walk_turn_right": 0.049999999999999996,
+          "forward_start_stop": 0.049999999999999996,
+          "forward_walk": 0.049999999999999996,
+          "walk_turn_left": 0.049999999999999996,
+          "backward": 0.06666666666666667,
+          "slow_walk": 0.06666666666666667
+        },
+        "groups": {
+          "legacy": 0.6666666666666667,
+          "local": 0.19999999999999998,
+          "omni": 0.13333333333333333
+        },
+        "height_bins": {
+          "below_0p70": 0.0018737941447865111,
+          "0p70_to_0p75": 0.32854533888058024,
+          "at_least_0p75": 0.6695808669746333
+        },
+        "height_note": "World pelvis Z relative to assumed z=0 ground; original donor ground artifacts remain documented. Trapezoidal approximation to continuous frame sampling.",
+        "entries": [
+          {
+            "file": "carryWith/carrywith1.pt",
+            "weight": 27.777777777777782,
+            "conditional_probability": 0.2777777777777778
+          },
+          {
+            "file": "carryWith/carrywith2.pt",
+            "weight": 11.111111111111112,
+            "conditional_probability": 0.1111111111111111
+          },
+          {
+            "file": "carryWith/carrywith3.pt",
+            "weight": 27.777777777777782,
+            "conditional_probability": 0.2777777777777778
+          },
+          {
+            "file": "carry_reference_round1/r1_loco_B12_grasp.pt",
+            "weight": 5.0,
+            "conditional_probability": 0.049999999999999996
+          },
+          {
+            "file": "carry_reference_round1/r1_loco_B1_grasp.pt",
+            "weight": 2.5,
+            "conditional_probability": 0.024999999999999998
+          },
+          {
+            "file": "carry_reference_round1/r1_loco_B2_grasp.pt",
+            "weight": 2.5,
+            "conditional_probability": 0.024999999999999998
+          },
+          {
+            "file": "carry_reference_round1/r1_loco_B3_grasp.pt",
+            "weight": 5.0,
+            "conditional_probability": 0.049999999999999996
+          },
+          {
+            "file": "carry_reference_round1/r1_loco_B9_grasp_repaired.pt",
+            "weight": 5.0,
+            "conditional_probability": 0.049999999999999996
+          },
+          {
+            "file": "carry_reference_round1/r1_omni_backward_1_reviewed.pt",
+            "weight": 6.666666666666667,
+            "conditional_probability": 0.06666666666666667
+          },
+          {
+            "file": "carry_reference_round1/r1_omni_slow_walk_1_reviewed.pt",
+            "weight": 6.666666666666667,
+            "conditional_probability": 0.06666666666666667
+          }
+        ]
+      },
+      "hold": {
+        "total_weight": 100.0,
+        "categories": {
+          "legacy_hold": 0.7,
+          "height_cycle": 0.1,
+          "hold_low": 0.1,
+          "hold_mid": 0.1
+        },
+        "groups": {
+          "legacy": 0.7,
+          "height": 0.30000000000000004
+        },
+        "height_bins": {
+          "below_0p70": 0.11920634920634919,
+          "0p70_to_0p75": 0.1476190476190476,
+          "at_least_0p75": 0.733174603174603
+        },
+        "height_note": "World pelvis Z relative to assumed z=0 ground; original donor ground artifacts remain documented. Trapezoidal approximation to continuous frame sampling.",
+        "entries": [
+          {
+            "file": "hold_synthetic/hold_carrywith1.pt",
+            "weight": 17.5,
+            "conditional_probability": 0.175
+          },
+          {
+            "file": "hold_synthetic/hold_carrywith2.pt",
+            "weight": 17.5,
+            "conditional_probability": 0.175
+          },
+          {
+            "file": "hold_synthetic/hold_pickup2.pt",
+            "weight": 17.5,
+            "conditional_probability": 0.175
+          },
+          {
+            "file": "hold_synthetic/hold_pickup3.pt",
+            "weight": 17.5,
+            "conditional_probability": 0.175
+          },
+          {
+            "file": "carry_reference_round1/r1_height_cycle.pt",
+            "weight": 10.0,
+            "conditional_probability": 0.1
+          },
+          {
+            "file": "carry_reference_round1/r1_hold_low.pt",
+            "weight": 10.0,
+            "conditional_probability": 0.1
+          },
+          {
+            "file": "carry_reference_round1/r1_hold_mid.pt",
+            "weight": 10.0,
+            "conditional_probability": 0.1
+          }
+        ]
+      }
+    },
+    "mode_mixture": "Conditional on runner stand_mode; YAML does not set Stand/Moving probability",
+    "budget_policy": "Group budget split equally across available categories, then equally across clips; missing categories receive zero",
+    "note": "Initial configurable weights, not a trained optimum. Original CarryWith internal ratio 5:2:5."
+  }
+}

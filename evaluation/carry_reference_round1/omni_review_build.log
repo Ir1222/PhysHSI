@@ -1,0 +1,3 @@
+r1_omni_slow_walk_1_reviewed.pt passed [] inherited ['robot_self_collision', 'foot_slip']
+r1_omni_backward_1_reviewed.pt passed [] inherited ['foot_slip']
+Reviewed source intervals exported and audited; run configure.py to activate them.

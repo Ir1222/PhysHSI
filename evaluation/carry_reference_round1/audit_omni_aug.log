@@ -1,0 +1,2 @@
+r1_omni_aug_lateral_left_1.pt failed ['lateral_yaw_drift_above_15deg'] inherited ['foot_slip']
+r1_omni_aug_turn_in_place_right_1.pt passed [] inherited ['foot_slip']

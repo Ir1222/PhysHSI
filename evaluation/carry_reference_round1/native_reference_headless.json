@@ -1,0 +1,118 @@
+{
+  "mode": "kinematic_state_replay",
+  "physics": "not_run",
+  "replay_simulation_steps": 0,
+  "scene_initialization_steps": 1,
+  "policies_loaded": 0,
+  "box_size_m": [
+    0.33000001311302185,
+    0.27000001072883606,
+    0.32500001788139343
+  ],
+  "interrupted": false,
+  "completed_cycles": 1,
+  "clips": [
+    {
+      "file": "/home/han/pyx/PhysHSI-carrybox/legged_gym/resources/dataset/dataset_carrybox/carry_reference_round1/r1_loco_B12_grasp.pt",
+      "sha256": "89916b0673bc0c99bedc71fad41a1e7120da6010acf075936462f33eee0d81b4",
+      "frames": 263,
+      "native_body_position_error_m": 7.152557373046875e-07,
+      "native_body_quaternion_error": 4.267043323125108e-07,
+      "native_box_position_error_m": 0.0,
+      "native_box_quaternion_error": 1.3738191739776084e-07,
+      "stored_endpoint_error_m": 3.2478037156489876e-08
+    },
+    {
+      "file": "/home/han/pyx/PhysHSI-carrybox/legged_gym/resources/dataset/dataset_carrybox/carry_reference_round1/r1_loco_B1_grasp.pt",
+      "sha256": "3c5796be4bf15e0522a4c3fc78dda2a255fd9c8559f2c995aa97e71388d53bd7",
+      "frames": 318,
+      "native_body_position_error_m": 9.5367431640625e-07,
+      "native_body_quaternion_error": 5.161913918527716e-07,
+      "native_box_position_error_m": 0.0,
+      "native_box_quaternion_error": 1.1920928955078125e-07,
+      "stored_endpoint_error_m": 3.729680571773185e-08
+    },
+    {
+      "file": "/home/han/pyx/PhysHSI-carrybox/legged_gym/resources/dataset/dataset_carrybox/carry_reference_round1/r1_loco_B2_grasp.pt",
+      "sha256": "dbb898421c6ea23478ac364690cc3da7d9d0ff5cb62cfef25afe9a6187cccad2",
+      "frames": 288,
+      "native_body_position_error_m": 7.152557373046875e-07,
+      "native_body_quaternion_error": 4.789280296790821e-07,
+      "native_box_position_error_m": 0.0,
+      "native_box_quaternion_error": 1.1920928955078125e-07,
+      "stored_endpoint_error_m": 4.614911281343715e-08
+    },
+    {
+      "file": "/home/han/pyx/PhysHSI-carrybox/legged_gym/resources/dataset/dataset_carrybox/carry_reference_round1/r1_loco_B3_grasp.pt",
+      "sha256": "191a29bf7fb10ceccc3bec1cc962642ca982f0feec7b149c002d901a644141b6",
+      "frames": 456,
+      "native_body_position_error_m": 7.152557373046875e-07,
+      "native_body_quaternion_error": 4.2278352907487715e-07,
+      "native_box_position_error_m": 0.0,
+      "native_box_quaternion_error": 1.3978528556890524e-07,
+      "stored_endpoint_error_m": 3.404057134014908e-08
+    },
+    {
+      "file": "/home/han/pyx/PhysHSI-carrybox/legged_gym/resources/dataset/dataset_carrybox/carry_reference_round1/r1_loco_B9_grasp_repaired.pt",
+      "sha256": "2ba7163b77c1267b1fac523b0524ab697231713a1cc3b8c72d6c0b749b6f15ca",
+      "frames": 214,
+      "native_body_position_error_m": 7.152557373046875e-07,
+      "native_body_quaternion_error": 4.924151539853483e-07,
+      "native_box_position_error_m": 0.0,
+      "native_box_quaternion_error": 1.3493576034306898e-07,
+      "stored_endpoint_error_m": 3.660637389641085e-08
+    },
+    {
+      "file": "/home/han/pyx/PhysHSI-carrybox/legged_gym/resources/dataset/dataset_carrybox/carry_reference_round1/r1_omni_backward_1_reviewed.pt",
+      "sha256": "5194ab8d60a13ebc0267d1af8ae0861705d31098ca1aaab45d51b627d7517469",
+      "frames": 119,
+      "native_body_position_error_m": 4.76837158203125e-07,
+      "native_body_quaternion_error": 4.924151539853483e-07,
+      "native_box_position_error_m": 0.0,
+      "native_box_quaternion_error": 1.1920928955078125e-07,
+      "stored_endpoint_error_m": 3.9832328617231943e-08
+    },
+    {
+      "file": "/home/han/pyx/PhysHSI-carrybox/legged_gym/resources/dataset/dataset_carrybox/carry_reference_round1/r1_omni_slow_walk_1_reviewed.pt",
+      "sha256": "4d7dbcb20b50465bad016b7f8cdb15e998c6ee5a85f7b6fbf7894371228eed69",
+      "frames": 221,
+      "native_body_position_error_m": 4.76837158203125e-07,
+      "native_body_quaternion_error": 5.179091431273264e-07,
+      "native_box_position_error_m": 0.0,
+      "native_box_quaternion_error": 1.1920928955078125e-07,
+      "stored_endpoint_error_m": 3.612537901676822e-08
+    },
+    {
+      "file": "/home/han/pyx/PhysHSI-carrybox/legged_gym/resources/dataset/dataset_carrybox/carry_reference_round1/r1_height_cycle.pt",
+      "sha256": "66635702fe2c135f80895559297ada456ab0474b660306e4d6e83af0d4957e8a",
+      "frames": 631,
+      "native_body_position_error_m": 9.5367431640625e-07,
+      "native_body_quaternion_error": 3.182017280778382e-07,
+      "native_box_position_error_m": 0.0,
+      "native_box_quaternion_error": 0.0,
+      "stored_endpoint_error_m": 3.844647082651346e-08
+    },
+    {
+      "file": "/home/han/pyx/PhysHSI-carrybox/legged_gym/resources/dataset/dataset_carrybox/carry_reference_round1/r1_hold_low.pt",
+      "sha256": "1cf2db275bde07bb14b8aa12d83244e2fd64a2db93c0f3cc7c22085d171b84d0",
+      "frames": 121,
+      "native_body_position_error_m": 4.76837158203125e-07,
+      "native_body_quaternion_error": 3.1769977226758783e-07,
+      "native_box_position_error_m": 0.0,
+      "native_box_quaternion_error": 0.0,
+      "stored_endpoint_error_m": 3.1215528903724996e-08
+    },
+    {
+      "file": "/home/han/pyx/PhysHSI-carrybox/legged_gym/resources/dataset/dataset_carrybox/carry_reference_round1/r1_hold_mid.pt",
+      "sha256": "17232bda17b628771e9e06a91f2300f29c382ed19b8c59d3dc45cc876fa59e4c",
+      "frames": 121,
+      "native_body_position_error_m": 4.76837158203125e-07,
+      "native_body_quaternion_error": 3.1769977226758783e-07,
+      "native_box_position_error_m": 0.0,
+      "native_box_quaternion_error": 0.0,
+      "stored_endpoint_error_m": 2.2321697971398827e-08
+    }
+  ],
+  "viewer_created": false,
+  "screenshot_written": false
+}

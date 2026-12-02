@@ -1,0 +1,18 @@
+{
+  "source_frame": 755,
+  "csv_step": 754,
+  "window_csv_steps": [
+    729,
+    779
+  ],
+  "window_duration_s": 1.02,
+  "bilateral_contact_fraction": 0.9803921568627451,
+  "reset_count": 0,
+  "student_fraction": 1.0,
+  "min_hand_forces_n": [
+    0.25607621669769287,
+    21.095775604248047
+  ],
+  "box_clearance_min_m": 0.9126049876213074,
+  "source": "Existing frozen policies, free PhysX box; geometric contact audited separately"
+}

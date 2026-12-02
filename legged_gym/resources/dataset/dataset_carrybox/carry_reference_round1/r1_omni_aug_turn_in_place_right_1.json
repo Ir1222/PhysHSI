@@ -1,0 +1,235 @@
+{
+  "file": "r1_omni_aug_turn_in_place_right_1.pt",
+  "sha256": "7c868f34ced8411aa50ff34b5fadc14b3a7a71295aaee8a163079677926cdb00",
+  "source_fps": 30.0,
+  "source_frames": [
+    24,
+    70
+  ],
+  "category": "turn_in_place_right",
+  "qualifying_fraction": 0.8695652173913043,
+  "knee_peak_counts": [
+    2,
+    2
+  ],
+  "score": 1.3043478260869565,
+  "statistics": {
+    "duration_s": 1.5,
+    "frames": 91,
+    "heading_turn_deg": -30.705244985023835,
+    "planar_path_m": 0.16631834214193186,
+    "pelvis_ground_height_m": [
+      0.6818832563312366,
+      0.6968443988349036
+    ],
+    "vx_m_s": {
+      "min": -0.20675856209631144,
+      "max": 0.19129856292560338,
+      "mean": -0.011187231005519282,
+      "p05": -0.1345282263647477,
+      "p95": 0.0980285307128935
+    },
+    "vy_m_s": {
+      "min": -0.18725519916360775,
+      "max": 0.15891995892470023,
+      "mean": 0.02660232557416257,
+      "p05": -0.12660878005225415,
+      "p95": 0.1436855812540917
+    },
+    "yaw_rad_s": {
+      "min": -3.652283333495676,
+      "max": 0.23221218254736664,
+      "mean": -0.3599553741456682,
+      "p05": -1.277606003149835,
+      "p95": 0.13629004243458143
+    },
+    "backward_fraction_vx_lt_minus_0p05": 0.24175824175824176
+  },
+  "mirrored": false,
+  "augmentation": true,
+  "source": "/home/han/pyx/PhysHSI-data-cache/omni/robot-object/sub10_largebox_079_rot_0.npz",
+  "source_sha256": "6e238efaf02c3428e0d4ecc033408adfbed57e3e5293db8b9421de24b753c435",
+  "group": "omni",
+  "dataset_revision": "135259130158f1cb1799e4ab9b6566c938285fc9",
+  "resampling": "60 FPS, linear positions/joints, shortest-path SLERP",
+  "source_augmentation": "Official retargeted rot variant",
+  "independent_demonstration": false,
+  "parent_original_source": "/home/han/pyx/PhysHSI-data-cache/omni/robot-object/sub10_largebox_079_original.npz",
+  "parent_original_sha256": "6b1c145c30afa66647642781218da71d1bd5c7f8165556ddceb2a8f1044366e5",
+  "legs_difference_from_parent_max_rad": 0.07505103855626682,
+  "conversion": "Actual augmented root/legs transplanted; not a global rotation of forward motion; PhysHSI grasp retained",
+  "screening_thresholds": {
+    "min_duration_s": 1.5,
+    "max_duration_s": 6.0,
+    "window_step_s": 0.1,
+    "fraction": 0.8,
+    "lateral_min": 0.08,
+    "lateral_vx_max": 0.15,
+    "lateral_dominance": 1.5,
+    "yaw_leak_max": 0.35,
+    "turn_rate_min": 0.12,
+    "turn_speed_p90_max": 0.12,
+    "turn_path_max": 0.5,
+    "turn_displacement_max": 0.25,
+    "turn_angle_min_deg": 30.0,
+    "slow_vx_min": 0.08,
+    "slow_vx_max": 0.35,
+    "slow_vy_max": 0.08,
+    "backward_vx_min": 0.08,
+    "min_knee_peaks": 2,
+    "knee_prominence": 0.03,
+    "smooth_sigma_s": 0.2,
+    "max_bad_run_s": 0.4
+  },
+  "fps": 60,
+  "joint_names": [
+    "left_hip_pitch_joint",
+    "left_hip_roll_joint",
+    "left_hip_yaw_joint",
+    "left_knee_joint",
+    "left_ankle_pitch_joint",
+    "left_ankle_roll_joint",
+    "right_hip_pitch_joint",
+    "right_hip_roll_joint",
+    "right_hip_yaw_joint",
+    "right_knee_joint",
+    "right_ankle_pitch_joint",
+    "right_ankle_roll_joint",
+    "waist_yaw_joint",
+    "waist_roll_joint",
+    "waist_pitch_joint",
+    "left_shoulder_pitch_joint",
+    "left_shoulder_roll_joint",
+    "left_shoulder_yaw_joint",
+    "left_elbow_joint",
+    "left_wrist_roll_joint",
+    "left_wrist_pitch_joint",
+    "left_wrist_yaw_joint",
+    "right_shoulder_pitch_joint",
+    "right_shoulder_roll_joint",
+    "right_shoulder_yaw_joint",
+    "right_elbow_joint",
+    "right_wrist_roll_joint",
+    "right_wrist_pitch_joint",
+    "right_wrist_yaw_joint"
+  ],
+  "robot_asset": "legged_gym/resources/robots/g1/urdf/g1_29dof.urdf",
+  "robot_sha256": "427c3b69c2f3f3bfb16e1bfdecd564326a505642efba33198c8d33db44ac974e",
+  "template_sha256": "b313bb24812b184eee8a83b91d338e9c22e5792f560e217e19965f6b0908e97f",
+  "coordinates": "xyzw; world-axis root-relative link_position and box_pos_local",
+  "kinematics": "passed",
+  "physics": "not_run",
+  "physics_reason": "Native simulator available; native joint-PD failed original HOLD baseline. No qualified reference pose/height tracking controller; source frozen-policy rollout validates only its observed grasp. ",
+  "audit": {
+    "thresholds": {
+      "fk_m": 2e-05,
+      "grasp_position_m": 2e-05,
+      "grasp_rotation_rad": 2e-05,
+      "hand_gap_m": 0.004,
+      "hand_penetration_m": 0.003,
+      "forbidden_box_penetration_m": 0.003,
+      "sole_penetration_m": 0.005,
+      "stance_slip_p95_m_s": 0.15,
+      "baseline_extra_penetration_m": 0.002,
+      "baseline_extra_slip_m_s": 0.02,
+      "joint_limit_rad": 0.005,
+      "joint_jump_rad": 0.25,
+      "robot_self_penetration_m": 0.01,
+      "box_min_clearance_m": 0.03,
+      "height_foot_pose_m": 0.001,
+      "static_com_outside_m": 0.003,
+      "slow_min_duration_s": 2.5,
+      "derived_velocity_error": 0.0002,
+      "height_foot_rotation_rad": 0.001,
+      "lateral_net_turn_max_deg": 15.0,
+      "root_speed_max_m_s": 3.0,
+      "root_rotation_step_max_rad": 0.12
+    },
+    "metrics": {
+      "fk_max_error_m": 6.990542451354234e-08,
+      "base_height_error_m": 3.7925154794393734e-08,
+      "hand_box_position_error_m": 5.7265138550388656e-08,
+      "hand_box_rotation_error_rad": 1.1077959362660829e-07,
+      "quaternion_norm_error": 5.960464477539063e-08,
+      "box_bottom_min_m": 0.3859528043963413,
+      "joint_limit_excess_rad": 0.0,
+      "joint_speed_max_rad_s": 3.9288041591644287,
+      "joint_speed_limit_ratio_max": 0.19644020795822142,
+      "joint_step_max_rad": 0.0654800534248352,
+      "recomputed_joint_velocity_error_rad_s": 1.1593103408813477e-05,
+      "root_speed_max_m_s": 0.2555486857891083,
+      "root_angular_speed_max_rad_s": 2.654529571533203,
+      "root_rotation_step_max_rad": 0.04424218188958656,
+      "contact_surface_evidence_sha256": "e92bc325330c105db4b2e6dd496d66052ca88b65bcc055e440e8fde94aad9c40",
+      "base_linear_velocity_recomputed_error": 2.905726432800293e-06,
+      "box_linear_velocity_recomputed_error": 5.990266799926758e-06,
+      "base_angular_velocity_recomputed_error": 2.874947795598881e-06,
+      "box_angular_velocity_recomputed_error": 4.495704198831385e-06,
+      "sole_min_z_m": -0.0016742145509836617,
+      "sole_min_per_foot_m": [
+        -0.0011305556004341487,
+        -0.0016742145509836617
+      ],
+      "stance_slip_p95_m_s": 0.5090590722430747,
+      "stance_slip_max_m_s": 4.644806704300112,
+      "stance_samples": 180,
+      "foot_center_range_m": [
+        [
+          0.023992632508216927,
+          0.07079286259034373,
+          0.013932496877540834
+        ],
+        [
+          0.06668681379395863,
+          0.14656073387910948,
+          0.018407227245716196
+        ]
+      ],
+      "forbidden_box_min_signed_contact_m": 0.0,
+      "robot_self_min_signed_contact_m": 0.0,
+      "robot_self_contact_pairs_m": {},
+      "total_com_max_outside_support_m": 0.10455212184343254,
+      "com_support_valid_frames": 91
+    },
+    "donor_baseline": {
+      "sole_min_z_m": -0.0016741908486772733,
+      "sole_min_per_foot_m": [
+        -0.00113052984456578,
+        -0.0016741908486772733
+      ],
+      "stance_slip_p95_m_s": 0.5090626239809549,
+      "stance_slip_max_m_s": 4.644806810289271,
+      "stance_samples": 180,
+      "foot_center_range_m": [
+        [
+          0.023992591235078353,
+          0.07079286127073298,
+          0.013932510255274276
+        ],
+        [
+          0.06668681348324135,
+          0.14656072997915717,
+          0.018407237950422053
+        ]
+      ],
+      "forbidden_box_min_signed_contact_m": 0.0,
+      "robot_self_min_signed_contact_m": 0.0,
+      "robot_self_contact_pairs_m": {},
+      "total_com_max_outside_support_m": 0.2112260917620622,
+      "com_support_valid_frames": 91,
+      "root_position_max_difference_m": 2.9611938345830424e-08,
+      "legs_max_difference_rad": 5.940080627375721e-08
+    },
+    "accepted_inherited_artifacts": [
+      {
+        "check": "foot_slip",
+        "reason": "User-authorized matched-donor tolerance",
+        "new": 0.5090590722430747,
+        "original": 0.5090626239809549
+      }
+    ],
+    "failures": [],
+    "evidence": "Every frame: independent URDF FK and actual URDF mesh convex collision geometry; no dynamics claim"
+  },
+  "physics_evidence": "evaluation/carry_reference_round1/physics_baseline_pd.json"
+}

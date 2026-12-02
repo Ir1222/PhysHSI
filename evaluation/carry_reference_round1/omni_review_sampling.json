@@ -1,0 +1,178 @@
+{
+  "method": "Actual PoseAMPMotionLib; instrument torch.multinomial without changing outputs",
+  "optimizer_updates": 0,
+  "results": {
+    "before": {
+      "config_sha256": "261d0187bd1244b5b85182bfe0c718e3d7bcf32965242db243157fb44d1530d4",
+      "moving_samples": 131072,
+      "shape": [
+        4096,
+        55
+      ],
+      "finite": true,
+      "half_duration_same_clip_ids": true,
+      "entries": [
+        {
+          "file": "carryWith/carrywith1.pt",
+          "duration_s": 4.25,
+          "expected_probability": 0.25,
+          "observed_probability": 0.2490692138671875,
+          "samples": 32646
+        },
+        {
+          "file": "carryWith/carrywith2.pt",
+          "duration_s": 3.2166666984558105,
+          "expected_probability": 0.10000000149011612,
+          "observed_probability": 0.10013580322265625,
+          "samples": 13125
+        },
+        {
+          "file": "carryWith/carrywith3.pt",
+          "duration_s": 5.366666793823242,
+          "expected_probability": 0.25,
+          "observed_probability": 0.25016021728515625,
+          "samples": 32789
+        },
+        {
+          "file": "carry_reference_round1/r1_loco_B12_grasp.pt",
+          "duration_s": 4.366666793823242,
+          "expected_probability": 0.05000000074505806,
+          "observed_probability": 0.05008697509765625,
+          "samples": 6565
+        },
+        {
+          "file": "carry_reference_round1/r1_loco_B1_grasp.pt",
+          "duration_s": 5.2833333015441895,
+          "expected_probability": 0.02500000037252903,
+          "observed_probability": 0.0257110595703125,
+          "samples": 3370
+        },
+        {
+          "file": "carry_reference_round1/r1_loco_B2_grasp.pt",
+          "duration_s": 4.7833333015441895,
+          "expected_probability": 0.02500000037252903,
+          "observed_probability": 0.02480316162109375,
+          "samples": 3251
+        },
+        {
+          "file": "carry_reference_round1/r1_loco_B3_grasp.pt",
+          "duration_s": 7.583333492279053,
+          "expected_probability": 0.05000000074505806,
+          "observed_probability": 0.0498199462890625,
+          "samples": 6530
+        },
+        {
+          "file": "carry_reference_round1/r1_loco_B9_grasp_repaired.pt",
+          "duration_s": 3.549999952316284,
+          "expected_probability": 0.05000000074505806,
+          "observed_probability": 0.050018310546875,
+          "samples": 6556
+        },
+        {
+          "file": "carry_reference_round1/r1_omni_aug_turn_in_place_right_1.pt",
+          "duration_s": 1.5,
+          "expected_probability": 0.06666666269302368,
+          "observed_probability": 0.066497802734375,
+          "samples": 8716
+        },
+        {
+          "file": "carry_reference_round1/r1_omni_backward_1.pt",
+          "duration_s": 1.5,
+          "expected_probability": 0.06666666269302368,
+          "observed_probability": 0.06689453125,
+          "samples": 8768
+        },
+        {
+          "file": "carry_reference_round1/r1_omni_slow_walk_1.pt",
+          "duration_s": 2.5,
+          "expected_probability": 0.06666666269302368,
+          "observed_probability": 0.066802978515625,
+          "samples": 8756
+        }
+      ]
+    },
+    "after": {
+      "config_sha256": "92067d1508ca71fd1215394b2108f23a916a715318af93fc003228c421fb84f6",
+      "moving_samples": 131072,
+      "shape": [
+        4096,
+        55
+      ],
+      "finite": true,
+      "half_duration_same_clip_ids": true,
+      "entries": [
+        {
+          "file": "carryWith/carrywith1.pt",
+          "duration_s": 4.25,
+          "expected_probability": 0.2777777910232544,
+          "observed_probability": 0.27709197998046875,
+          "samples": 36319
+        },
+        {
+          "file": "carryWith/carrywith2.pt",
+          "duration_s": 3.2166666984558105,
+          "expected_probability": 0.1111111044883728,
+          "observed_probability": 0.11043548583984375,
+          "samples": 14475
+        },
+        {
+          "file": "carryWith/carrywith3.pt",
+          "duration_s": 5.366666793823242,
+          "expected_probability": 0.2777777910232544,
+          "observed_probability": 0.2789764404296875,
+          "samples": 36566
+        },
+        {
+          "file": "carry_reference_round1/r1_loco_B12_grasp.pt",
+          "duration_s": 4.366666793823242,
+          "expected_probability": 0.05000000074505806,
+          "observed_probability": 0.05017852783203125,
+          "samples": 6577
+        },
+        {
+          "file": "carry_reference_round1/r1_loco_B1_grasp.pt",
+          "duration_s": 5.2833333015441895,
+          "expected_probability": 0.02500000037252903,
+          "observed_probability": 0.0246124267578125,
+          "samples": 3226
+        },
+        {
+          "file": "carry_reference_round1/r1_loco_B2_grasp.pt",
+          "duration_s": 4.7833333015441895,
+          "expected_probability": 0.02500000037252903,
+          "observed_probability": 0.025421142578125,
+          "samples": 3332
+        },
+        {
+          "file": "carry_reference_round1/r1_loco_B3_grasp.pt",
+          "duration_s": 7.583333492279053,
+          "expected_probability": 0.05000000074505806,
+          "observed_probability": 0.05048370361328125,
+          "samples": 6617
+        },
+        {
+          "file": "carry_reference_round1/r1_loco_B9_grasp_repaired.pt",
+          "duration_s": 3.549999952316284,
+          "expected_probability": 0.05000000074505806,
+          "observed_probability": 0.049102783203125,
+          "samples": 6436
+        },
+        {
+          "file": "carry_reference_round1/r1_omni_backward_1_reviewed.pt",
+          "duration_s": 1.9666666984558105,
+          "expected_probability": 0.06666666269302368,
+          "observed_probability": 0.06689453125,
+          "samples": 8768
+        },
+        {
+          "file": "carry_reference_round1/r1_omni_slow_walk_1_reviewed.pt",
+          "duration_s": 3.6666667461395264,
+          "expected_probability": 0.06666666269302368,
+          "observed_probability": 0.066802978515625,
+          "samples": 8756
+        }
+      ]
+    }
+  },
+  "interpretation": "Clip probability depends on YAML weights, not duration. Within-clip pose coverage and dwell distribution still matter."
+}

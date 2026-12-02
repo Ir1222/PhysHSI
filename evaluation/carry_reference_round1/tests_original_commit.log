@@ -1,0 +1,554 @@
+test_all_configuration_values_and_inherited_teacher_config_unchanged (test_handoff_native_regression.NativeRegressionTests) ... ok
+test_native_buffer_and_reward_initialization_order (test_handoff_native_regression.NativeRegressionTests) ... ok
+test_native_preparation_dt_once_disabled_terms_and_teacher_separation (test_handoff_native_regression.NativeRegressionTests) ... ok
+test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) ... FAIL
+test_event_export_is_sparse_and_opt_in (test_minimal_refactor.RefactorTests) ... ok
+test_gated_amp_preserves_actor_critic_contract_and_updates_fresh_student (test_minimal_refactor.RefactorTests) ... ok
+test_native_train_uses_collection_limit_without_random_episode_clock (test_minimal_refactor.RefactorTests) ... ok
+test_registry_dispatch_preserves_original_runner (test_minimal_refactor.RefactorTests) ... ERROR
+test_absent_posture_terms_cannot_enter_student_total (test_minimal_student_rewards.MinimalRewardTests) ... ok
+test_debug_and_normal_rewards_contacts_failures_and_episode_sums_match (test_minimal_student_rewards.MinimalRewardTests) ... ok
+test_exact_scales_native_regularizers_and_removed_dependencies (test_minimal_student_rewards.MinimalRewardTests) ... ok
+test_minimal_rewards_feed_bounded_real_ppo_amp_and_viewer_checkpoint (test_minimal_student_rewards.MinimalRewardTests) ... ok
+test_one_contact_threshold_for_gate_reward_and_grasp_loss (test_minimal_student_rewards.MinimalRewardTests) ... ok
+test_stability_matches_native_formulas_for_tilted_moving_body (test_minimal_student_rewards.MinimalRewardTests) ... ok
+test_actor_only_frozen_eval_and_actual_layer_dimensions (test_mixed_handoff.CheckpointTests) ... ok
+test_native_checkpoint_and_old_optional_metadata_both_load (test_mixed_handoff.CheckpointTests) ... ok
+test_output_contract_nonfinite_weights_and_adapter_rejected (test_mixed_handoff.CheckpointTests) ... ok
+test_reject_dimensions_and_parameter_names (test_mixed_handoff.CheckpointTests) ... ok
+test_cli_rejects_missing_checkpoints_invalid_mode_and_short_vector (test_mixed_handoff.CliTests) ... ok
+test_reported_stand_command (test_mixed_handoff.CliTests) ... ok
+test_vector_arguments_and_gym_flag_forwarding (test_mixed_handoff.CliTests) ... ok
+test_command_ownership_and_teacher_semantics (test_mixed_handoff.HandoffTests) ... ok
+test_first_student_action_diagnostics (test_mixed_handoff.HandoffTests) ... ok
+test_gate_requires_contact_height_clearance_and_continuity (test_mixed_handoff.HandoffTests) ... ok
+test_handoff_preserves_physics_history_and_executed_action (test_mixed_handoff.HandoffTests) ... ok
+test_mixed_batch_terminal_reset_cannot_transfer_other_environments (test_mixed_handoff.HandoffTests) ... ok
+test_resampling_interval_and_stand_mode (test_mixed_handoff.HandoffTests) ... ok
+test_sampling_distribution_ranges_and_deadzone (test_mixed_handoff.HandoffTests) ... ok
+test_terminal_diagnostics_survive_reset_and_timeout_failure_overlap (test_mixed_handoff.HandoffTests) ... ok
+test_terminal_step_does_not_switch (test_mixed_handoff.HandoffTests) ... ok
+test_unilateral_contact_and_force_on_wrong_body_cannot_switch (test_mixed_handoff.HandoffTests) ... ok
+test_zero_first_command_stand_then_rate_limit_every_change (test_mixed_handoff.HandoffTests) ... ok
+test_completed_teacher_only_episodes_contribute_zero_fraction (test_mixed_handoff_logger.TerminalLoggerTests) ... ok
+test_cuda_timing_synchronizes_each_distinct_device_and_cpu_does_not (test_mixed_handoff_logger.TerminalLoggerTests) ... ok
+test_debug_events_keep_diagnostics_out_of_tensorboard_and_amp_tags_are_native (test_mixed_handoff_logger.TerminalLoggerTests) ... ok
+test_default_prints_only_at_100_200_and_final_205 (test_mixed_handoff_logger.TerminalLoggerTests) ... ok
+test_episode_rollout_cumulative_ratios_and_real_tensorboard_json (test_mixed_handoff_logger.TerminalLoggerTests) ... ok
+test_exact_interval_completion_prints_one_final_panel (test_mixed_handoff_logger.TerminalLoggerTests) ... ok
+test_invalid_terminal_intervals_are_rejected (test_mixed_handoff_logger.TerminalLoggerTests) ... ok
+test_log_interval_does_not_change_training_weights_or_update_counts (test_mixed_handoff_logger.TerminalLoggerTests) ... ok
+test_missing_samples_and_nonfinite_values_display_na (test_mixed_handoff_logger.TerminalLoggerTests) ... ok
+test_panel_format_is_native_width_with_selected_metrics_only (test_mixed_handoff_logger.TerminalLoggerTests) ... ok
+test_resume_allows_old_config_and_new_terminal_interval (test_mixed_handoff_logger.TerminalLoggerTests) ... ok
+test_resumed_eta_uses_iterations_in_this_invocation (test_mixed_handoff_logger.TerminalLoggerTests) ... ok
+test_terminal_save_and_tensorboard_cadences_are_independent (test_mixed_handoff_logger.TerminalLoggerTests) ... ok
+test_timing_fps_and_elapsed_use_measured_times (test_mixed_handoff_logger.TerminalLoggerTests) ... ok
+test_update_limit_prints_final_even_before_first_log_interval (test_mixed_handoff_logger.TerminalLoggerTests) ... ok
+test_expert_uses_same_projection_and_motionlib_preprocessing (test_mixed_handoff_training.ExpertTests) ... /tmp/physhsi-reference-baseline-68f10c0/legged_gym/legged_gym/envs/motionlib/motionlib_carrybox.py:63: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  curr_data = torch.load(self.resolve_motion_file(dir_name, curr_file))
+ok
+test_missing_files_wrong_skill_and_short_clip_fail_clearly (test_mixed_handoff_training.ExpertTests) ... ok
+test_only_carrywith_weights_clip_boundaries_timing_and_feature_values (test_mixed_handoff_training.ExpertTests) ... ok
+test_temporally_insufficient_clip_rejected (test_mixed_handoff_training.ExpertTests) ... ok
+test_tracked_carrywith_dataset_loads_from_default_yaml_without_override (test_mixed_handoff_training.ExpertTests) ... ok
+test_tracked_hold_and_carry_are_sampled_by_explicit_mode (test_mixed_handoff_training.ExpertTests) ... ok
+test_cli_supports_fresh_resume_smoke_flags_and_gym_forwarding (test_mixed_handoff_training.TrainingRegressionTests) ... ok
+test_native_registry_accepts_unlimited_updates_and_explicit_overrides (test_mixed_handoff_training.TrainingRegressionTests) ... ERROR
+test_training_profile_preserves_viewer_rewards_commands_and_separate_reset (test_mixed_handoff_training.TrainingRegressionTests) ... ok
+test_all_teacher_skips_adam_and_leaves_every_parameter_unchanged (test_mixed_handoff_training.TrainingTests) ... ok
+test_amp_history_first_nine_reset_and_cross_rollout (test_mixed_handoff_training.TrainingTests) ... ok
+test_bounded_collection_distinguishes_empty_collections_and_updates (test_mixed_handoff_training.TrainingTests) ... ok
+test_exact_amp_features_every_frame_and_velocity_invariance (test_mixed_handoff_training.TrainingTests) ... ok
+test_failure_overlapping_timeout_never_bootstraps (test_mixed_handoff_training.TrainingTests) ... ok
+test_gated_amp_formula_preserves_task_dt_scale_and_bounds (test_mixed_handoff_training.TrainingTests) ... ok
+test_hand_calculated_gae_failure_timeout_reset_and_rollout_boundary (test_mixed_handoff_training.TrainingTests) ... ok
+test_initialization_storage_critic_std_and_optimizer_isolation (test_mixed_handoff_training.TrainingTests) ... ok
+test_missing_or_incompatible_std_uses_configured_std_and_bad_std_rejected (test_mixed_handoff_training.TrainingTests) ... ok
+test_mode_transition_requires_ten_new_same_mode_frames (test_mixed_handoff_training.TrainingTests) ... ok
+test_normalizer_uses_raw_valid_samples_only (test_mixed_handoff_training.TrainingTests) ... ok
+test_real_runner_ownership_reward_blending_and_terminal_bootstrap (test_mixed_handoff_training.TrainingTests) ... ok
+test_resume_optional_legacy_metadata_and_runtime_checks (test_mixed_handoff_training.TrainingTests) ... ok
+test_resume_rejects_teacher_expert_and_amp_contract_changes (test_mixed_handoff_training.TrainingTests) ... ok
+test_resume_round_trip_and_existing_viewer_loader (test_mixed_handoff_training.TrainingTests) ... ok
+test_single_advantage_is_finite_and_all_minibatches_include_last_transition (test_mixed_handoff_training.TrainingTests) ... ok
+test_smoothness_never_interpolates_reset_or_teacher_pairs (test_mixed_handoff_training.TrainingTests) ... ok
+test_student_update_without_amp_valid_does_not_touch_discriminator (test_mixed_handoff_training.TrainingTests) ... ok
+test_teacher_rewards_actions_values_and_observations_cannot_change_ppo (test_mixed_handoff_training.TrainingTests) ... ok
+test_tracking_gate_and_three_axis_mode_classification (test_mixed_handoff_training.TrainingTests) ... ok
+test_unlimited_updates_and_real_kl_metrics (test_mixed_handoff_training.TrainingTests) ... ok
+test_valid_ppo_and_amp_change_student_and_discriminator_only (test_mixed_handoff_training.TrainingTests) ... ok
+test_defaults_ablation_profiles_and_explicit_overrides (test_pickup_rsi_efficiency.EfficiencyConfigTests) ... ok
+test_early_student_failure_is_valid_ppo_without_fake_amp_or_handoff_failure (test_pickup_rsi_efficiency.EfficiencyConfigTests) ... ok
+test_legacy_full_resume_and_new_rsi_window_validation (test_pickup_rsi_efficiency.EfficiencyConfigTests) ... ok
+test_survival_diagnostics_distinguish_failures_timeouts_and_incomplete (test_pickup_rsi_efficiency.EfficiencyConfigTests) ... ok
+test_both_durations_require_consecutive_physical_validity (test_pickup_rsi_efficiency.ImmediateCommandTests) ... ok
+test_gate_prepares_first_actor_command_and_executed_reward_is_unchanged (test_pickup_rsi_efficiency.ImmediateCommandTests) ... ok
+test_initial_observation_refresh_cannot_trigger_gate (test_pickup_rsi_efficiency.ImmediateCommandTests) ... ok
+test_disabled_pickup_uses_native_reset (test_pickup_rsi_efficiency.PickupRSITests) ... ok
+test_full_window_delegates_to_original_distribution (test_pickup_rsi_efficiency.PickupRSITests) ... ok
+test_native_robot_box_platform_share_clip_time_and_reference_velocities (test_pickup_rsi_efficiency.PickupRSITests) ... ok
+test_real_clip_lengths_contacts_and_all_sampling_windows (test_pickup_rsi_efficiency.PickupRSITests) ... ok
+test_bilateral_filter_and_force_attribution (test_student_carry.ContactTests) ... ok
+test_forward_lateral_and_yaw_tracking (test_student_carry.CoordinateTests) ... ok
+test_yaw_frame_ignores_roll_pitch_and_yaw_rate_uses_world_z (test_student_carry.CoordinateTests) ... ok
+test_asynchronous_ownership_and_no_double_count_of_regularization (test_student_carry.OwnershipTests) ... ok
+test_episode_student_denominator_excludes_teacher_steps (test_student_carry.OwnershipTests) ... ok
+test_gate_step_keeps_exact_teacher_reward_and_first_student_has_no_teacher_terms (test_student_carry.OwnershipTests) ... ok
+test_next_command_cannot_change_executed_step_reward (test_student_carry.OwnershipTests) ... ok
+test_nonfinite_or_wrong_shape_student_rewards_fail_explicitly (test_student_carry.OwnershipTests) ... ok
+test_ordinary_reset_clears_history_and_logs_only_student_denominator (test_student_carry.OwnershipTests) ... ok
+test_positive_clipping_and_teacher_termination_order (test_student_carry.OwnershipTests) ... ok
+test_grasp_loss_grace_flicker_and_independent_environments (test_student_carry.TerminationTests) ... ok
+test_observed_handoff_tilt_diagnostic_only_and_quaternion_sign_invariant (test_student_carry.TerminationTests) ... ok
+test_student_drop_and_separation_do_not_affect_teacher (test_student_carry.TerminationTests) ... ok
+test_student_failure_and_timeout_stay_separate_and_diagnostics_pre_reset (test_student_carry.TerminationTests) ... ok
+test_checkpoint_format_is_isolated_and_temporal_resume_rejected (test_vel_track_pose_amp.PoseAMPTests) ... ok
+test_config_registration_entrypoints_and_baseline_isolation (test_vel_track_pose_amp.PoseAMPTests) ... ok
+test_first_student_transition_valid_and_teacher_never_valid (test_vel_track_pose_amp.PoseAMPTests) ... ok
+test_mode_labels_include_yaw_only_as_moving (test_vel_track_pose_amp.PoseAMPTests) ... ok
+test_old_temporal_contract_remains_541_and_new_contract_is_55 (test_vel_track_pose_amp.PoseAMPTests) ... ok
+test_pose_discriminator_trains_on_55d_student_and_expert_batches (test_vel_track_pose_amp.PoseAMPTests) ... Actor MLP: Sequential(
+  (0): Linear(in_features=738, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=256, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=256, out_features=29, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=126, out_features=32, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=32, out_features=16, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=16, out_features=1, bias=True)
+)
+Actor MLP: Sequential(
+  (0): Linear(in_features=738, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=256, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=256, out_features=29, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=126, out_features=32, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=32, out_features=16, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=16, out_features=1, bias=True)
+)
+Actor MLP: Sequential(
+  (0): Linear(in_features=738, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=256, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=256, out_features=29, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=126, out_features=32, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=32, out_features=16, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=16, out_features=1, bias=True)
+)
+Actor MLP: Sequential(
+  (0): Linear(in_features=738, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=256, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=256, out_features=29, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=126, out_features=32, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=32, out_features=16, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=16, out_features=1, bias=True)
+)
+Actor MLP: Sequential(
+  (0): Linear(in_features=738, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=256, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=256, out_features=29, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=126, out_features=32, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=32, out_features=16, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=16, out_features=1, bias=True)
+)
+Actor MLP: Sequential(
+  (0): Linear(in_features=738, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=256, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=256, out_features=29, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=126, out_features=32, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=32, out_features=16, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=16, out_features=1, bias=True)
+)
+Actor MLP: Sequential(
+  (0): Linear(in_features=738, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=256, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=256, out_features=29, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=126, out_features=32, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=32, out_features=16, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=16, out_features=1, bias=True)
+)
+Actor MLP: Sequential(
+  (0): Linear(in_features=738, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=256, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=256, out_features=29, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=126, out_features=32, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=32, out_features=16, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=16, out_features=1, bias=True)
+)
+AMP Discriminator MLP: Sequential(
+  (0): Linear(in_features=55, out_features=512, bias=True)
+  (1): ReLU()
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ReLU()
+)
+Actor MLP: Sequential(
+  (0): Linear(in_features=738, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=256, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=256, out_features=29, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=126, out_features=32, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=32, out_features=16, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=16, out_features=1, bias=True)
+)
+Actor MLP: Sequential(
+  (0): Linear(in_features=738, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=256, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=256, out_features=29, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=126, out_features=32, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=32, out_features=16, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=16, out_features=1, bias=True)
+)
+Actor MLP: Sequential(
+  (0): Linear(in_features=738, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=256, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=256, out_features=29, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=126, out_features=32, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=32, out_features=16, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=16, out_features=1, bias=True)
+)
+Actor MLP: Sequential(
+  (0): Linear(in_features=738, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=256, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=256, out_features=29, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=126, out_features=32, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=32, out_features=16, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=16, out_features=1, bias=True)
+)
+AMP Discriminator MLP: Sequential(
+  (0): Linear(in_features=55, out_features=512, bias=True)
+  (1): ReLU()
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ReLU()
+)
+################################################################################
+                   Learning/Collection iteration 1/1 (final)                    
+
+                       Computation: 664 steps/s
+                   Collection time: 0.004s
+                     Learning time: 0.008s
+               Value function loss: 0.0585
+                    Surrogate loss: 0.0000
+             Mean action noise std: 0.40
+                     Learning rate: 2.00e-04
+                            PPO KL: 0.000290
+          Mean Student task reward: 0.1200
+          Mean raw Pose AMP reward: 0.9690
+                Mean Pose AMP gate: 1.0000
+               Mean Pose AMP bonus: 0.0388
+               Student-valid ratio: 25.00%
+          Cumulative Student ratio: 25.00%
+   Completed episode Student ratio: N/A
+                AMP-valid fraction: 100.00%
+              Handoff success rate: 100.00%
+   Mean completed Student survival: N/A
+      Actual PPO optimizer updates: 1
+--------------------------------------------------------------------------------
+                   Total timesteps: 8
+             Total time (this run): 0.01s
+            ETA (collection limit): 0.0s
+ok
+test_projection_uses_latest_frame_only_and_preserves_feature_order (test_vel_track_pose_amp.PoseAMPTests) ... ok
+test_soft_gate_floor_and_additive_task_reward (test_vel_track_pose_amp.PoseAMPTests) ... ok
+test_tensorboard_pose_diagnostics_are_explicit (test_vel_track_pose_amp.PoseAMPTests) ... ok
+test_policy_and_expert_pose_projection_are_identical (test_vel_track_pose_amp.PoseExpertSamplingTests) ... ok
+test_real_hold_and_carrywith_sources_sample_single_55d_poses (test_vel_track_pose_amp.PoseExpertSamplingTests) ... /tmp/physhsi-reference-baseline-68f10c0/legged_gym/legged_gym/envs/motionlib/motionlib_carrybox.py:63: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  curr_data = torch.load(self.resolve_motion_file(dir_name, curr_file))
+ok
+test_aggregation_weights_seeds_equally_despite_different_survival_lengths (test_velocity_sweep.VelocitySweepTests) ... ok
+test_invalid_table_rejected (test_velocity_sweep.VelocitySweepTests) ... ok
+test_missing_window_has_no_zero_error_or_nan (test_velocity_sweep.VelocitySweepTests) ... ok
+test_per_environment_targets_respect_due_indices_and_ramp (test_velocity_sweep.VelocitySweepTests) ... ok
+test_single_command_and_table_follow_identical_state_transitions (test_velocity_sweep.VelocitySweepTests) ... ok
+test_explicit_dt_supports_single_row (test_velocity_tracking_analysis.TrackingAnalysisTests) ... ok
+test_initial_stand_excluded_from_constant_window (test_velocity_tracking_analysis.TrackingAnalysisTests) ... ok
+test_missing_samples_and_nonfinite_measurements_fail (test_velocity_tracking_analysis.TrackingAnalysisTests) ... ok
+test_no_student_is_unmeasurable_not_zero_error (test_velocity_tracking_analysis.TrackingAnalysisTests) ... ok
+test_opposite_direction_is_not_hidden_by_equal_speed_norm (test_velocity_tracking_analysis.TrackingAnalysisTests) ... ok
+test_ramp_completion_delay_and_target_changes (test_velocity_tracking_analysis.TrackingAnalysisTests) ... ok
+test_reset_and_multienvironment_clocks_are_independent (test_velocity_tracking_analysis.TrackingAnalysisTests) ... ok
+test_reward_aligned_error_excludes_teacher_and_includes_failure_frame (test_velocity_tracking_analysis.TrackingAnalysisTests) ... ok
+
+======================================================================
+ERROR: test_registry_dispatch_preserves_original_runner (test_minimal_refactor.RefactorTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/physhsi-reference-baseline-68f10c0/tests/test_minimal_refactor.py", line 72, in test_registry_dispatch_preserves_original_runner
+    classes_from_source(ROOT / "legged_gym/legged_gym/utils/task_registry.py", ["TaskRegistry"], namespace)
+  File "/tmp/physhsi-reference-baseline-68f10c0/tests/test_mixed_handoff.py", line 34, in classes_from_source
+    exec(compile(ast.Module(body=selected, type_ignores=[]), str(path), "exec"), namespace)
+  File "/tmp/physhsi-reference-baseline-68f10c0/legged_gym/legged_gym/utils/task_registry.py", line 44, in <module>
+    class TaskRegistry():
+  File "/tmp/physhsi-reference-baseline-68f10c0/legged_gym/legged_gym/utils/task_registry.py", line 58, in TaskRegistry
+    def get_cfgs(self, name) -> Tuple[LeggedRobotCfg, LeggedRobotCfgPPO]:
+TypeError: 'type' object is not subscriptable
+
+======================================================================
+ERROR: test_native_registry_accepts_unlimited_updates_and_explicit_overrides (test_mixed_handoff_training.TrainingRegressionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/physhsi-reference-baseline-68f10c0/tests/test_mixed_handoff_training.py", line 699, in test_native_registry_accepts_unlimited_updates_and_explicit_overrides
+    classes_from_source(ROOT / "legged_gym/legged_gym/utils/task_registry.py", ["TaskRegistry"], ns)
+  File "/tmp/physhsi-reference-baseline-68f10c0/tests/test_mixed_handoff.py", line 34, in classes_from_source
+    exec(compile(ast.Module(body=selected, type_ignores=[]), str(path), "exec"), namespace)
+  File "/tmp/physhsi-reference-baseline-68f10c0/legged_gym/legged_gym/utils/task_registry.py", line 44, in <module>
+    class TaskRegistry():
+  File "/tmp/physhsi-reference-baseline-68f10c0/legged_gym/legged_gym/utils/task_registry.py", line 58, in TaskRegistry
+    def get_cfgs(self, name) -> Tuple[LeggedRobotCfg, LeggedRobotCfgPPO]:
+TypeError: 'type' object is not subscriptable
+
+======================================================================
+FAIL: test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/physhsi-reference-baseline-68f10c0/tests/test_handoff_native_regression.py", line 42, in test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2
+    torch.testing.assert_close(function(), torch.tensor(expected["raw_student"][name]), rtol=0, atol=0)
+  File "/home/han/miniconda3/envs/physhsi_carrybox/lib/python3.8/site-packages/torch/testing/_comparison.py", line 1524, in assert_close
+    raise error_metas[0].to_error(msg)
+AssertionError: Tensor-likes are not equal!
+
+Mismatched elements: 2 / 2 (100.0%)
+Greatest absolute difference: 0.0001220703125 at index (0,)
+Greatest relative difference: 1.1786098497168496e-07 at index (0,)
+
+======================================================================
+FAIL: test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/physhsi-reference-baseline-68f10c0/tests/test_handoff_native_regression.py", line 42, in test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2
+    torch.testing.assert_close(function(), torch.tensor(expected["raw_student"][name]), rtol=0, atol=0)
+  File "/home/han/miniconda3/envs/physhsi_carrybox/lib/python3.8/site-packages/torch/testing/_comparison.py", line 1524, in assert_close
+    raise error_metas[0].to_error(msg)
+AssertionError: Tensor-likes are not equal!
+
+Mismatched elements: 2 / 2 (100.0%)
+Greatest absolute difference: 0.7633214592933655 at index (0,)
+Greatest relative difference: 116.9841537475586 at index (0,)
+
+======================================================================
+FAIL: test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/physhsi-reference-baseline-68f10c0/tests/test_handoff_native_regression.py", line 42, in test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2
+    torch.testing.assert_close(function(), torch.tensor(expected["raw_student"][name]), rtol=0, atol=0)
+  File "/home/han/miniconda3/envs/physhsi_carrybox/lib/python3.8/site-packages/torch/testing/_comparison.py", line 1524, in assert_close
+    raise error_metas[0].to_error(msg)
+AssertionError: Tensor-likes are not equal!
+
+Mismatched elements: 2 / 2 (100.0%)
+Greatest absolute difference: 0.8263964653015137 at index (0,)
+Greatest relative difference: 126.65074920654297 at index (0,)
+
+======================================================================
+FAIL: test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/physhsi-reference-baseline-68f10c0/tests/test_handoff_native_regression.py", line 42, in test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2
+    torch.testing.assert_close(function(), torch.tensor(expected["raw_student"][name]), rtol=0, atol=0)
+  File "/home/han/miniconda3/envs/physhsi_carrybox/lib/python3.8/site-packages/torch/testing/_comparison.py", line 1524, in assert_close
+    raise error_metas[0].to_error(msg)
+AssertionError: Tensor-likes are not equal!
+
+Mismatched elements: 2 / 2 (100.0%)
+Greatest absolute difference: 0.9025214910507202 at index (0,)
+Greatest relative difference: 138.3174591064453 at index (0,)
+
+======================================================================
+FAIL: test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=4)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/physhsi-reference-baseline-68f10c0/tests/test_handoff_native_regression.py", line 42, in test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2
+    torch.testing.assert_close(function(), torch.tensor(expected["raw_student"][name]), rtol=0, atol=0)
+  File "/home/han/miniconda3/envs/physhsi_carrybox/lib/python3.8/site-packages/torch/testing/_comparison.py", line 1524, in assert_close
+    raise error_metas[0].to_error(msg)
+AssertionError: Tensor-likes are not equal!
+
+Mismatched elements: 2 / 2 (100.0%)
+Greatest absolute difference: 0.9916964769363403 at index (0,)
+Greatest relative difference: 151.98414611816406 at index (0,)
+
+======================================================================
+FAIL: test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/physhsi-reference-baseline-68f10c0/tests/test_handoff_native_regression.py", line 42, in test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2
+    torch.testing.assert_close(function(), torch.tensor(expected["raw_student"][name]), rtol=0, atol=0)
+  File "/home/han/miniconda3/envs/physhsi_carrybox/lib/python3.8/site-packages/torch/testing/_comparison.py", line 1524, in assert_close
+    raise error_metas[0].to_error(msg)
+AssertionError: Tensor-likes are not equal!
+
+Mismatched elements: 2 / 2 (100.0%)
+Greatest absolute difference: 1.093921422958374 at index (0,)
+Greatest relative difference: 167.65074157714844 at index (0,)
+
+======================================================================
+FAIL: test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=6)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/physhsi-reference-baseline-68f10c0/tests/test_handoff_native_regression.py", line 42, in test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2
+    torch.testing.assert_close(function(), torch.tensor(expected["raw_student"][name]), rtol=0, atol=0)
+  File "/home/han/miniconda3/envs/physhsi_carrybox/lib/python3.8/site-packages/torch/testing/_comparison.py", line 1524, in assert_close
+    raise error_metas[0].to_error(msg)
+AssertionError: Tensor-likes are not equal!
+
+Mismatched elements: 2 / 2 (100.0%)
+Greatest absolute difference: 1.2091964483261108 at index (0,)
+Greatest relative difference: 185.31744384765625 at index (0,)
+
+======================================================================
+FAIL: test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/physhsi-reference-baseline-68f10c0/tests/test_handoff_native_regression.py", line 69, in test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2
+    torch.testing.assert_close(env.extras["episode"]["student/mean_step_reward/total"],
+  File "/home/han/miniconda3/envs/physhsi_carrybox/lib/python3.8/site-packages/torch/testing/_comparison.py", line 1524, in assert_close
+    raise error_metas[0].to_error(msg)
+AssertionError: Scalars are not close!
+
+Expected 0.0 but got 0.07269095629453659.
+Absolute difference: 0.07269095629453659 (up to 1e-05 allowed)
+Relative difference: inf (up to 1.3e-06 allowed)
+
+----------------------------------------------------------------------
+Ran 127 tests in 5.274s
+
+FAILED (failures=8, errors=2)
+Actor MLP: Sequential(
+  (0): Linear(in_features=738, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=256, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=256, out_features=29, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=126, out_features=32, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=32, out_features=16, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=16, out_features=1, bias=True)
+)
+Actor MLP: Sequential(
+  (0): Linear(in_features=738, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=256, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=256, out_features=29, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=126, out_features=32, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=32, out_features=16, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=16, out_features=1, bias=True)
+)
+Actor MLP: Sequential(
+  (0): Linear(in_features=738, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=256, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=256, out_features=29, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=126, out_features=32, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=32, out_features=16, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=16, out_features=1, bias=True)
+)

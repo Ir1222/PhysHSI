@@ -1,0 +1,50 @@
+Importing module 'gym_38' (/home/han/isaacgym/python/isaacgym/_bindings/linux-x86_64/gym_38.so)
+Setting GYM_USD_PLUG_INFO_PATH to /home/han/isaacgym/python/isaacgym/_bindings/linux-x86_64/usd/plugInfo.json
+PyTorch version 2.4.1+cu118
+Device count 1
+/home/han/isaacgym/python/isaacgym/_bindings/src/gymtorch
+Using /home/han/.cache/torch_extensions/py38_cu118 as PyTorch extensions root...
+Emitting ninja build file /home/han/.cache/torch_extensions/py38_cu118/gymtorch/build.ninja...
+Building extension module gymtorch...
+Allowing ninja to set a default number of workers... (overridable by setting the environment variable MAX_JOBS=N)
+ninja: no work to do.
+Not connected to PVD
++++ Using GPU PhysX
+Physics Engine: PhysX
+Physics Device: cuda:0
+GPU Pipeline: enabled
+Loading extension module gymtorch...
+/home/han/miniconda3/envs/physhsi_carrybox/lib/python3.8/site-packages/torch/functional.py:513: UserWarning: torch.meshgrid: in an upcoming release, it will be required to pass the indexing argument. (Triggered internally at ../aten/src/ATen/native/TensorShape.cpp:3609.)
+  return _VF.meshgrid(tensors, **kwargs)  # type: ignore[attr-defined]
+/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/envs/motionlib/motionlib_carrybox.py:63: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  curr_data = torch.load(self.resolve_motion_file(dir_name, curr_file))
+Setting seed: 1
+********************************************************************************
+Start creating ground...
+Finished creating ground. Time taken 0.00 s
+********************************************************************************
+Actor MLP: Sequential(
+  (0): Linear(in_features=738, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=256, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=256, out_features=29, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=126, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=256, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=256, out_features=1, bias=True)
+)
+AMP Discriminator MLP: Sequential(
+  (0): Linear(in_features=55, out_features=512, bias=True)
+  (1): ReLU()
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ReLU()
+)
+{"config": "/home/han/pyx/PhysHSI-carrybox/legged_gym/resources/config/carrybox_pose_amp_r1_expanded_height.yaml", "loader": "PoseAMPMotionLib", "runner": "VelTrackPoseAMPOnPolicyRunner", "sample_shape": [4096, 55], "finite": true, "optimizer_updates": 0, "collection_steps": 0, "teacher_unchanged": true}

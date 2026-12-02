@@ -77,3 +77,7 @@ __pycache__
 
 # Local experiments, reports and generated artifacts stay on this machine.
 /experiments/
+
+# Reviewed first-round reference evidence; raw Omni archive/cache is outside git.
+!/evaluation/carry_reference_round1/replays/*.mp4
+!/evaluation/carry_reference_round1/*.log

@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "geometry": "Training URDF rubber-hand convex collision surface, not palm_link origins",
+  "template_sha256": "b313bb24812b184eee8a83b91d338e9c22e5792f560e217e19965f6b0908e97f",
+  "opposing_box_faces": true,
+  "thresholds": {
+    "gap_max_m": 0.004,
+    "penetration_max_m": 0.003,
+    "normal_alignment_min": 0.7,
+    "patch_area_min_m2": 5e-05
+  },
+  "hands": [
+    {
+      "side": "left",
+      "box_face_outward_normal": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "patch_area_m2": 0.00019152678390903563,
+      "normal_alignment_min": 0.7011450214194618,
+      "normal_alignment_mean": 0.9420803585776244,
+      "signed_gap_range_m": [
+        0.0009178719162889204,
+        0.003956429809488571
+      ],
+      "accepted": true
+    },
+    {
+      "side": "right",
+      "box_face_outward_normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "patch_area_m2": 0.00023037693251853057,
+      "normal_alignment_min": 0.7002923363081497,
+      "normal_alignment_mean": 0.9310999797998831,
+      "signed_gap_range_m": [
+        0.0010251867967027983,
+        0.003973645758589467
+      ],
+      "accepted": true
+    }
+  ]
+}

@@ -1,8 +1,10 @@
 """Mode-conditioned single-frame HOLD/CarryWith Pose AMP expert sampling."""
 import hashlib
+import json
 from pathlib import Path
 
 import torch
+import yaml
 
 from .motionlib_carrybox import MotionLib
 from .motionlib_carrywith import validate_carrywith_config
@@ -38,6 +40,14 @@ class PoseAMPMotionLib(MotionLib):
             pose_history=1,
             condition="stand=1,moving=0",
         )
+        # Existing checkpoints compare all identity fields except config path.
+        # Keep the v1 identity byte-for-byte compatible; add provenance only to v2.
+        if yaml.safe_load(self.config_path.read_text()).get('schema_version', 1) == 2:
+            self.identity.update(
+                schema_version=2,
+                config_sha256=hashlib.sha256(self.config_path.read_bytes()).hexdigest(),
+                mapping_sha256=hashlib.sha256(Path(mapping_file).read_bytes()).hexdigest(),
+                entries=self.entries)
 
     def resolve_motion_file(self, directory, filename):
         return str(self._resolved_by_name[Path(filename).name])
@@ -49,6 +59,15 @@ class PoseAMPMotionLib(MotionLib):
             for entry, clip in zip(self.entries[skill], self.motion_data[skill]):
                 path = self._resolved_by_name[Path(entry["file"]).name]
                 n = len(clip["base_height"])
+                if entry.get('source_kind') == 'generated':
+                    metadata = json.loads(path.with_suffix('.json').read_text())
+                    if metadata.get('joint_names') != list(dof_names):
+                        raise ValueError(f'{path}: generated joint-name mapping mismatch')
+                    if 'box_quat' not in clip:
+                        raise ValueError(f'{path}: generated reference requires full box rotation')
+                    for key in ('base_quat', 'box_quat'):
+                        if (clip[key][1:] * clip[key][:-1]).sum(-1).lt(0).any():
+                            raise ValueError(f'{path}: discontinuous quaternion signs')
                 if n < 1:
                     raise ValueError(f"{path}: expert clip must contain at least one pose")
                 if any(isinstance(value, torch.Tensor) and not torch.isfinite(value).all()

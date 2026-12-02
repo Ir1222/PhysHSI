@@ -1,0 +1,8 @@
+{
+  "checkpoint": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/vel_track_pose_amp/Nov03_11-48-17_pose_amp_v1/model_8000.pt",
+  "sha256": "0704b4bb34363ebadb43d331e0605fa2953ae5ac36f9e9208f6e9eb579179248",
+  "control_dt": 0.019999999552965164,
+  "control_dt_source": "Real task_registry environment, not rounded 0.02",
+  "expert_identity_equal_except_checkout_path": true,
+  "differing_keys": []
+}

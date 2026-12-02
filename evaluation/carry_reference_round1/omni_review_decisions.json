@@ -1,0 +1,254 @@
+{
+  "scope": "Explicit training selection review; original files and kinematic statuses retained",
+  "excluded": {
+    "r1_omni_slow_walk_1.pt": {
+      "sha256": "3c2a0ff23452675b5c36f4e52cd23397b19426af3e5f11cfacc5759612fe34f8",
+      "reason": "Superseded by reviewed contiguous source interval",
+      "replacement": "r1_omni_slow_walk_1_reviewed.pt"
+    },
+    "r1_omni_backward_1.pt": {
+      "sha256": "c2426650fb409b4deeae8ae5a1c61fedfd66dd26785560b609ae627deb746509",
+      "reason": "Superseded by reviewed contiguous source interval",
+      "replacement": "r1_omni_backward_1_reviewed.pt"
+    },
+    "r1_omni_aug_turn_in_place_right_1.pt": {
+      "sha256": "7c868f34ced8411aa50ff34b5fadc14b3a7a71295aaee8a163079677926cdb00",
+      "reason": "Visual review rejects deeply bent pelvis posture for normal carry reference",
+      "orientation": {
+        "pelvis_pitch_deg": [
+          49.79360595342466,
+          58.58124679854615
+        ],
+        "pelvis_roll_deg": [
+          -24.664808167009433,
+          -12.201084416999448
+        ],
+        "pelvis_tilt_max_deg": 60.41591325839708
+      },
+      "note": "Previous geometry pass remains historical evidence; it is not a posture suitability guarantee."
+    }
+  },
+  "replacements": [
+    {
+      "file": "r1_omni_slow_walk_1_reviewed.pt",
+      "sha256": "4d7dbcb20b50465bad016b7f8cdb15e998c6ee5a85f7b6fbf7894371228eed69",
+      "statistics": {
+        "duration_s": 3.6666666666666665,
+        "frames": 221,
+        "heading_turn_deg": 8.61730126378635,
+        "planar_path_m": 0.8359304899122397,
+        "pelvis_ground_height_m": [
+          0.7681784821392997,
+          0.7936886152309762
+        ],
+        "vx_m_s": {
+          "min": -0.040994248358206094,
+          "max": 0.4827859654355002,
+          "mean": 0.2030823519833511,
+          "p05": 0.05260941628712831,
+          "p95": 0.3922786455147233
+        },
+        "vy_m_s": {
+          "min": -0.2243739246262551,
+          "max": 0.22094961027431648,
+          "mean": 0.008634643787812892,
+          "p05": -0.1437041746297741,
+          "p95": 0.1488294762583196
+        },
+        "yaw_rad_s": {
+          "min": -1.4913518980102969,
+          "max": 1.4613212017426824,
+          "mean": 0.03853245952566518,
+          "p05": -0.9265929297044728,
+          "p95": 1.2239411270334766
+        },
+        "backward_fraction_vx_lt_minus_0p05": 0.0
+      },
+      "kinematics": "passed",
+      "physics": "not_run",
+      "review": {
+        "reason": "User visual review: genuine duration extension and removal of backward bending tail",
+        "replaces": "r1_omni_slow_walk_1.pt",
+        "previous_source_frames": [
+          18,
+          94
+        ],
+        "previous_duration_s": 2.5,
+        "previous_orientation": {
+          "pelvis_pitch_deg": [
+            -10.198386646070226,
+            -3.6096827988143168
+          ],
+          "pelvis_roll_deg": [
+            -10.852620284282041,
+            2.5503202612752105
+          ],
+          "pelvis_tilt_max_deg": 13.038603004947873
+        },
+        "thresholds": {
+          "fraction_min": 0.8,
+          "max_bad_run_s": 0.4,
+          "smooth_sigma_s": 0.2,
+          "pelvis_tilt_max_deg": 20.0,
+          "min_knee_peaks_per_leg": 2,
+          "knee_prominence_rad": 0.03,
+          "knee_peak_spacing_s": 0.35,
+          "vx_min": 0.08,
+          "vx_max": 0.35,
+          "vy_abs_max": 0.08,
+          "yaw_abs_max": 0.5
+        },
+        "threshold_change": "Yaw-leak threshold 0.35 -> 0.50 rad/s; permits gentle heading change during slow walking.",
+        "checks": {
+          "qualifying_fraction": 0.8738738738738738,
+          "longest_bad_run_s": 0.26666666666666666,
+          "knee_peak_frames_relative": [
+            [
+              9,
+              42,
+              79
+            ],
+            [
+              18,
+              50,
+              60,
+              71,
+              90,
+              102
+            ]
+          ],
+          "pelvis_pitch_deg": [
+            -11.340100046655424,
+            -3.249310584409769
+          ],
+          "pelvis_roll_deg": [
+            -10.852620406508908,
+            2.6658318254143785
+          ],
+          "pelvis_tilt_max_deg": 13.038603144095738
+        },
+        "interpolation": "No loop, time scaling, reversal, mirroring, or root-orientation editing",
+        "removed_source_frames": null,
+        "added_source_intervals": [
+          [
+            94,
+            129
+          ]
+        ]
+      }
+    },
+    {
+      "file": "r1_omni_backward_1_reviewed.pt",
+      "sha256": "5194ab8d60a13ebc0267d1af8ae0861705d31098ca1aaab45d51b627d7517469",
+      "statistics": {
+        "duration_s": 1.9666666666666666,
+        "frames": 119,
+        "heading_turn_deg": 12.51379813366532,
+        "planar_path_m": 0.9277871248815144,
+        "pelvis_ground_height_m": [
+          0.7673886243550663,
+          0.7906870746297787
+        ],
+        "vx_m_s": {
+          "min": -0.6531303460436634,
+          "max": -0.3119943996479049,
+          "mean": -0.44868587128770926,
+          "p05": -0.5559660093841987,
+          "p95": -0.3429130800402558
+        },
+        "vy_m_s": {
+          "min": -0.3426406054444026,
+          "max": 0.2649527407860833,
+          "mean": -0.06915465005494062,
+          "p05": -0.2929493628803787,
+          "p95": 0.12884318304973388
+        },
+        "yaw_rad_s": {
+          "min": -1.062045485998211,
+          "max": 1.1540925506639788,
+          "mean": 0.10466672791342016,
+          "p05": -0.5799281691988489,
+          "p95": 0.7423823034693682
+        },
+        "backward_fraction_vx_lt_minus_0p05": 1.0
+      },
+      "kinematics": "passed",
+      "physics": "not_run",
+      "review": {
+        "reason": "User visual review: genuine duration extension and removal of backward bending tail",
+        "replaces": "r1_omni_backward_1.pt",
+        "previous_source_frames": [
+          120,
+          166
+        ],
+        "previous_duration_s": 1.5,
+        "previous_orientation": {
+          "pelvis_pitch_deg": [
+            -13.643104422359839,
+            35.18492570722771
+          ],
+          "pelvis_roll_deg": [
+            -6.633463028028195,
+            1.3535602049177495
+          ],
+          "pelvis_tilt_max_deg": 35.725365237522546
+        },
+        "thresholds": {
+          "fraction_min": 0.8,
+          "max_bad_run_s": 0.4,
+          "smooth_sigma_s": 0.2,
+          "pelvis_tilt_max_deg": 20.0,
+          "min_knee_peaks_per_leg": 2,
+          "knee_prominence_rad": 0.03,
+          "knee_peak_spacing_s": 0.35,
+          "vx_max": -0.08,
+          "vy_to_abs_vx_max": 0.5,
+          "yaw_abs_max": 0.35
+        },
+        "threshold_change": "Replace absolute |vy| <= 0.08 m/s with |vy| <= 0.5|vx|: backward-dominant, not pure straight reverse.",
+        "checks": {
+          "qualifying_fraction": 0.9333333333333333,
+          "longest_bad_run_s": 0.13333333333333333,
+          "knee_peak_frames_relative": [
+            [
+              2,
+              28,
+              55
+            ],
+            [
+              15,
+              42
+            ]
+          ],
+          "pelvis_pitch_deg": [
+            -13.64310425039638,
+            1.831083414272268
+          ],
+          "pelvis_roll_deg": [
+            -4.575578797713716,
+            4.397635140748944
+          ],
+          "pelvis_tilt_max_deg": 13.651795148265537
+        },
+        "interpolation": "No loop, time scaling, reversal, mirroring, or root-orientation editing",
+        "removed_source_frames": [
+          153,
+          166
+        ],
+        "added_source_intervals": [
+          [
+            93,
+            120
+          ]
+        ]
+      }
+    }
+  ],
+  "moving_budgets": {
+    "legacy": 66.66666666666667,
+    "local": 20.0,
+    "omni": 13.333333333333334
+  },
+  "weight_reason": "Keep each retained Omni clip at 6.6667% of Moving. Return withdrawn turn mass to legacy CarryWith in 5:2:5 ratio.",
+  "duration_note": "Single-frame Pose AMP chooses clip by weight, then time uniformly within that clip. Duration is not a clip-selection multiplier."
+}

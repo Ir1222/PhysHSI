@@ -1,0 +1,8 @@
+# Preserve recorded evidence byte-for-byte, including CSV CRLF and raw logs.
+# Match the repository's existing velocity-tracking export convention.
+*.csv -text -whitespace
+*.log -text -whitespace linguist-generated=true
+*.svg -text -whitespace linguist-generated=true
+*.png binary
+*.mp4 binary
+*.npz binary

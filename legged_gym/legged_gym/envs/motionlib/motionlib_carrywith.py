@@ -1,5 +1,6 @@
 """Mode-conditioned HOLD/CarryWith sampling with original PhysHSI preprocessing."""
 import hashlib
+import json
 from pathlib import Path
 
 import torch
@@ -15,7 +16,13 @@ EXPECTED_FILES = {
 }
 
 
-def _resolve_file(config_path, entry, skill, motion_root):
+def _resolve_file(config_path, entry, skill, motion_root, dataset_root=None):
+    if dataset_root is not None:
+        root = Path(motion_root).resolve() if motion_root else (config_path.parent / dataset_root).resolve()
+        file = (root / entry['file']).resolve()
+        if root not in file.parents:
+            raise ValueError('Version 2 expert files must remain under dataset_root')
+        return file
     if motion_root is None:
         return (config_path.parent / entry["file"]).resolve()
     root = Path(motion_root).resolve()
@@ -25,11 +32,24 @@ def _resolve_file(config_path, entry, skill, motion_root):
 
 
 def validate_carrywith_config(path, motion_root=None):
-    """Validate either the legacy CarryWith ablation or HOLD+CarryWith config."""
+    """Strict legacy contract, or explicit version-2 audited extension.
+
+    V2 paths are dataset-root relative (including --amp_motion_root overrides),
+    globally unique by basename, content-addressed, and restricted to the same
+    two discriminator modes. Original CarryWith ratios and HOLDs remain intact.
+    """
     path = Path(path).resolve()
     with path.open(encoding="utf-8") as stream:
         config = yaml.safe_load(stream)
     motions = config.get("motions", {})
+    version = config.get('schema_version', 1)
+    if version not in (1, 2):
+        raise ValueError(f'{path}: unsupported expert schema_version {version}')
+    dataset_root = config.get('dataset_root') if version == 2 else None
+    if version == 2 and (not isinstance(dataset_root, str) or not dataset_root):
+        raise ValueError(f'{path}: version 2 requires dataset_root')
+    if version == 2 and config.get('fps') != 60:
+        raise ValueError(f'{path}: version 2 requires fps: 60')
     if set(motions) not in ({"carryWith"}, {"carryWith", "hold"}):
         raise ValueError(f"{path}: expert motions must contain carryWith and optional hold only")
     files = []
@@ -39,16 +59,48 @@ def validate_carrywith_config(path, motion_root=None):
         entries = motions[skill]
         expected = EXPECTED_FILES[skill]
         names = tuple(Path(entry["file"]).name for entry in entries)
-        if len(entries) != len(expected) or set(names) != set(expected):
+        if not entries:
+            raise ValueError(f'{path}: empty expert mode {skill}')
+        if version == 1 and (len(entries) != len(expected) or set(names) != set(expected)):
             raise ValueError(f"{path}: {skill} expects exactly {', '.join(expected)}")
         weights = torch.tensor([entry["weight"] for entry in entries], dtype=torch.float)
         if not torch.isfinite(weights).all() or not (weights > 0).all():
             raise ValueError(f"{path}: {skill} weights must be finite and positive")
-        if skill == "carryWith" and names != expected:
+        if version == 1 and skill == "carryWith" and names != expected:
             raise ValueError(f"{path}: CarryWith order must preserve weights 5:2:5")
-        if skill == "carryWith" and not torch.equal(weights, torch.tensor([5., 2., 5.])):
+        if version == 1 and skill == "carryWith" and not torch.equal(weights, torch.tensor([5., 2., 5.])):
             raise ValueError(f"{path}: CarryWith weights must remain 5:2:5")
-        files.extend(_resolve_file(path, entry, skill, motion_root) for entry in entries)
+        if version == 2:
+            originals = [entry for entry in entries if entry.get('source_kind') == 'legacy']
+            if tuple(Path(entry['file']).name for entry in originals) != expected:
+                raise ValueError(f'{path}: version 2 must retain the original {skill} entries in order')
+            if skill == 'carryWith':
+                original_weights = torch.tensor([entry['weight'] for entry in originals], dtype=torch.float)
+                if not torch.allclose(original_weights / original_weights.sum(), torch.tensor([5.,2.,5.])/12.):
+                    raise ValueError(f'{path}: original CarryWith ratio must remain 5:2:5')
+            for entry in entries:
+                file = _resolve_file(path, entry, skill, motion_root, dataset_root)
+                if not file.is_file():
+                    raise FileNotFoundError(str(file))
+                digest = hashlib.sha256(file.read_bytes()).hexdigest()
+                if entry.get('sha256') != digest:
+                    raise ValueError(f'{file}: expert SHA-256 mismatch')
+                if entry.get('source_kind') not in ('legacy', 'generated'):
+                    raise ValueError(f'{file}: explicit source_kind is required')
+                if entry['source_kind'] == 'generated':
+                    metadata_path = _resolve_file(path, {'file':entry['metadata_file']}, skill, motion_root, dataset_root)
+                    if metadata_path != file.with_suffix('.json'):
+                        raise ValueError(f'{file}: metadata must be the adjacent .json sidecar')
+                    if hashlib.sha256(metadata_path.read_bytes()).hexdigest() != entry.get('metadata_sha256'):
+                        raise ValueError(f'{file}: metadata SHA-256 mismatch')
+                    metadata = json.loads(metadata_path.read_text())
+                    if metadata.get('kinematics') != 'passed' or metadata.get('physics') == 'failed' or metadata.get('sha256') != digest:
+                        raise ValueError(f'{file}: generated reference has not passed kinematic audit')
+                    if metadata.get('fps') != 60 or len(metadata.get('joint_names', [])) != 29:
+                        raise ValueError(f'{file}: invalid generated fps/joint metadata')
+        files.extend(_resolve_file(path, entry, skill, motion_root, dataset_root) for entry in entries)
+    if len({file.name for file in files}) != len(files):
+        raise ValueError(f'{path}: duplicate expert basenames are ambiguous')
     missing = [str(file) for file in files if not file.is_file()]
     if missing:
         raise FileNotFoundError("Missing AMP expert files:\n" + "\n".join(missing) +

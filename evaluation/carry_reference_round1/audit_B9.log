@@ -1,0 +1,2 @@
+r1_loco_B9_grasp.pt failed ['joint_limits'] inherited ['foot_penetration', 'foot_slip']
+r1_loco_B9_grasp_repaired.pt passed [] inherited ['foot_penetration', 'foot_slip']

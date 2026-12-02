@@ -1,0 +1,22 @@
+Importing module 'gym_38' (/home/han/isaacgym/python/isaacgym/_bindings/linux-x86_64/gym_38.so)
+Setting GYM_USD_PLUG_INFO_PATH to /home/han/isaacgym/python/isaacgym/_bindings/linux-x86_64/usd/plugInfo.json
+PyTorch version 2.4.1+cu118
+Device count 1
+/home/han/isaacgym/python/isaacgym/_bindings/src/gymtorch
+Using /home/han/.cache/torch_extensions/py38_cu118 as PyTorch extensions root...
+Emitting ninja build file /home/han/.cache/torch_extensions/py38_cu118/gymtorch/build.ninja...
+Building extension module gymtorch...
+Allowing ninja to set a default number of workers... (overridable by setting the environment variable MAX_JOBS=N)
+ninja: no work to do.
+Not connected to PVD
+Physics Engine: PhysX
+Physics Device: cpu
+GPU Pipeline: disabled
+KINEMATIC REFERENCE REPLAY | physics NOT verified | no policy loaded
+SPACE pause/resume | N next clip | F camera follow | ESC exit
+Playing r1_omni_backward_1_reviewed.pt | 1.967 s | kinematics=passed | physics=not_run
+Playing r1_omni_slow_walk_1_reviewed.pt | 3.667 s | kinematics=passed | physics=not_run
+Playing r1_height_cycle.pt | 10.500 s | kinematics=passed | physics=not_run
+Playing r1_loco_B3_grasp.pt | 7.583 s | kinematics=passed | physics=not_run
+Reference replay finished: 1427 displayed/verified frames; physics not run
+Loading extension module gymtorch...

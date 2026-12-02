@@ -1,0 +1,48 @@
+{
+  "mode": "kinematic_state_replay",
+  "physics": "not_run",
+  "replay_simulation_steps": 0,
+  "scene_initialization_steps": 1,
+  "policies_loaded": 0,
+  "box_size_m": [
+    0.33000001311302185,
+    0.27000001072883606,
+    0.32500001788139343
+  ],
+  "interrupted": false,
+  "completed_cycles": 1,
+  "clips": [
+    {
+      "file": "/home/han/pyx/PhysHSI-carrybox/legged_gym/resources/dataset/dataset_carrybox/carry_reference_round1/r1_loco_B3_grasp.pt",
+      "sha256": "191a29bf7fb10ceccc3bec1cc962642ca982f0feec7b149c002d901a644141b6",
+      "frames": 456,
+      "native_body_position_error_m": 7.152557373046875e-07,
+      "native_body_quaternion_error": 4.2278352907487715e-07,
+      "native_box_position_error_m": 0.0,
+      "native_box_quaternion_error": 1.3978528556890524e-07,
+      "stored_endpoint_error_m": 3.404057134014908e-08
+    },
+    {
+      "file": "/home/han/pyx/PhysHSI-carrybox/legged_gym/resources/dataset/dataset_carrybox/carry_reference_round1/r1_omni_slow_walk_1.pt",
+      "sha256": "3c2a0ff23452675b5c36f4e52cd23397b19426af3e5f11cfacc5759612fe34f8",
+      "frames": 151,
+      "native_body_position_error_m": 4.76837158203125e-07,
+      "native_body_quaternion_error": 4.73097202302597e-07,
+      "native_box_position_error_m": 0.0,
+      "native_box_quaternion_error": 1.1920928955078125e-07,
+      "stored_endpoint_error_m": 3.465522077262807e-08
+    },
+    {
+      "file": "/home/han/pyx/PhysHSI-carrybox/legged_gym/resources/dataset/dataset_carrybox/carry_reference_round1/r1_height_cycle.pt",
+      "sha256": "66635702fe2c135f80895559297ada456ab0474b660306e4d6e83af0d4957e8a",
+      "frames": 631,
+      "native_body_position_error_m": 9.5367431640625e-07,
+      "native_body_quaternion_error": 3.182017280778382e-07,
+      "native_box_position_error_m": 0.0,
+      "native_box_quaternion_error": 0.0,
+      "stored_endpoint_error_m": 3.844647082651346e-08
+    }
+  ],
+  "viewer_created": true,
+  "screenshot_written": true
+}

@@ -1,0 +1,30 @@
+{
+  "dataset": "https://huggingface.co/datasets/omniretarget/OmniRetarget_Dataset",
+  "revision": "135259130158f1cb1799e4ab9b6566c938285fc9",
+  "files": [
+    {
+      "file": "README.md",
+      "sha256": "cd662e88d89f583d9007f659c32a50e7d4ddb2d0be394d45e144126911b09024",
+      "bytes": 3623,
+      "url": "https://huggingface.co/datasets/omniretarget/OmniRetarget_Dataset/resolve/135259130158f1cb1799e4ab9b6566c938285fc9/README.md"
+    },
+    {
+      "file": "visualize.py",
+      "sha256": "5d00bd5f21b16aebbc3c0e9fed069a7c06e63128e25af54d699a4b5237a4f574",
+      "bytes": 4961,
+      "url": "https://huggingface.co/datasets/omniretarget/OmniRetarget_Dataset/resolve/135259130158f1cb1799e4ab9b6566c938285fc9/visualize.py"
+    },
+    {
+      "file": "models/g1/g1_29dof.urdf",
+      "sha256": "5e9110166a845896f9977c35f7301f130db2aaa34d3d470d118db148d291b593",
+      "bytes": 47796,
+      "url": "https://huggingface.co/datasets/omniretarget/OmniRetarget_Dataset/resolve/135259130158f1cb1799e4ab9b6566c938285fc9/models/g1/g1_29dof.urdf"
+    },
+    {
+      "file": "robot-object.zip",
+      "sha256": "93001f298aec587cd2b0a79aa5553d264cf2148e5397d4aa4bb767a9d58041b3",
+      "bytes": 285749953,
+      "url": "https://huggingface.co/datasets/omniretarget/OmniRetarget_Dataset/resolve/135259130158f1cb1799e4ab9b6566c938285fc9/robot-object.zip"
+    }
+  ]
+}
