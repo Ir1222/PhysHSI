@@ -1,0 +1,3260 @@
+{
+  "manifest": {
+    "cases": [
+      {
+        "name": "stand",
+        "axis": "stand",
+        "value": 0.0,
+        "command": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "vx_m0600",
+        "axis": "vx",
+        "value": -0.6,
+        "command": [
+          -0.6,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "vx_m0400",
+        "axis": "vx",
+        "value": -0.4,
+        "command": [
+          -0.4,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "vx_m0200",
+        "axis": "vx",
+        "value": -0.2,
+        "command": [
+          -0.2,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "vx_m0100",
+        "axis": "vx",
+        "value": -0.1,
+        "command": [
+          -0.1,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "vx_p0100",
+        "axis": "vx",
+        "value": 0.1,
+        "command": [
+          0.1,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "vx_p0300",
+        "axis": "vx",
+        "value": 0.3,
+        "command": [
+          0.3,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "vx_p0600",
+        "axis": "vx",
+        "value": 0.6,
+        "command": [
+          0.6,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "vx_p0800",
+        "axis": "vx",
+        "value": 0.8,
+        "command": [
+          0.8,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "vx_p1000",
+        "axis": "vx",
+        "value": 1.0,
+        "command": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "vx_p1200",
+        "axis": "vx",
+        "value": 1.2,
+        "command": [
+          1.2,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "vy_m0500",
+        "axis": "vy",
+        "value": -0.5,
+        "command": [
+          0.0,
+          -0.5,
+          0.0
+        ]
+      },
+      {
+        "name": "vy_m0300",
+        "axis": "vy",
+        "value": -0.3,
+        "command": [
+          0.0,
+          -0.3,
+          0.0
+        ]
+      },
+      {
+        "name": "vy_m0200",
+        "axis": "vy",
+        "value": -0.2,
+        "command": [
+          0.0,
+          -0.2,
+          0.0
+        ]
+      },
+      {
+        "name": "vy_m0100",
+        "axis": "vy",
+        "value": -0.1,
+        "command": [
+          0.0,
+          -0.1,
+          0.0
+        ]
+      },
+      {
+        "name": "vy_p0100",
+        "axis": "vy",
+        "value": 0.1,
+        "command": [
+          0.0,
+          0.1,
+          0.0
+        ]
+      },
+      {
+        "name": "vy_p0200",
+        "axis": "vy",
+        "value": 0.2,
+        "command": [
+          0.0,
+          0.2,
+          0.0
+        ]
+      },
+      {
+        "name": "vy_p0300",
+        "axis": "vy",
+        "value": 0.3,
+        "command": [
+          0.0,
+          0.3,
+          0.0
+        ]
+      },
+      {
+        "name": "vy_p0500",
+        "axis": "vy",
+        "value": 0.5,
+        "command": [
+          0.0,
+          0.5,
+          0.0
+        ]
+      },
+      {
+        "name": "wz_m0700",
+        "axis": "wz",
+        "value": -0.7,
+        "command": [
+          0.0,
+          0.0,
+          -0.7
+        ]
+      },
+      {
+        "name": "wz_m0500",
+        "axis": "wz",
+        "value": -0.5,
+        "command": [
+          0.0,
+          0.0,
+          -0.5
+        ]
+      },
+      {
+        "name": "wz_m0300",
+        "axis": "wz",
+        "value": -0.3,
+        "command": [
+          0.0,
+          0.0,
+          -0.3
+        ]
+      },
+      {
+        "name": "wz_m0100",
+        "axis": "wz",
+        "value": -0.1,
+        "command": [
+          0.0,
+          0.0,
+          -0.1
+        ]
+      },
+      {
+        "name": "wz_p0100",
+        "axis": "wz",
+        "value": 0.1,
+        "command": [
+          0.0,
+          0.0,
+          0.1
+        ]
+      },
+      {
+        "name": "wz_p0300",
+        "axis": "wz",
+        "value": 0.3,
+        "command": [
+          0.0,
+          0.0,
+          0.3
+        ]
+      },
+      {
+        "name": "wz_p0500",
+        "axis": "wz",
+        "value": 0.5,
+        "command": [
+          0.0,
+          0.0,
+          0.5
+        ]
+      },
+      {
+        "name": "wz_p0700",
+        "axis": "wz",
+        "value": 0.7,
+        "command": [
+          0.0,
+          0.0,
+          0.7
+        ]
+      }
+    ],
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "episode_length_s": 60.0,
+    "settle_seconds": 2.0,
+    "rl_device": "cuda:0",
+    "teacher_checkpoint": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/minimal_carrybox/Oct25_19-58-13_loco_pickup_hold_resume/model_17000.pt",
+    "teacher_checkpoint_sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+    "student_checkpoint": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/vel_track_pose_amp/Nov03_11-48-17_pose_amp_v1/model_8000.pt",
+    "student_checkpoint_sha256": "0704b4bb34363ebadb43d331e0605fa2953ae5ac36f9e9208f6e9eb579179248",
+    "source_sha256": {
+      "/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/scripts/sweep_velocity_tracking.py": "53b6fbabff23b7ac83916e2a487330132c4be6b43702f34a0b4f84846497ed82",
+      "/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/scripts/analyze_velocity_tracking.py": "0e020679fe31092d35a09d46b19925be392d4713e9034006ea5cd95bda438c54",
+      "/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/mixed_handoff.py": "8bcf21f19e8b36f53522b8aaf236c8816f9c2ffc74aa7b6cdea2a600c5750ca7",
+      "/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/envs/g1/carrybox_vel_track_pose_amp.py": "ae9b484857e5f2612f236946393f81bceacdf5450158f55fe64a58e77051dcc8"
+    },
+    "created_utc": "2026-12-02T06:13:10.307184+00:00"
+  },
+  "aggregation": "Equal weight per seed with available measurements; RMSE=sqrt(mean(seed MSE)).",
+  "caveat": "Failed trials retained. Missing constant-command windows have null metrics; inspect window trial counts and survival.",
+  "cases": [
+    {
+      "case": {
+        "name": "stand",
+        "axis": "stand",
+        "value": 0.0,
+        "command": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 3,
+      "horizon_with_student": 3,
+      "teacher_failures": 0,
+      "teacher_timeouts": 0,
+      "student_failures": 0,
+      "minimum_student_duration_s": 53.539998803287745,
+      "mean_student_duration_s": 54.046665458629526,
+      "failure_reasons": [],
+      "all_student": {
+        "trials": 3,
+        "duration_s_total": 162.1399963758886,
+        "axes": {
+          "vx": {
+            "measured_mean": -0.01646038514234489,
+            "measured_mean_seed_sd": 0.029783677511286088,
+            "measured_mean_per_seed": [
+              -0.0005272018912530524,
+              0.001967486661238293,
+              -0.05082144019701991
+            ],
+            "bias": -0.01646038514234489,
+            "mae": 0.06897516912186567,
+            "rmse": 0.10567074392114276
+          },
+          "vy": {
+            "measured_mean": 0.0023657516271841906,
+            "measured_mean_seed_sd": 0.007625834535152622,
+            "measured_mean_per_seed": [
+              -0.001441269156635061,
+              -0.0026070230914293497,
+              0.011145547129616983
+            ],
+            "bias": 0.0023657516271841906,
+            "mae": 0.051716975900247986,
+            "rmse": 0.07262341237289148
+          },
+          "wz": {
+            "measured_mean": -0.000618780535588363,
+            "measured_mean_seed_sd": 0.00843864536240363,
+            "measured_mean_per_seed": [
+              0.006738152432460794,
+              -0.009830545179855155,
+              0.0012360511406292718
+            ],
+            "bias": -0.000618780535588363,
+            "mae": 0.16139171061812127,
+            "rmse": 0.2104973982885475
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 3,
+        "duration_s_total": 154.63999654352665,
+        "axes": {
+          "vx": {
+            "measured_mean": -0.018579476333306855,
+            "measured_mean_seed_sd": 0.032634633326117955,
+            "measured_mean_per_seed": [
+              -0.00011514365215221562,
+              0.000636918033292239,
+              -0.056260203381060594
+            ],
+            "bias": -0.018579476333306855,
+            "mae": 0.06951934739906591,
+            "rmse": 0.10713758821899358
+          },
+          "vy": {
+            "measured_mean": 0.004605597924472555,
+            "measured_mean_seed_sd": 0.006980380796159885,
+            "measured_mean_per_seed": [
+              0.0011874055044972349,
+              -6.910605984662201e-06,
+              0.012636298874905093
+            ],
+            "bias": 0.004605597924472555,
+            "mae": 0.05020454670974279,
+            "rmse": 0.0695102295286476
+          },
+          "wz": {
+            "measured_mean": 0.0015110814877771286,
+            "measured_mean_seed_sd": 0.006542859053406061,
+            "measured_mean_per_seed": [
+              0.008229503387375534,
+              -0.004840805518160639,
+              0.0011445465941164912
+            ],
+            "bias": 0.0015110814877771286,
+            "mae": 0.158087393610909,
+            "rmse": 0.20359126421168752
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "vx_m0600",
+        "axis": "vx",
+        "value": -0.6,
+        "command": [
+          -0.6,
+          0.0,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 3,
+      "horizon_with_student": 2,
+      "teacher_failures": 0,
+      "teacher_timeouts": 0,
+      "student_failures": 1,
+      "minimum_student_duration_s": 0.8399999812245369,
+      "mean_student_duration_s": 36.71333251272639,
+      "failure_reasons": [
+        {
+          "seed": 2,
+          "reasons": [
+            "grasp_loss"
+          ]
+        }
+      ],
+      "all_student": {
+        "trials": 3,
+        "duration_s_total": 110.13999753817916,
+        "axes": {
+          "vx": {
+            "measured_mean": -0.32031429127545186,
+            "measured_mean_seed_sd": 0.29549210083798977,
+            "measured_mean_per_seed": [
+              -0.5846046153713245,
+              -0.0012773153361021763,
+              -0.3750609431189289
+            ],
+            "bias": 0.09278235100773159,
+            "mae": 0.1176564132884284,
+            "rmse": 0.14894328571221432
+          },
+          "vy": {
+            "measured_mean": 0.02146576511559961,
+            "measured_mean_seed_sd": 0.04533702849896423,
+            "measured_mean_per_seed": [
+              -0.02919264020469766,
+              0.05822915471314142,
+              0.03536078083835508
+            ],
+            "bias": 0.02146576511559961,
+            "mae": 0.07308772245000626,
+            "rmse": 0.1010514376804753
+          },
+          "wz": {
+            "measured_mean": -0.0767960062137271,
+            "measured_mean_seed_sd": 0.1486906737733091,
+            "measured_mean_per_seed": [
+              -0.09434678638795058,
+              -0.21593239406744638,
+              0.0798911618142156
+            ],
+            "bias": -0.0767960062137271,
+            "mae": 0.2915221650385496,
+            "rmse": 0.3717343094376092
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 2,
+        "duration_s_total": 102.81999770179391,
+        "axes": {
+          "vx": {
+            "measured_mean": -0.4850707052964027,
+            "measured_mean_seed_sd": 0.14750291376109562,
+            "measured_mean_per_seed": [
+              -0.589371015861648,
+              -0.38077039473115754
+            ],
+            "bias": 0.11492931854545517,
+            "mae": 0.14465339196564903,
+            "rmse": 0.17306516006107095
+          },
+          "vy": {
+            "measured_mean": 0.011823315307624229,
+            "measured_mean_seed_sd": 0.03484493122171202,
+            "measured_mean_per_seed": [
+              -0.012815771849227192,
+              0.03646240246447565
+            ],
+            "bias": 0.011823315307624229,
+            "mae": 0.06047370490532651,
+            "rmse": 0.0857265633632997
+          },
+          "wz": {
+            "measured_mean": -0.009427506243878635,
+            "measured_mean_seed_sd": 0.130070222647062,
+            "measured_mean_per_seed": [
+              -0.10140104270806022,
+              0.08254603022030295
+            ],
+            "bias": -0.009427506243878635,
+            "mae": 0.3009685127731293,
+            "rmse": 0.38291440740537264
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "vx_m0400",
+        "axis": "vx",
+        "value": -0.4,
+        "command": [
+          -0.4,
+          0.0,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 2,
+      "horizon_with_student": 2,
+      "teacher_failures": 0,
+      "teacher_timeouts": 1,
+      "student_failures": 0,
+      "minimum_student_duration_s": 0.0,
+      "mean_student_duration_s": 35.62666587034861,
+      "failure_reasons": [],
+      "all_student": {
+        "trials": 2,
+        "duration_s_total": 106.87999761104584,
+        "axes": {
+          "vx": {
+            "measured_mean": -0.1883815581419893,
+            "measured_mean_seed_sd": 0.09957443412891094,
+            "measured_mean_per_seed": [
+              -0.2587913157473554,
+              -0.11797180053662319
+            ],
+            "bias": 0.206075388336049,
+            "mae": 0.20708149700085982,
+            "rmse": 0.2262241521459303
+          },
+          "vy": {
+            "measured_mean": 0.0414498481946558,
+            "measured_mean_seed_sd": 0.00369025235134968,
+            "measured_mean_per_seed": [
+              0.04405925065658477,
+              0.038840445732726846
+            ],
+            "bias": 0.0414498481946558,
+            "mae": 0.06544003887407954,
+            "rmse": 0.08041746161204648
+          },
+          "wz": {
+            "measured_mean": -0.046861306934069716,
+            "measured_mean_seed_sd": 0.03935495153556235,
+            "measured_mean_per_seed": [
+              -0.019033153830005645,
+              -0.07468946003813379
+            ],
+            "bias": -0.046861306934069716,
+            "mae": 0.20849868052022397,
+            "rmse": 0.27033365597150705
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 2,
+        "duration_s_total": 100.91999774426222,
+        "axes": {
+          "vx": {
+            "measured_mean": -0.19137331467458002,
+            "measured_mean_seed_sd": 0.1019021834958547,
+            "measured_mean_per_seed": [
+              -0.26342903964221476,
+              -0.11931758970694527
+            ],
+            "bias": 0.20862669128588446,
+            "mae": 0.20958919347592941,
+            "rmse": 0.22822686839076997
+          },
+          "vy": {
+            "measured_mean": 0.041540402977150406,
+            "measured_mean_seed_sd": 0.004694870414405865,
+            "measured_mean_per_seed": [
+              0.04486017768396889,
+              0.03822062827033192
+            ],
+            "bias": 0.041540402977150406,
+            "mae": 0.06527021951901024,
+            "rmse": 0.08008584031859031
+          },
+          "wz": {
+            "measured_mean": -0.04666730724824915,
+            "measured_mean_seed_sd": 0.03757400120986167,
+            "measured_mean_per_seed": [
+              -0.020098476196444424,
+              -0.07323613830005388
+            ],
+            "bias": -0.04666730724824915,
+            "mae": 0.20608690194261145,
+            "rmse": 0.26680009173960223
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "vx_m0200",
+        "axis": "vx",
+        "value": -0.2,
+        "command": [
+          -0.2,
+          0.0,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 3,
+      "horizon_with_student": 2,
+      "teacher_failures": 0,
+      "teacher_timeouts": 0,
+      "student_failures": 1,
+      "minimum_student_duration_s": 21.319999523460865,
+      "mean_student_duration_s": 42.7333323781689,
+      "failure_reasons": [
+        {
+          "seed": 3,
+          "reasons": [
+            "grasp_loss"
+          ]
+        }
+      ],
+      "all_student": {
+        "trials": 3,
+        "duration_s_total": 128.1999971345067,
+        "axes": {
+          "vx": {
+            "measured_mean": -0.08766419169974714,
+            "measured_mean_seed_sd": 0.04175365755168457,
+            "measured_mean_per_seed": [
+              -0.03960689253923861,
+              -0.1083402427368732,
+              -0.1150454398231296
+            ],
+            "bias": 0.1088768683073218,
+            "mae": 0.11280684239195861,
+            "rmse": 0.12743267543512127
+          },
+          "vy": {
+            "measured_mean": 0.005347067238382159,
+            "measured_mean_seed_sd": 0.02173155536053217,
+            "measured_mean_per_seed": [
+              -0.01928297967026667,
+              0.013505037608345823,
+              0.021819143777067326
+            ],
+            "bias": 0.005347067238382159,
+            "mae": 0.06071668939123975,
+            "rmse": 0.07725694070757648
+          },
+          "wz": {
+            "measured_mean": -0.03761352331516218,
+            "measured_mean_seed_sd": 0.028662405542019324,
+            "measured_mean_per_seed": [
+              -0.01629996662723402,
+              -0.07019819981280334,
+              -0.026342403505449176
+            ],
+            "bias": -0.03761352331516218,
+            "mae": 0.18152809622224364,
+            "rmse": 0.2332142368379092
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 3,
+        "duration_s_total": 119.97999731823802,
+        "axes": {
+          "vx": {
+            "measured_mean": -0.08907234828744155,
+            "measured_mean_seed_sd": 0.04587564769561768,
+            "measured_mean_per_seed": [
+              -0.03651122022656425,
+              -0.10964581899303658,
+              -0.12106000564272382
+            ],
+            "bias": 0.11092765469279069,
+            "mae": 0.11425605088690187,
+            "rmse": 0.12866680909431305
+          },
+          "vy": {
+            "measured_mean": 0.005596259073687743,
+            "measured_mean_seed_sd": 0.019900566468343,
+            "measured_mean_per_seed": [
+              -0.017285904326146434,
+              0.015210459724273822,
+              0.018864221822935838
+            ],
+            "bias": 0.005596259073687743,
+            "mae": 0.05829356110478264,
+            "rmse": 0.07356834786475833
+          },
+          "wz": {
+            "measured_mean": -0.03555658851795326,
+            "measured_mean_seed_sd": 0.031110321828261605,
+            "measured_mean_per_seed": [
+              -0.014584513850299697,
+              -0.0713009153298659,
+              -0.02078433637369416
+            ],
+            "bias": -0.03555658851795326,
+            "mae": 0.178536304183836,
+            "rmse": 0.22899918041417952
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "vx_m0100",
+        "axis": "vx",
+        "value": -0.1,
+        "command": [
+          -0.1,
+          0.0,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 3,
+      "horizon_with_student": 3,
+      "teacher_failures": 0,
+      "teacher_timeouts": 0,
+      "student_failures": 0,
+      "minimum_student_duration_s": 52.23999883234501,
+      "mean_student_duration_s": 54.1399987898767,
+      "failure_reasons": [],
+      "all_student": {
+        "trials": 3,
+        "duration_s_total": 162.4199963696301,
+        "axes": {
+          "vx": {
+            "measured_mean": -0.009948417656709218,
+            "measured_mean_seed_sd": 0.0065134055798873915,
+            "measured_mean_per_seed": [
+              -0.01696303161766085,
+              -0.008790758624804648,
+              -0.0040914627276621585
+            ],
+            "bias": 0.08902985990087602,
+            "mae": 0.09226271803319373,
+            "rmse": 0.10418722953625797
+          },
+          "vy": {
+            "measured_mean": -0.00010972194660221659,
+            "measured_mean_seed_sd": 0.002833255874231704,
+            "measured_mean_per_seed": [
+              0.0031036464499179387,
+              -0.0011843943874240079,
+              -0.0022484179023005806
+            ],
+            "bias": -0.00010972194660221659,
+            "mae": 0.05013905240479297,
+            "rmse": 0.06347431583549211
+          },
+          "wz": {
+            "measured_mean": 0.009207090104509107,
+            "measured_mean_seed_sd": 0.009649317620510354,
+            "measured_mean_per_seed": [
+              -0.0019110609823531298,
+              0.015398121222937095,
+              0.014134210072943357
+            ],
+            "bias": 0.009207090104509107,
+            "mae": 0.15692247907329526,
+            "rmse": 0.1988602897340962
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 3,
+        "duration_s_total": 154.5599965453148,
+        "axes": {
+          "vx": {
+            "measured_mean": -0.009994791243961585,
+            "measured_mean_seed_sd": 0.006025992689086772,
+            "measured_mean_per_seed": [
+              -0.01656707933798698,
+              -0.008687626680363573,
+              -0.004729667713534202
+            ],
+            "bias": 0.09000521024615453,
+            "mae": 0.09292807852500466,
+            "rmse": 0.10462767521063795
+          },
+          "vy": {
+            "measured_mean": 0.0005083827616767407,
+            "measured_mean_seed_sd": 0.003627172078752372,
+            "measured_mean_per_seed": [
+              0.0046548014232575055,
+              -0.001053175808289535,
+              -0.0020764773299377483
+            ],
+            "bias": 0.0005083827616767407,
+            "mae": 0.04890512078904987,
+            "rmse": 0.0609171879926327
+          },
+          "wz": {
+            "measured_mean": 0.009023974358440582,
+            "measured_mean_seed_sd": 0.011140371478811523,
+            "measured_mean_per_seed": [
+              -0.0038225442100105938,
+              0.014870087916920384,
+              0.016024379368411956
+            ],
+            "bias": 0.009023974358440582,
+            "mae": 0.15593984245130868,
+            "rmse": 0.19638004148522775
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "vx_p0100",
+        "axis": "vx",
+        "value": 0.1,
+        "command": [
+          0.1,
+          0.0,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 3,
+      "horizon_with_student": 3,
+      "teacher_failures": 0,
+      "teacher_timeouts": 0,
+      "student_failures": 0,
+      "minimum_student_duration_s": 52.05999883636832,
+      "mean_student_duration_s": 53.19999881088734,
+      "failure_reasons": [],
+      "all_student": {
+        "trials": 3,
+        "duration_s_total": 159.599996432662,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.08661835608389455,
+            "measured_mean_seed_sd": 0.10910138007916374,
+            "measured_mean_per_seed": [
+              0.047435512001398214,
+              0.00251966440940202,
+              0.2098998918408834
+            ],
+            "bias": -0.012342280627070093,
+            "mae": 0.09264689264557628,
+            "rmse": 0.10923864013080604
+          },
+          "vy": {
+            "measured_mean": 0.006131139819122698,
+            "measured_mean_seed_sd": 0.013140925963039942,
+            "measured_mean_per_seed": [
+              0.01901080577966751,
+              0.006638938717748653,
+              -0.007256325040048065
+            ],
+            "bias": 0.006131139819122698,
+            "mae": 0.06946645881050847,
+            "rmse": 0.08895943353289558
+          },
+          "wz": {
+            "measured_mean": -0.08723304595750582,
+            "measured_mean_seed_sd": 0.06885965425786808,
+            "measured_mean_per_seed": [
+              -0.05971612520205845,
+              -0.036386813869302925,
+              -0.1655961988011561
+            ],
+            "bias": -0.08723304595750582,
+            "mae": 0.23943397454507123,
+            "rmse": 0.30993972841131356
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 3,
+        "duration_s_total": 151.7399966083467,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.0863508309416185,
+            "measured_mean_seed_sd": 0.11102935042222775,
+            "measured_mean_per_seed": [
+              0.04665670875063563,
+              0.0006242250893462045,
+              0.21177155898487365
+            ],
+            "bias": -0.01364917054849762,
+            "mae": 0.09311629454265029,
+            "rmse": 0.10945672832325679
+          },
+          "vy": {
+            "measured_mean": 0.00532455417969683,
+            "measured_mean_seed_sd": 0.012617651978150663,
+            "measured_mean_per_seed": [
+              0.017825951490666722,
+              0.005553935801236656,
+              -0.007406224752812887
+            ],
+            "bias": 0.00532455417969683,
+            "mae": 0.06893100538821746,
+            "rmse": 0.08837886547541124
+          },
+          "wz": {
+            "measured_mean": -0.08672136347796054,
+            "measured_mean_seed_sd": 0.0697961068304362,
+            "measured_mean_per_seed": [
+              -0.058954004634845195,
+              -0.03508232267329508,
+              -0.16612776312574135
+            ],
+            "bias": -0.08672136347796054,
+            "mae": 0.23757862769749996,
+            "rmse": 0.3064368215068706
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "vx_p0300",
+        "axis": "vx",
+        "value": 0.3,
+        "command": [
+          0.3,
+          0.0,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 2,
+      "horizon_with_student": 2,
+      "teacher_failures": 0,
+      "teacher_timeouts": 1,
+      "student_failures": 0,
+      "minimum_student_duration_s": 0.0,
+      "mean_student_duration_s": 37.08666583771507,
+      "failure_reasons": [],
+      "all_student": {
+        "trials": 2,
+        "duration_s_total": 111.25999751314521,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.27625503575840216,
+            "measured_mean_seed_sd": 0.02144824132606776,
+            "measured_mean_per_seed": [
+              0.26108883887221407,
+              0.2914212326445902
+            ],
+            "bias": -0.02009063410207248,
+            "mae": 0.07220976344192626,
+            "rmse": 0.10249970796614837
+          },
+          "vy": {
+            "measured_mean": -0.0037120997577326335,
+            "measured_mean_seed_sd": 0.07422781422959121,
+            "measured_mean_per_seed": [
+              0.04877489103666662,
+              -0.05619909055213189
+            ],
+            "bias": -0.0037120997577326335,
+            "mae": 0.09298632293764858,
+            "rmse": 0.12780744318869888
+          },
+          "wz": {
+            "measured_mean": -0.05824476462675644,
+            "measured_mean_seed_sd": 0.12220221754512248,
+            "measured_mean_per_seed": [
+              0.02816525207543336,
+              -0.14465478132894624
+            ],
+            "bias": -0.05824476462675644,
+            "mae": 0.3098336293429643,
+            "rmse": 0.39494690746589955
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 2,
+        "duration_s_total": 105.53999764099717,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.2714096612068283,
+            "measured_mean_seed_sd": 0.036630153568511056,
+            "measured_mean_per_seed": [
+              0.24550823122262955,
+              0.2973110911910271
+            ],
+            "bias": -0.028590350714100623,
+            "mae": 0.0648452948048947,
+            "rmse": 0.08219872651411775
+          },
+          "vy": {
+            "measured_mean": -0.01244660640092389,
+            "measured_mean_seed_sd": 0.06252248722715849,
+            "measured_mean_per_seed": [
+              0.03176346829404918,
+              -0.05665668109589696
+            ],
+            "bias": -0.01244660640092389,
+            "mae": 0.0865277470559957,
+            "rmse": 0.11387666190718432
+          },
+          "wz": {
+            "measured_mean": -0.07487068009172182,
+            "measured_mean_seed_sd": 0.1009959280398559,
+            "measured_mean_per_seed": [
+              -0.003455774502511132,
+              -0.1462855856809325
+            ],
+            "bias": -0.07487068009172182,
+            "mae": 0.30029201099186814,
+            "rmse": 0.3782968714567544
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "vx_p0600",
+        "axis": "vx",
+        "value": 0.6,
+        "command": [
+          0.6,
+          0.0,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 2,
+      "horizon_with_student": 1,
+      "teacher_failures": 1,
+      "teacher_timeouts": 0,
+      "student_failures": 1,
+      "minimum_student_duration_s": 0.0,
+      "mean_student_duration_s": 23.519999474287033,
+      "failure_reasons": [
+        {
+          "seed": 2,
+          "reasons": [
+            "inherited_physical_failure"
+          ]
+        }
+      ],
+      "all_student": {
+        "trials": 2,
+        "duration_s_total": 70.5599984228611,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.3490142395428106,
+            "measured_mean_seed_sd": 0.44466244454899684,
+            "measured_mean_per_seed": [
+              0.03459040966322776,
+              0.6634380694223934
+            ],
+            "bias": -0.23221834898095234,
+            "mae": 0.3177981276953971,
+            "rmse": 0.42387084583057566
+          },
+          "vy": {
+            "measured_mean": -0.025071891742999255,
+            "measured_mean_seed_sd": 0.034411575381819035,
+            "measured_mean_per_seed": [
+              -0.0007392334392029548,
+              -0.04940455004679555
+            ],
+            "bias": -0.025071891742999255,
+            "mae": 0.07526977407288139,
+            "rmse": 0.09907073880168495
+          },
+          "wz": {
+            "measured_mean": -0.054239746722417895,
+            "measured_mean_seed_sd": 0.017903926579180943,
+            "measured_mean_per_seed": [
+              -0.04157975882841298,
+              -0.0668997346164228
+            ],
+            "bias": -0.054239746722417895,
+            "mae": 0.4013423537958305,
+            "rmse": 0.5600042405717564
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 2,
+        "duration_s_total": 64.07999856770039,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.354513746074607,
+            "measured_mean_seed_sd": 0.45084292076585947,
+            "measured_mean_per_seed": [
+              0.035719659551118395,
+              0.6733078325980956
+            ],
+            "bias": -0.2454862777672509,
+            "mae": 0.3302764531314639,
+            "rmse": 0.43545491524675173
+          },
+          "vy": {
+            "measured_mean": -0.02437463531477645,
+            "measured_mean_seed_sd": 0.030973274220659097,
+            "measured_mean_per_seed": [
+              -0.0024732230777979223,
+              -0.046276047551754976
+            ],
+            "bias": -0.02437463531477645,
+            "mae": 0.0758561633108009,
+            "rmse": 0.10011194692743752
+          },
+          "wz": {
+            "measured_mean": -0.03532318022294434,
+            "measured_mean_seed_sd": 0.030443803552445196,
+            "measured_mean_per_seed": [
+              -0.013796160285899235,
+              -0.05685020015998944
+            ],
+            "bias": -0.03532318022294434,
+            "mae": 0.41106971535553577,
+            "rmse": 0.5756909037599878
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "vx_p0800",
+        "axis": "vx",
+        "value": 0.8,
+        "command": [
+          0.8,
+          0.0,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 3,
+      "horizon_with_student": 2,
+      "teacher_failures": 0,
+      "teacher_timeouts": 0,
+      "student_failures": 1,
+      "minimum_student_duration_s": 4.379999902099371,
+      "mean_student_duration_s": 38.13999914750457,
+      "failure_reasons": [
+        {
+          "seed": 3,
+          "reasons": [
+            "box_drop"
+          ]
+        }
+      ],
+      "all_student": {
+        "trials": 3,
+        "duration_s_total": 114.4199974425137,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.5695556614018156,
+            "measured_mean_seed_sd": 0.39388518347998763,
+            "measured_mean_per_seed": [
+              0.7196744920624851,
+              0.8663077443819399,
+              0.12268474776102188
+            ],
+            "bias": -0.1605723061638785,
+            "mae": 0.24142055562019768,
+            "rmse": 0.3728031466820997
+          },
+          "vy": {
+            "measured_mean": -0.016099412393220887,
+            "measured_mean_seed_sd": 0.04553244111548271,
+            "measured_mean_per_seed": [
+              -0.010846745315265305,
+              -0.06403038488188044,
+              0.026578893017483084
+            ],
+            "bias": -0.016099412393220887,
+            "mae": 0.10091322732092765,
+            "rmse": 0.14557847799674214
+          },
+          "wz": {
+            "measured_mean": 0.056894168670185895,
+            "measured_mean_seed_sd": 0.12863572448932964,
+            "measured_mean_per_seed": [
+              0.11560075547677437,
+              0.14570306090187005,
+              -0.09062131036808672
+            ],
+            "bias": 0.056894168670185895,
+            "mae": 0.34568775715767447,
+            "rmse": 0.4503257379505081
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 3,
+        "duration_s_total": 103.97999767586589,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.6526234060862172,
+            "measured_mean_seed_sd": 0.2763865631991114,
+            "measured_mean_per_seed": [
+              0.7338688042949824,
+              0.8792813109721743,
+              0.34472010299149486
+            ],
+            "bias": -0.14737660583471177,
+            "mae": 0.2095002984670966,
+            "rmse": 0.30390681632108324
+          },
+          "vy": {
+            "measured_mean": -0.026650071585537782,
+            "measured_mean_seed_sd": 0.03461139167088278,
+            "measured_mean_per_seed": [
+              -0.010839354183395523,
+              -0.06634323211085355,
+              -0.002767628462364276
+            ],
+            "bias": -0.026650071585537782,
+            "mae": 0.062421978357662805,
+            "rmse": 0.07903025026437582
+          },
+          "wz": {
+            "measured_mean": 0.10484761362186197,
+            "measured_mean_seed_sd": 0.05509739048798022,
+            "measured_mean_per_seed": [
+              0.11800618215953074,
+              0.15217437255891111,
+              0.0443622861471441
+            ],
+            "bias": 0.10484761362186197,
+            "mae": 0.34311697909726635,
+            "rmse": 0.43529227966093553
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "vx_p1000",
+        "axis": "vx",
+        "value": 1.0,
+        "command": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 3,
+      "horizon_with_student": 3,
+      "teacher_failures": 0,
+      "teacher_timeouts": 0,
+      "student_failures": 0,
+      "minimum_student_duration_s": 53.79999879747629,
+      "mean_student_duration_s": 54.51999878138304,
+      "failure_reasons": [],
+      "all_student": {
+        "trials": 3,
+        "duration_s_total": 163.5599963441491,
+        "axes": {
+          "vx": {
+            "measured_mean": 1.002286586454614,
+            "measured_mean_seed_sd": 0.06174947156854521,
+            "measured_mean_per_seed": [
+              1.015247474682141,
+              1.0565268865001554,
+              0.9350853981815459
+            ],
+            "bias": 0.022740913144175017,
+            "mae": 0.09200427181842093,
+            "rmse": 0.11890189374090168
+          },
+          "vy": {
+            "measured_mean": -0.05830089641870023,
+            "measured_mean_seed_sd": 0.011654646257237455,
+            "measured_mean_per_seed": [
+              -0.06419166021618351,
+              -0.04487672853144664,
+              -0.06583430050847053
+            ],
+            "bias": -0.05830089641870023,
+            "mae": 0.07564941061943707,
+            "rmse": 0.09682184323076323
+          },
+          "wz": {
+            "measured_mean": 0.030238411387580322,
+            "measured_mean_seed_sd": 0.0797267642964311,
+            "measured_mean_per_seed": [
+              -0.0005428944903766492,
+              0.12076720611562901,
+              -0.029509077462511392
+            ],
+            "bias": 0.030238411387580322,
+            "mae": 0.31676963858137974,
+            "rmse": 0.3957474389370426
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 3,
+        "duration_s_total": 152.33999659493566,
+        "axes": {
+          "vx": {
+            "measured_mean": 1.0314062165502567,
+            "measured_mean_seed_sd": 0.06363856887072804,
+            "measured_mean_per_seed": [
+              1.0524742040121446,
+              1.0818392005707453,
+              0.9599052450678799
+            ],
+            "bias": 0.03140621655025668,
+            "mae": 0.08878877681644877,
+            "rmse": 0.11203412969622627
+          },
+          "vy": {
+            "measured_mean": -0.05319082578624266,
+            "measured_mean_seed_sd": 0.006974352556860355,
+            "measured_mean_per_seed": [
+              -0.054025859347135025,
+              -0.04583654947403224,
+              -0.05971006853756074
+            ],
+            "bias": -0.05319082578624266,
+            "mae": 0.07041482746472673,
+            "rmse": 0.08584654732368899
+          },
+          "wz": {
+            "measured_mean": 0.03886472623854081,
+            "measured_mean_seed_sd": 0.07320359370584588,
+            "measured_mean_per_seed": [
+              0.011952520206704693,
+              0.12171510860315994,
+              -0.01707345009424221
+            ],
+            "bias": 0.03886472623854081,
+            "mae": 0.31430073987930357,
+            "rmse": 0.391447015740904
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "vx_p1200",
+        "axis": "vx",
+        "value": 1.2,
+        "command": [
+          1.2,
+          0.0,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 3,
+      "horizon_with_student": 1,
+      "teacher_failures": 0,
+      "teacher_timeouts": 0,
+      "student_failures": 2,
+      "minimum_student_duration_s": 3.9599999114871025,
+      "mean_student_duration_s": 20.319999545812607,
+      "failure_reasons": [
+        {
+          "seed": 1,
+          "reasons": [
+            "inherited_physical_failure"
+          ]
+        },
+        {
+          "seed": 3,
+          "reasons": [
+            "inherited_physical_failure"
+          ]
+        }
+      ],
+      "all_student": {
+        "trials": 3,
+        "duration_s_total": 60.95999863743782,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.35982562559441494,
+            "measured_mean_seed_sd": 0.7249385477175658,
+            "measured_mean_per_seed": [
+              -0.19314238549776921,
+              1.180557444180136,
+              0.0920618181008779
+            ],
+            "bias": -0.5874326374807713,
+            "mae": 0.6225936239610395,
+            "rmse": 0.8948603257029454
+          },
+          "vy": {
+            "measured_mean": -0.10958969609221268,
+            "measured_mean_seed_sd": 0.09530066566829809,
+            "measured_mean_per_seed": [
+              -0.21961819966302507,
+              -0.05616074500273884,
+              -0.052990143610874105
+            ],
+            "bias": -0.10958969609221268,
+            "mae": 0.17770940660136536,
+            "rmse": 0.31426239762843855
+          },
+          "wz": {
+            "measured_mean": -0.15470157358630707,
+            "measured_mean_seed_sd": 0.2442461255267813,
+            "measured_mean_per_seed": [
+              -0.38388408957674836,
+              0.10223679750946979,
+              -0.18245742869164264
+            ],
+            "bias": -0.15470157358630707,
+            "mae": 0.5275708559341481,
+            "rmse": 0.7236987426320138
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 2,
+        "duration_s_total": 49.03999890387058,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.6211636597937247,
+            "measured_mean_seed_sd": 0.837003035105179,
+            "measured_mean_per_seed": [
+              1.2130141817903186,
+              0.02931313779713078
+            ],
+            "bias": -0.5788363878899911,
+            "mae": 0.6130172163513314,
+            "rmse": 0.8329578365988707
+          },
+          "vy": {
+            "measured_mean": -0.24980083992025298,
+            "measured_mean_seed_sd": 0.26849782888776846,
+            "measured_mean_per_seed": [
+              -0.059944204379846606,
+              -0.43965747546065936
+            ],
+            "bias": -0.24980083992025298,
+            "mae": 0.25615057769073385,
+            "rmse": 0.324937444670831
+          },
+          "wz": {
+            "measured_mean": -0.21738260864501635,
+            "measured_mean_seed_sd": 0.4554679787979009,
+            "measured_mean_per_seed": [
+              0.10468188777631007,
+              -0.5394471050663427
+            ],
+            "bias": -0.21738260864501635,
+            "mae": 0.47319515757150715,
+            "rmse": 0.5424415686852296
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "vy_m0500",
+        "axis": "vy",
+        "value": -0.5,
+        "command": [
+          0.0,
+          -0.5,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 3,
+      "horizon_with_student": 3,
+      "teacher_failures": 0,
+      "teacher_timeouts": 0,
+      "student_failures": 0,
+      "minimum_student_duration_s": 49.07999890297651,
+      "mean_student_duration_s": 52.66666548947493,
+      "failure_reasons": [],
+      "all_student": {
+        "trials": 3,
+        "duration_s_total": 157.9999964684248,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.08814846415383586,
+            "measured_mean_seed_sd": 0.044720707783929566,
+            "measured_mean_per_seed": [
+              0.06257246891419602,
+              0.13978672632001451,
+              0.06208619722729705
+            ],
+            "bias": 0.08814846415383586,
+            "mae": 0.10190660972176784,
+            "rmse": 0.12315345782623502
+          },
+          "vy": {
+            "measured_mean": -0.4292741287866753,
+            "measured_mean_seed_sd": 0.09868034288702324,
+            "measured_mean_per_seed": [
+              -0.5012520290385952,
+              -0.46978482884811157,
+              -0.31678552847331926
+            ],
+            "bias": 0.0620935915260723,
+            "mae": 0.12775518713394365,
+            "rmse": 0.15832024625704927
+          },
+          "wz": {
+            "measured_mean": 0.25620955795960026,
+            "measured_mean_seed_sd": 0.15603886900195382,
+            "measured_mean_per_seed": [
+              0.40552963277553444,
+              0.2688751472721542,
+              0.0942238938311122
+            ],
+            "bias": 0.25620955795960026,
+            "mae": 0.39033113384091084,
+            "rmse": 0.48609035731548317
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 3,
+        "duration_s_total": 148.03999669104815,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.09009546134080482,
+            "measured_mean_seed_sd": 0.046166388381065494,
+            "measured_mean_per_seed": [
+              0.0636777896128624,
+              0.14340311740571687,
+              0.06320547700383515
+            ],
+            "bias": 0.09009546134080482,
+            "mae": 0.10322440381943356,
+            "rmse": 0.12426073638986866
+          },
+          "vy": {
+            "measured_mean": -0.43790953772309926,
+            "measured_mean_seed_sd": 0.1046019649471201,
+            "measured_mean_per_seed": [
+              -0.5127351316786926,
+              -0.4826089745335333,
+              -0.31838450695707193
+            ],
+            "bias": 0.062090462276900744,
+            "mae": 0.13019771194587895,
+            "rmse": 0.16086772571093563
+          },
+          "wz": {
+            "measured_mean": 0.25938190093687,
+            "measured_mean_seed_sd": 0.16138862127939352,
+            "measured_mean_per_seed": [
+              0.4128273321176613,
+              0.27424063442743896,
+              0.09107773626550984
+            ],
+            "bias": 0.25938190093687,
+            "mae": 0.393329150421095,
+            "rmse": 0.4889168856775093
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "vy_m0300",
+        "axis": "vy",
+        "value": -0.3,
+        "command": [
+          0.0,
+          -0.3,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 2,
+      "horizon_with_student": 2,
+      "teacher_failures": 1,
+      "teacher_timeouts": 0,
+      "student_failures": 0,
+      "minimum_student_duration_s": 0.0,
+      "mean_student_duration_s": 37.126665836821,
+      "failure_reasons": [],
+      "all_student": {
+        "trials": 2,
+        "duration_s_total": 111.379997510463,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.11713432146948805,
+            "measured_mean_seed_sd": 0.02332158873170339,
+            "measured_mean_per_seed": [
+              0.10064346792925681,
+              0.1336251750097193
+            ],
+            "bias": 0.11713432146948805,
+            "mae": 0.11997618875337754,
+            "rmse": 0.13858953240234587
+          },
+          "vy": {
+            "measured_mean": -0.24693317952383886,
+            "measured_mean_seed_sd": 0.05778231349770546,
+            "measured_mean_per_seed": [
+              -0.20607491381696436,
+              -0.28779144523071337
+            ],
+            "bias": 0.04908014472164982,
+            "mae": 0.10273047714406622,
+            "rmse": 0.12901494269272085
+          },
+          "wz": {
+            "measured_mean": 0.29504108311889776,
+            "measured_mean_seed_sd": 0.002463483422685877,
+            "measured_mean_per_seed": [
+              0.2967830289524196,
+              0.29329913728537593
+            ],
+            "bias": 0.29504108311889776,
+            "mae": 0.3512162394811277,
+            "rmse": 0.4295625927380656
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 2,
+        "duration_s_total": 105.41999764367938,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.11942082652180436,
+            "measured_mean_seed_sd": 0.023979624407483194,
+            "measured_mean_per_seed": [
+              0.10246467149296655,
+              0.13637698155064218
+            ],
+            "bias": 0.11942082652180436,
+            "mae": 0.12122083478881915,
+            "rmse": 0.13947462941175803
+          },
+          "vy": {
+            "measured_mean": -0.2521449137467739,
+            "measured_mean_seed_sd": 0.058398213822502446,
+            "measured_mean_per_seed": [
+              -0.21085114074370045,
+              -0.29343868674984736
+            ],
+            "bias": 0.047855098174155064,
+            "mae": 0.102605841358064,
+            "rmse": 0.12889418363706712
+          },
+          "wz": {
+            "measured_mean": 0.3017555356862327,
+            "measured_mean_seed_sd": 0.0019972241251757995,
+            "measured_mean_per_seed": [
+              0.3031677864086939,
+              0.30034328496377155
+            ],
+            "bias": 0.3017555356862327,
+            "mae": 0.3521993024684125,
+            "rmse": 0.43021946512277076
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "vy_m0200",
+        "axis": "vy",
+        "value": -0.2,
+        "command": [
+          0.0,
+          -0.2,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 3,
+      "horizon_with_student": 3,
+      "teacher_failures": 0,
+      "teacher_timeouts": 0,
+      "student_failures": 0,
+      "minimum_student_duration_s": 43.859999019652605,
+      "mean_student_duration_s": 51.53999884799123,
+      "failure_reasons": [],
+      "all_student": {
+        "trials": 3,
+        "duration_s_total": 154.61999654397368,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.05308207680073515,
+            "measured_mean_seed_sd": 0.05089721346553923,
+            "measured_mean_per_seed": [
+              0.002662020293138949,
+              0.1044433911583709,
+              0.05214081895069562
+            ],
+            "bias": 0.05308207680073515,
+            "mae": 0.07168053880775026,
+            "rmse": 0.09181376552219425
+          },
+          "vy": {
+            "measured_mean": -0.10324678261841598,
+            "measured_mean_seed_sd": 0.07613583729058564,
+            "measured_mean_per_seed": [
+              -0.03731475382516402,
+              -0.1865753962762286,
+              -0.08585019775385533
+            ],
+            "bias": 0.0941734843997617,
+            "mae": 0.1207574275655975,
+            "rmse": 0.14280622235208187
+          },
+          "wz": {
+            "measured_mean": 0.19924131460126712,
+            "measured_mean_seed_sd": 0.11426951098602812,
+            "measured_mean_per_seed": [
+              0.06966295062630644,
+              0.2855852369760837,
+              0.24247575620141115
+            ],
+            "bias": 0.19924131460126712,
+            "mae": 0.2771432205305353,
+            "rmse": 0.35901883031300835
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 3,
+        "duration_s_total": 146.15999673306942,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.05386767641293089,
+            "measured_mean_seed_sd": 0.05326322125405479,
+            "measured_mean_per_seed": [
+              0.0018398133801073872,
+              0.1082857773334409,
+              0.05147743852524438
+            ],
+            "bias": 0.05386767641293089,
+            "mae": 0.07190534681675766,
+            "rmse": 0.09193670478143566
+          },
+          "vy": {
+            "measured_mean": -0.10550619173298725,
+            "measured_mean_seed_sd": 0.07769242220332154,
+            "measured_mean_per_seed": [
+              -0.03841719483859693,
+              -0.19062987531912712,
+              -0.08747150504123773
+            ],
+            "bias": 0.09449381124724499,
+            "mae": 0.12125914416783372,
+            "rmse": 0.14320925933502776
+          },
+          "wz": {
+            "measured_mean": 0.20624663809059407,
+            "measured_mean_seed_sd": 0.11753101977257516,
+            "measured_mean_per_seed": [
+              0.07411815739292044,
+              0.29914535347015986,
+              0.24547640340870186
+            ],
+            "bias": 0.20624663809059407,
+            "mae": 0.2769723607083019,
+            "rmse": 0.3586566407109949
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "vy_m0100",
+        "axis": "vy",
+        "value": -0.1,
+        "command": [
+          0.0,
+          -0.1,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 1,
+      "horizon_with_student": 1,
+      "teacher_failures": 0,
+      "teacher_timeouts": 2,
+      "student_failures": 0,
+      "minimum_student_duration_s": 0.0,
+      "mean_student_duration_s": 18.02666626373927,
+      "failure_reasons": [],
+      "all_student": {
+        "trials": 1,
+        "duration_s_total": 54.079998791217804,
+        "axes": {
+          "vx": {
+            "measured_mean": -0.001592799479722533,
+            "measured_mean_seed_sd": null,
+            "measured_mean_per_seed": [
+              -0.001592799479722533
+            ],
+            "bias": -0.001592799479722533,
+            "mae": 0.03663909148982288,
+            "rmse": 0.04528315390290841
+          },
+          "vy": {
+            "measured_mean": -0.0016545174845646888,
+            "measured_mean_seed_sd": null,
+            "measured_mean_per_seed": [
+              -0.0016545174845646888
+            ],
+            "bias": 0.09728483310738023,
+            "mae": 0.09853252934886397,
+            "rmse": 0.10913100307777068
+          },
+          "wz": {
+            "measured_mean": 0.010226679008621281,
+            "measured_mean_seed_sd": null,
+            "measured_mean_per_seed": [
+              0.010226679008621281
+            ],
+            "bias": 0.010226679008621281,
+            "mae": 0.13946454128597519,
+            "rmse": 0.17429937710363813
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 1,
+        "duration_s_total": 51.41999885067344,
+        "axes": {
+          "vx": {
+            "measured_mean": -0.0012591077451582792,
+            "measured_mean_seed_sd": null,
+            "measured_mean_per_seed": [
+              -0.0012591077451582792
+            ],
+            "bias": -0.0012591077451582792,
+            "mae": 0.03615140684534485,
+            "rmse": 0.044652681423390427
+          },
+          "vy": {
+            "measured_mean": -0.0006550786708060301,
+            "measured_mean_seed_sd": null,
+            "measured_mean_per_seed": [
+              -0.0006550786708060301
+            ],
+            "bias": 0.0993449228193101,
+            "mae": 0.09959743575243209,
+            "rmse": 0.11011104143658741
+          },
+          "wz": {
+            "measured_mean": 0.010819112009126747,
+            "measured_mean_seed_sd": null,
+            "measured_mean_per_seed": [
+              0.010819112009126747
+            ],
+            "bias": 0.010819112009126747,
+            "mae": 0.13761556673790085,
+            "rmse": 0.17160621292263437
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "vy_p0100",
+        "axis": "vy",
+        "value": 0.1,
+        "command": [
+          0.0,
+          0.1,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 3,
+      "horizon_with_student": 3,
+      "teacher_failures": 0,
+      "teacher_timeouts": 0,
+      "student_failures": 0,
+      "minimum_student_duration_s": 51.93999883905053,
+      "mean_student_duration_s": 53.226665476957955,
+      "failure_reasons": [],
+      "all_student": {
+        "trials": 3,
+        "duration_s_total": 159.67999643087387,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.02202269516542969,
+            "measured_mean_seed_sd": 0.02566189184209099,
+            "measured_mean_per_seed": [
+              0.0004595245484931973,
+              0.050405557348711334,
+              0.015203003599084526
+            ],
+            "bias": 0.02202269516542969,
+            "mae": 0.0468969488629275,
+            "rmse": 0.05857849685418737
+          },
+          "vy": {
+            "measured_mean": 0.03211825282619985,
+            "measured_mean_seed_sd": 0.01826326775094332,
+            "measured_mean_per_seed": [
+              0.011490222733547719,
+              0.04622834872191845,
+              0.03863618702313339
+            ],
+            "bias": -0.06680368937220539,
+            "mae": 0.08335123967099312,
+            "rmse": 0.10124955288856179
+          },
+          "wz": {
+            "measured_mean": -0.0538088782533909,
+            "measured_mean_seed_sd": 0.03777611793472324,
+            "measured_mean_per_seed": [
+              -0.011789412446916298,
+              -0.08495806164578207,
+              -0.06467916066747437
+            ],
+            "bias": -0.0538088782533909,
+            "mae": 0.18644845869089297,
+            "rmse": 0.23658870094776613
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 3,
+        "duration_s_total": 151.69999660924077,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.021599923886086548,
+            "measured_mean_seed_sd": 0.025136961921813226,
+            "measured_mean_per_seed": [
+              -0.00033638746189602653,
+              0.04902911045100221,
+              0.01610704866915347
+            ],
+            "bias": 0.021599923886086548,
+            "mae": 0.046197979973586524,
+            "rmse": 0.05764790684558793
+          },
+          "vy": {
+            "measured_mean": 0.03291129780956483,
+            "measured_mean_seed_sd": 0.020066357926802992,
+            "measured_mean_per_seed": [
+              0.010187419635725932,
+              0.04819468318605212,
+              0.04035179060691644
+            ],
+            "bias": -0.0670887036805513,
+            "mae": 0.08251654409398597,
+            "rmse": 0.10048264821712899
+          },
+          "wz": {
+            "measured_mean": -0.05431376417094972,
+            "measured_mean_seed_sd": 0.03964814924727122,
+            "measured_mean_per_seed": [
+              -0.010029097252364798,
+              -0.08651228705101116,
+              -0.06639990820947321
+            ],
+            "bias": -0.05431376417094972,
+            "mae": 0.18446059457476394,
+            "rmse": 0.2324271545044183
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "vy_p0200",
+        "axis": "vy",
+        "value": 0.2,
+        "command": [
+          0.0,
+          0.2,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 3,
+      "horizon_with_student": 2,
+      "teacher_failures": 0,
+      "teacher_timeouts": 0,
+      "student_failures": 1,
+      "minimum_student_duration_s": 1.3799999691545963,
+      "mean_student_duration_s": 36.273332522561155,
+      "failure_reasons": [
+        {
+          "seed": 2,
+          "reasons": [
+            "grasp_loss"
+          ]
+        }
+      ],
+      "all_student": {
+        "trials": 3,
+        "duration_s_total": 108.81999756768346,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.05165293427698823,
+            "measured_mean_seed_sd": 0.02289074616868991,
+            "measured_mean_per_seed": [
+              0.07660745948561057,
+              0.031629810961759715,
+              0.04672153238359443
+            ],
+            "bias": 0.05165293427698823,
+            "mae": 0.07521014742244746,
+            "rmse": 0.095904003940429
+          },
+          "vy": {
+            "measured_mean": 0.06530253226814317,
+            "measured_mean_seed_sd": 0.022043121103515195,
+            "measured_mean_per_seed": [
+              0.08919764153294366,
+              0.0609488569409249,
+              0.04576109833056093
+            ],
+            "bias": -0.10133356850909532,
+            "mae": 0.12479588619927408,
+            "rmse": 0.14885458155439624
+          },
+          "wz": {
+            "measured_mean": -0.00959084225271023,
+            "measured_mean_seed_sd": 0.16178633556601582,
+            "measured_mean_per_seed": [
+              -0.0630174810619446,
+              0.17215155208638558,
+              -0.13790659778257167
+            ],
+            "bias": -0.00959084225271023,
+            "mae": 0.23319325114546338,
+            "rmse": 0.29766302175747633
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 2,
+        "duration_s_total": 101.79999772459269,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.06446299581466558,
+            "measured_mean_seed_sd": 0.025134765641516878,
+            "measured_mean_per_seed": [
+              0.0822359590433168,
+              0.046690032586014354
+            ],
+            "bias": 0.06446299581466558,
+            "mae": 0.08406850813989139,
+            "rmse": 0.10529028652404822
+          },
+          "vy": {
+            "measured_mean": 0.06368326869152172,
+            "measured_mean_seed_sd": 0.026913851964567956,
+            "measured_mean_per_seed": [
+              0.0827142359235186,
+              0.04465230145952483
+            ],
+            "bias": -0.13631673428871052,
+            "mae": 0.14487675267687072,
+            "rmse": 0.16487601520371428
+          },
+          "wz": {
+            "measured_mean": -0.10058135382281957,
+            "measured_mean_seed_sd": 0.05259070740735019,
+            "measured_mean_per_seed": [
+              -0.06339410798768466,
+              -0.1377685996579545
+            ],
+            "bias": -0.10058135382281957,
+            "mae": 0.21182524222086993,
+            "rmse": 0.26327911515073693
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "vy_p0300",
+        "axis": "vy",
+        "value": 0.3,
+        "command": [
+          0.0,
+          0.3,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 3,
+      "horizon_with_student": 3,
+      "teacher_failures": 0,
+      "teacher_timeouts": 0,
+      "student_failures": 0,
+      "minimum_student_duration_s": 52.97999881580472,
+      "mean_student_duration_s": 54.17333212246498,
+      "failure_reasons": [],
+      "all_student": {
+        "trials": 3,
+        "duration_s_total": 162.51999636739492,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.09771657454865539,
+            "measured_mean_seed_sd": 0.029107112143108318,
+            "measured_mean_per_seed": [
+              0.08921244301486045,
+              0.1301286081325341,
+              0.0738086724985716
+            ],
+            "bias": 0.09771657454865539,
+            "mae": 0.10392668803979499,
+            "rmse": 0.12556085011909315
+          },
+          "vy": {
+            "measured_mean": 0.22048228539919087,
+            "measured_mean_seed_sd": 0.04292839301825246,
+            "measured_mean_per_seed": [
+              0.172634958923386,
+              0.25562298652451504,
+              0.23318891074967146
+            ],
+            "bias": -0.07541875258060533,
+            "mae": 0.10730232093650494,
+            "rmse": 0.1338447962120858
+          },
+          "wz": {
+            "measured_mean": -0.19782206509445877,
+            "measured_mean_seed_sd": 0.1162729409158128,
+            "measured_mean_per_seed": [
+              -0.27898228151071386,
+              -0.24986571864681079,
+              -0.06461819512585168
+            ],
+            "bias": -0.19782206509445877,
+            "mae": 0.2938396516005877,
+            "rmse": 0.36614413522197886
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 3,
+        "duration_s_total": 153.5799965672195,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.0982703342945912,
+            "measured_mean_seed_sd": 0.02681243957194601,
+            "measured_mean_per_seed": [
+              0.09161889738833257,
+              0.1277824176369296,
+              0.07540968785851146
+            ],
+            "bias": 0.0982703342945912,
+            "mae": 0.1034176217693384,
+            "rmse": 0.12373918732718232
+          },
+          "vy": {
+            "measured_mean": 0.22617242596095657,
+            "measured_mean_seed_sd": 0.04322581384676187,
+            "measured_mean_per_seed": [
+              0.17872734320319877,
+              0.263318605978336,
+              0.236471328701335
+            ],
+            "bias": -0.07382758595997235,
+            "mae": 0.1053952426960109,
+            "rmse": 0.13115789533207706
+          },
+          "wz": {
+            "measured_mean": -0.19599767555720546,
+            "measured_mean_seed_sd": 0.11622050811639457,
+            "measured_mean_per_seed": [
+              -0.2812537387611382,
+              -0.24312352560978479,
+              -0.06361576230069331
+            ],
+            "bias": -0.19599767555720546,
+            "mae": 0.29139477407349496,
+            "rmse": 0.36249533392655314
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "vy_p0500",
+        "axis": "vy",
+        "value": 0.5,
+        "command": [
+          0.0,
+          0.5,
+          0.0
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 3,
+      "horizon_with_student": 3,
+      "teacher_failures": 0,
+      "teacher_timeouts": 0,
+      "student_failures": 0,
+      "minimum_student_duration_s": 50.639998868107796,
+      "mean_student_duration_s": 52.999998815357685,
+      "failure_reasons": [],
+      "all_student": {
+        "trials": 3,
+        "duration_s_total": 158.99999644607306,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.1315686399283892,
+            "measured_mean_seed_sd": 0.0654452147653527,
+            "measured_mean_per_seed": [
+              0.08041247727906273,
+              0.10897659147400912,
+              0.20531685103209582
+            ],
+            "bias": 0.1315686399283892,
+            "mae": 0.13978710040948963,
+            "rmse": 0.16557069384608672
+          },
+          "vy": {
+            "measured_mean": 0.3647995300641101,
+            "measured_mean_seed_sd": 0.02700060545410366,
+            "measured_mean_per_seed": [
+              0.3914862691294875,
+              0.3374956389283251,
+              0.3654166821345178
+            ],
+            "bias": -0.12663777618241828,
+            "mae": 0.14152404380027603,
+            "rmse": 0.17527458352141245
+          },
+          "wz": {
+            "measured_mean": -0.20664950956937153,
+            "measured_mean_seed_sd": 0.07356698283779442,
+            "measured_mean_per_seed": [
+              -0.12187923308381823,
+              -0.2537887126285422,
+              -0.2442805829957542
+            ],
+            "bias": -0.20664950956937153,
+            "mae": 0.3574001835572793,
+            "rmse": 0.44879810933061437
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 3,
+        "duration_s_total": 149.0399966686964,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.13153868721678694,
+            "measured_mean_seed_sd": 0.06556094873132329,
+            "measured_mean_per_seed": [
+              0.07804284442087137,
+              0.11189820380042485,
+              0.2046750134290646
+            ],
+            "bias": 0.13153868721678694,
+            "mae": 0.13919969018684916,
+            "rmse": 0.164684228367226
+          },
+          "vy": {
+            "measured_mean": 0.3737426905331609,
+            "measured_mean_seed_sd": 0.025161875297263474,
+            "measured_mean_per_seed": [
+              0.39639138372236027,
+              0.346657712888658,
+              0.37817897498846437
+            ],
+            "bias": -0.12625730946683913,
+            "mae": 0.1401851235234206,
+            "rmse": 0.173375796061337
+          },
+          "wz": {
+            "measured_mean": -0.2065769426424443,
+            "measured_mean_seed_sd": 0.07071252656462318,
+            "measured_mean_per_seed": [
+              -0.12719311790800433,
+              -0.2628193139474499,
+              -0.2297183960718787
+            ],
+            "bias": -0.2065769426424443,
+            "mae": 0.35749929011195,
+            "rmse": 0.44772776792704605
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "wz_m0700",
+        "axis": "wz",
+        "value": -0.7,
+        "command": [
+          0.0,
+          0.0,
+          -0.7
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 3,
+      "horizon_with_student": 3,
+      "teacher_failures": 0,
+      "teacher_timeouts": 0,
+      "student_failures": 0,
+      "minimum_student_duration_s": 52.3599988296628,
+      "mean_student_duration_s": 53.33999880775809,
+      "failure_reasons": [],
+      "all_student": {
+        "trials": 3,
+        "duration_s_total": 160.01999642327428,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.07772979039166186,
+            "measured_mean_seed_sd": 0.01573889224064251,
+            "measured_mean_per_seed": [
+              0.08865409167849761,
+              0.08484569444713866,
+              0.05968958504934933
+            ],
+            "bias": 0.07772979039166186,
+            "mae": 0.08128984780500847,
+            "rmse": 0.09525010202398954
+          },
+          "vy": {
+            "measured_mean": -0.0006372932829709892,
+            "measured_mean_seed_sd": 0.015052416574486372,
+            "measured_mean_per_seed": [
+              -0.017094961381450034,
+              0.0027506611662267296,
+              0.012432420366310336
+            ],
+            "bias": -0.0006372932829709892,
+            "mae": 0.05453162435298877,
+            "rmse": 0.06770045438435143
+          },
+          "wz": {
+            "measured_mean": -0.4700178466336289,
+            "measured_mean_seed_sd": 0.07482583007444606,
+            "measured_mean_per_seed": [
+              -0.5138944466018024,
+              -0.5125391295504153,
+              -0.383619963748669
+            ],
+            "bias": 0.21971847284782642,
+            "mae": 0.329790968431789,
+            "rmse": 0.39382843935140033
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 3,
+        "duration_s_total": 150.77999662980437,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.07848566781892002,
+            "measured_mean_seed_sd": 0.013761200274601216,
+            "measured_mean_per_seed": [
+              0.08959293579763246,
+              0.08277287127027413,
+              0.06309119638885345
+            ],
+            "bias": 0.07848566781892002,
+            "mae": 0.08079708154683111,
+            "rmse": 0.09446448062630362
+          },
+          "vy": {
+            "measured_mean": -9.706449919868096e-06,
+            "measured_mean_seed_sd": 0.016644448797478024,
+            "measured_mean_per_seed": [
+              -0.018539328875239618,
+              0.004836112190537243,
+              0.013674097334942771
+            ],
+            "bias": -9.706449919868096e-06,
+            "mae": 0.05382151876638728,
+            "rmse": 0.06667073072335393
+          },
+          "wz": {
+            "measured_mean": -0.4721677645927409,
+            "measured_mean_seed_sd": 0.07720355252973696,
+            "measured_mean_per_seed": [
+              -0.512388429035003,
+              -0.5209567221871011,
+              -0.38315814255611846
+            ],
+            "bias": 0.22783222348633017,
+            "mae": 0.33064513067542817,
+            "rmse": 0.39346933003742546
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "wz_m0500",
+        "axis": "wz",
+        "value": -0.5,
+        "command": [
+          0.0,
+          0.0,
+          -0.5
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 2,
+      "horizon_with_student": 2,
+      "teacher_failures": 0,
+      "teacher_timeouts": 1,
+      "student_failures": 0,
+      "minimum_student_duration_s": 0.0,
+      "mean_student_duration_s": 35.459999207407236,
+      "failure_reasons": [],
+      "all_student": {
+        "trials": 2,
+        "duration_s_total": 106.37999762222171,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.02577743597351962,
+            "measured_mean_seed_sd": 0.0077507030041359315,
+            "measured_mean_per_seed": [
+              0.02029686132033216,
+              0.031258010626707085
+            ],
+            "bias": 0.02577743597351962,
+            "mae": 0.04451892488108533,
+            "rmse": 0.0559870234330838
+          },
+          "vy": {
+            "measured_mean": 0.017626869020009386,
+            "measured_mean_seed_sd": 0.015784796871498266,
+            "measured_mean_per_seed": [
+              0.028788405927498012,
+              0.006465332112520764
+            ],
+            "bias": 0.017626869020009386,
+            "mae": 0.054152662477035866,
+            "rmse": 0.06785436360252432
+          },
+          "wz": {
+            "measured_mean": -0.2793834662976386,
+            "measured_mean_seed_sd": 0.027586011450624958,
+            "measured_mean_per_seed": [
+              -0.29888972206026526,
+              -0.25987721053501195
+            ],
+            "bias": 0.214051371035553,
+            "mae": 0.2991964320214431,
+            "rmse": 0.3580305183746485
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 2,
+        "duration_s_total": 100.57999775186181,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.025196937302038404,
+            "measured_mean_seed_sd": 0.006393140016629669,
+            "measured_mean_per_seed": [
+              0.020676304643204486,
+              0.02971756996087232
+            ],
+            "bias": 0.025196937302038404,
+            "mae": 0.04367064275397678,
+            "rmse": 0.054943455903343076
+          },
+          "vy": {
+            "measured_mean": 0.017170353217780255,
+            "measured_mean_seed_sd": 0.016369514890797136,
+            "measured_mean_per_seed": [
+              0.028745348201797076,
+              0.005595358233763434
+            ],
+            "bias": 0.017170353217780255,
+            "mae": 0.05350998260540954,
+            "rmse": 0.06708592076817317
+          },
+          "wz": {
+            "measured_mean": -0.27545532933475086,
+            "measured_mean_seed_sd": 0.02970394835761045,
+            "measured_mean_per_seed": [
+              -0.2964591926464322,
+              -0.2544514660230695
+            ],
+            "bias": 0.22454467066524914,
+            "mae": 0.30273002524448855,
+            "rmse": 0.36112066108103236
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "wz_m0300",
+        "axis": "wz",
+        "value": -0.3,
+        "command": [
+          0.0,
+          0.0,
+          -0.3
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 2,
+      "horizon_with_student": 2,
+      "teacher_failures": 1,
+      "teacher_timeouts": 0,
+      "student_failures": 0,
+      "minimum_student_duration_s": 0.0,
+      "mean_student_duration_s": 35.726665868113436,
+      "failure_reasons": [],
+      "all_student": {
+        "trials": 2,
+        "duration_s_total": 107.17999760434031,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.047765260273862735,
+            "measured_mean_seed_sd": 0.000502308299917087,
+            "measured_mean_per_seed": [
+              0.04812044587898039,
+              0.04741007466874508
+            ],
+            "bias": 0.047765260273862735,
+            "mae": 0.05658680898475645,
+            "rmse": 0.06919704917081866
+          },
+          "vy": {
+            "measured_mean": 0.010082528659516626,
+            "measured_mean_seed_sd": 0.01618449281325826,
+            "measured_mean_per_seed": [
+              0.021526693277836486,
+              -0.0013616359588032336
+            ],
+            "bias": 0.010082528659516626,
+            "mae": 0.061846559601724374,
+            "rmse": 0.07574469690535109
+          },
+          "wz": {
+            "measured_mean": -0.1996548964164928,
+            "measured_mean_seed_sd": 0.03841346344050818,
+            "measured_mean_per_seed": [
+              -0.17249247592884795,
+              -0.22681731690413767
+            ],
+            "bias": 0.09690068255300974,
+            "mae": 0.21285852986153653,
+            "rmse": 0.2640575154031221
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 2,
+        "duration_s_total": 101.69999772682786,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.046878969400283875,
+            "measured_mean_seed_sd": 0.0014581888607836802,
+            "measured_mean_per_seed": [
+              0.0479100646319947,
+              0.04584787416857305
+            ],
+            "bias": 0.046878969400283875,
+            "mae": 0.05606766738348276,
+            "rmse": 0.0685413733282745
+          },
+          "vy": {
+            "measured_mean": 0.010498419625629184,
+            "measured_mean_seed_sd": 0.015801888805077925,
+            "measured_mean_per_seed": [
+              0.021672042355255577,
+              -0.0006752031039972085
+            ],
+            "bias": 0.010498419625629184,
+            "mae": 0.06169761552113645,
+            "rmse": 0.07563553041680997
+          },
+          "wz": {
+            "measured_mean": -0.19439652187802103,
+            "measured_mean_seed_sd": 0.03890562494086019,
+            "measured_mean_per_seed": [
+              -0.16688609065603832,
+              -0.22190695310000375
+            ],
+            "bias": 0.10560349004290792,
+            "mae": 0.21127289631494744,
+            "rmse": 0.2612887629605377
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "wz_m0100",
+        "axis": "wz",
+        "value": -0.1,
+        "command": [
+          0.0,
+          0.0,
+          -0.1
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 3,
+      "horizon_with_student": 2,
+      "teacher_failures": 0,
+      "teacher_timeouts": 0,
+      "student_failures": 1,
+      "minimum_student_duration_s": 27.41999938711524,
+      "mean_student_duration_s": 44.979998994618654,
+      "failure_reasons": [
+        {
+          "seed": 3,
+          "reasons": [
+            "grasp_loss"
+          ]
+        }
+      ],
+      "all_student": {
+        "trials": 3,
+        "duration_s_total": 134.93999698385596,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.0020797407909617033,
+            "measured_mean_seed_sd": 0.002665030086897811,
+            "measured_mean_per_seed": [
+              0.0010027516745130763,
+              0.005114724122715544,
+              0.00012174657565649044
+            ],
+            "bias": 0.0020797407909617033,
+            "mae": 0.03717957876674582,
+            "rmse": 0.04832228697588082
+          },
+          "vy": {
+            "measured_mean": 0.0011731370873000588,
+            "measured_mean_seed_sd": 0.0002566201859817784,
+            "measured_mean_per_seed": [
+              0.0010419142855695685,
+              0.0010086629560629508,
+              0.0014688340202676567
+            ],
+            "bias": 0.0011731370873000588,
+            "mae": 0.04304546917081654,
+            "rmse": 0.05384098816695146
+          },
+          "wz": {
+            "measured_mean": -0.0053901368169655935,
+            "measured_mean_seed_sd": 0.001996577844209948,
+            "measured_mean_per_seed": [
+              -0.004406594127370141,
+              -0.004076137987766212,
+              -0.00768767833576043
+            ],
+            "bias": 0.09330330067837363,
+            "mae": 0.17445923430811058,
+            "rmse": 0.21855469586886603
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 3,
+        "duration_s_total": 127.19999715685844,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.001794850645902608,
+            "measured_mean_seed_sd": 0.0021969731746140676,
+            "measured_mean_per_seed": [
+              0.0018112816765630097,
+              0.003983562222193199,
+              -0.00041029196104838466
+            ],
+            "bias": 0.001794850645902608,
+            "mae": 0.03505765698290265,
+            "rmse": 0.044663421660402804
+          },
+          "vy": {
+            "measured_mean": 0.00039794515077416943,
+            "measured_mean_seed_sd": 0.0009950049639313619,
+            "measured_mean_per_seed": [
+              0.0007049848455895128,
+              0.0012032422033029905,
+              -0.000714391596569995
+            ],
+            "bias": 0.00039794515077416943,
+            "mae": 0.04254598399297798,
+            "rmse": 0.05299672290868033
+          },
+          "wz": {
+            "measured_mean": -0.0016593599934146472,
+            "measured_mean_seed_sd": 0.0015961000827409034,
+            "measured_mean_per_seed": [
+              -0.0034966021484757457,
+              -0.0006144795721690445,
+              -0.0008669982595991508
+            ],
+            "bias": 0.09834064149670148,
+            "mae": 0.17274625706011804,
+            "rmse": 0.2162439781605471
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "wz_p0100",
+        "axis": "wz",
+        "value": 0.1,
+        "command": [
+          0.0,
+          0.0,
+          0.1
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 2,
+      "horizon_with_student": 0,
+      "teacher_failures": 1,
+      "teacher_timeouts": 0,
+      "student_failures": 2,
+      "minimum_student_duration_s": 0.0,
+      "mean_student_duration_s": 10.666666428248087,
+      "failure_reasons": [
+        {
+          "seed": 1,
+          "reasons": [
+            "box_drop"
+          ]
+        },
+        {
+          "seed": 3,
+          "reasons": [
+            "box_drop"
+          ]
+        }
+      ],
+      "all_student": {
+        "trials": 2,
+        "duration_s_total": 31.999999284744263,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.0689357767732262,
+            "measured_mean_seed_sd": 0.10228963191052716,
+            "measured_mean_per_seed": [
+              0.1412654691422358,
+              -0.0033939155957834317
+            ],
+            "bias": 0.0689357767732262,
+            "mae": 0.09930195945472788,
+            "rmse": 0.12587690606312082
+          },
+          "vy": {
+            "measured_mean": 0.01569197659160108,
+            "measured_mean_seed_sd": 0.012353986405261272,
+            "measured_mean_per_seed": [
+              0.024427564153447746,
+              0.006956389029754416
+            ],
+            "bias": 0.01569197659160108,
+            "mae": 0.06272339376590905,
+            "rmse": 0.07878697212657289
+          },
+          "wz": {
+            "measured_mean": 0.03939699133447932,
+            "measured_mean_seed_sd": 0.03189920452709175,
+            "measured_mean_per_seed": [
+              0.061953135170042514,
+              0.016840847498916123
+            ],
+            "bias": -0.03314494517651427,
+            "mae": 0.1713977292215068,
+            "rmse": 0.22172422883141435
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 1,
+        "duration_s_total": 28.4199993647635,
+        "axes": {
+          "vx": {
+            "measured_mean": -0.004950263854147333,
+            "measured_mean_seed_sd": null,
+            "measured_mean_per_seed": [
+              -0.004950263854147333
+            ],
+            "bias": -0.004950263854147333,
+            "mae": 0.05379468197439913,
+            "rmse": 0.06779613716761503
+          },
+          "vy": {
+            "measured_mean": 0.005551760657602806,
+            "measured_mean_seed_sd": null,
+            "measured_mean_per_seed": [
+              0.005551760657602806
+            ],
+            "bias": 0.005551760657602806,
+            "mae": 0.05125615123603991,
+            "rmse": 0.0687529066025298
+          },
+          "wz": {
+            "measured_mean": 0.019924194394362858,
+            "measured_mean_seed_sd": null,
+            "measured_mean_per_seed": [
+              0.019924194394362858
+            ],
+            "bias": -0.08007580709575327,
+            "mae": 0.16615129639950185,
+            "rmse": 0.21226315812813484
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "wz_p0300",
+        "axis": "wz",
+        "value": 0.3,
+        "command": [
+          0.0,
+          0.0,
+          0.3
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 3,
+      "horizon_with_student": 2,
+      "teacher_failures": 0,
+      "teacher_timeouts": 0,
+      "student_failures": 1,
+      "minimum_student_duration_s": 48.49999891594052,
+      "mean_student_duration_s": 52.07999883592129,
+      "failure_reasons": [
+        {
+          "seed": 2,
+          "reasons": [
+            "grasp_loss"
+          ]
+        }
+      ],
+      "all_student": {
+        "trials": 3,
+        "duration_s_total": 156.23999650776386,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.06928628867109503,
+            "measured_mean_seed_sd": 0.007407824202133978,
+            "measured_mean_per_seed": [
+              0.0730458591431009,
+              0.07406045578007008,
+              0.0607525510901141
+            ],
+            "bias": 0.06928628867109503,
+            "mae": 0.07424725802646766,
+            "rmse": 0.08642340240659435
+          },
+          "vy": {
+            "measured_mean": -0.0032893954936104954,
+            "measured_mean_seed_sd": 0.00046337392918864383,
+            "measured_mean_per_seed": [
+              -0.0032084376345648206,
+              -0.003787913468462198,
+              -0.0028718353778044684
+            ],
+            "bias": -0.0032893954936104954,
+            "mae": 0.05862636522717607,
+            "rmse": 0.07251250767774257
+          },
+          "wz": {
+            "measured_mean": 0.2443812343149819,
+            "measured_mean_seed_sd": 0.04917736903463655,
+            "measured_mean_per_seed": [
+              0.2592347544489785,
+              0.1894892940640788,
+              0.2844196544318884
+            ],
+            "bias": -0.0520663060921211,
+            "mae": 0.2306714511254809,
+            "rmse": 0.28679074810472566
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 3,
+        "duration_s_total": 148.01999669149518,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.06834746523431322,
+            "measured_mean_seed_sd": 0.006889871460505529,
+            "measured_mean_per_seed": [
+              0.07239655473657919,
+              0.07225368640287966,
+              0.0603921545634808
+            ],
+            "bias": 0.06834746523431322,
+            "mae": 0.07303035357951634,
+            "rmse": 0.08499582085995185
+          },
+          "vy": {
+            "measured_mean": -0.004009429881553785,
+            "measured_mean_seed_sd": 0.0006711912747909913,
+            "measured_mean_per_seed": [
+              -0.0032854668238254223,
+              -0.0046110065807344934,
+              -0.004131816240101439
+            ],
+            "bias": -0.004009429881553785,
+            "mae": 0.05783356119585806,
+            "rmse": 0.07131467720412168
+          },
+          "wz": {
+            "measured_mean": 0.2483255976228431,
+            "measured_mean_seed_sd": 0.046740818512339195,
+            "measured_mean_per_seed": [
+              0.262255077379155,
+              0.19620356253679958,
+              0.28651815295257466
+            ],
+            "bias": -0.05167441429808587,
+            "mae": 0.22909412000195462,
+            "rmse": 0.28468684242596376
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "wz_p0500",
+        "axis": "wz",
+        "value": 0.5,
+        "command": [
+          0.0,
+          0.0,
+          0.5
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 1,
+      "horizon_with_student": 1,
+      "teacher_failures": 1,
+      "teacher_timeouts": 1,
+      "student_failures": 0,
+      "minimum_student_duration_s": 0.0,
+      "mean_student_duration_s": 17.94666626552741,
+      "failure_reasons": [],
+      "all_student": {
+        "trials": 1,
+        "duration_s_total": 53.83999879658222,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.02829057357386684,
+            "measured_mean_seed_sd": null,
+            "measured_mean_per_seed": [
+              0.02829057357386684
+            ],
+            "bias": 0.02829057357386684,
+            "mae": 0.039202012571968495,
+            "rmse": 0.05413572237753315
+          },
+          "vy": {
+            "measured_mean": -0.0038568750564700652,
+            "measured_mean_seed_sd": null,
+            "measured_mean_per_seed": [
+              -0.0038568750564700652
+            ],
+            "bias": -0.0038568750564700652,
+            "mae": 0.06486275912657098,
+            "rmse": 0.08185364619692051
+          },
+          "wz": {
+            "measured_mean": 0.22582995482700607,
+            "measured_mean_seed_sd": null,
+            "measured_mean_per_seed": [
+              0.22582995482700607
+            ],
+            "bias": -0.26768416102595505,
+            "mae": 0.3223947170634909,
+            "rmse": 0.38255966733928654
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 1,
+        "duration_s_total": 50.93999886140227,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.024635965682010832,
+            "measured_mean_seed_sd": null,
+            "measured_mean_per_seed": [
+              0.024635965682010832
+            ],
+            "bias": 0.024635965682010832,
+            "mae": 0.034918309279905184,
+            "rmse": 0.04359697493973124
+          },
+          "vy": {
+            "measured_mean": -0.011403038322092308,
+            "measured_mean_seed_sd": null,
+            "measured_mean_per_seed": [
+              -0.011403038322092308
+            ],
+            "bias": -0.011403038322092308,
+            "mae": 0.06101413546191023,
+            "rmse": 0.07495931901372407
+          },
+          "wz": {
+            "measured_mean": 0.21864330179718275,
+            "measured_mean_seed_sd": null,
+            "measured_mean_per_seed": [
+              0.21864330179718275
+            ],
+            "bias": -0.2813566982028173,
+            "mae": 0.3225754219930613,
+            "rmse": 0.38225912614051655
+          }
+        }
+      }
+    },
+    {
+      "case": {
+        "name": "wz_p0700",
+        "axis": "wz",
+        "value": 0.7,
+        "command": [
+          0.0,
+          0.0,
+          0.7
+        ]
+      },
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "trials": 3,
+      "reached_student": 2,
+      "horizon_with_student": 2,
+      "teacher_failures": 0,
+      "teacher_timeouts": 1,
+      "student_failures": 0,
+      "minimum_student_duration_s": 0.0,
+      "mean_student_duration_s": 35.653332536419235,
+      "failure_reasons": [],
+      "all_student": {
+        "trials": 2,
+        "duration_s_total": 106.9599976092577,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.041075404745377755,
+            "measured_mean_seed_sd": 0.03416724827577802,
+            "measured_mean_per_seed": [
+              0.06523529769566477,
+              0.016915511795090744
+            ],
+            "bias": 0.041075404745377755,
+            "mae": 0.06195018655687287,
+            "rmse": 0.07969902050641357
+          },
+          "vy": {
+            "measured_mean": -0.01861095371381278,
+            "measured_mean_seed_sd": 0.016733002468288433,
+            "measured_mean_per_seed": [
+              -0.006778934198874791,
+              -0.03044297322875077
+            ],
+            "bias": -0.01861095371381278,
+            "mae": 0.05598636468473331,
+            "rmse": 0.06922976876179204
+          },
+          "wz": {
+            "measured_mean": 0.410064405466787,
+            "measured_mean_seed_sd": 0.058428455126275335,
+            "measured_mean_per_seed": [
+              0.4513795623008302,
+              0.36874924863274383
+            ],
+            "bias": -0.27970357700782117,
+            "mae": 0.34510811824014365,
+            "rmse": 0.41684688641047735
+          }
+        }
+      },
+      "constant_command_window": {
+        "trials": 2,
+        "duration_s_total": 100.79999774694443,
+        "axes": {
+          "vx": {
+            "measured_mean": 0.0453399703929173,
+            "measured_mean_seed_sd": 0.03865393408358777,
+            "measured_mean_per_seed": [
+              0.07267242930296003,
+              0.018007511482874574
+            ],
+            "bias": 0.0453399703929173,
+            "mae": 0.05897380932632109,
+            "rmse": 0.07204306794331138
+          },
+          "vy": {
+            "measured_mean": -0.01958996065282157,
+            "measured_mean_seed_sd": 0.01891447535859866,
+            "measured_mean_per_seed": [
+              -0.006215406864170602,
+              -0.03296451444147254
+            ],
+            "bias": -0.01958996065282157,
+            "mae": 0.05574976158952061,
+            "rmse": 0.06901601738491206
+          },
+          "wz": {
+            "measured_mean": 0.416659453475241,
+            "measured_mean_seed_sd": 0.05601275091161386,
+            "measured_mean_per_seed": [
+              0.4562664494777562,
+              0.3770524574727259
+            ],
+            "bias": -0.28334053460383,
+            "mae": 0.346266918374189,
+            "rmse": 0.41741471823031695
+          }
+        }
+      }
+    }
+  ]
+}

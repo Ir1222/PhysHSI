@@ -65,6 +65,15 @@ class HandoffState:
         self.resample_time = torch.zeros_like(self.stable_time)
         self.student_target_command = torch.zeros(count, 3, device=device)
         self.student_applied_command = torch.zeros_like(self.student_target_command)
+        self.fixed_commands = None
+
+    def set_fixed_commands(self, commands):
+        """Optional per-environment fixed targets for inference sweeps."""
+        commands = self.student_target_command.new_tensor(commands)
+        if (self.settings.mode != "fixed" or commands.shape != self.student_target_command.shape
+                or not torch.isfinite(commands).all()):
+            raise ValueError("Per-environment commands require fixed mode and finite [num_envs, 3] targets")
+        self.fixed_commands = commands
 
     def reset(self, ids):
         self.phase[ids] = TEACHER_CONTROL
@@ -94,7 +103,10 @@ class HandoffState:
             if self.settings.mode == "mixed":
                 self.student_target_command[due] = sample_commands(len(due), self.phase.device)
             elif self.settings.mode == "fixed":
-                self.student_target_command[due] = self.student_target_command.new_tensor(self.settings.fixed_command)
+                self.student_target_command[due] = (
+                    self.fixed_commands[due] if self.fixed_commands is not None
+                    else self.student_target_command.new_tensor(self.settings.fixed_command)
+                )
             self.resample_time[due] = 4 + 2 * torch.rand(len(due), device=self.phase.device)
         bound = self.student_applied_command.new_tensor(self.settings.rates) * self.dt
         delta = (self.student_target_command - self.student_applied_command).clamp(-bound, bound)

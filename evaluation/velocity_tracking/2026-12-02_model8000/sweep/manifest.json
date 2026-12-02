@@ -1,0 +1,293 @@
+{
+  "cases": [
+    {
+      "name": "stand",
+      "axis": "stand",
+      "value": 0.0,
+      "command": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "vx_m0600",
+      "axis": "vx",
+      "value": -0.6,
+      "command": [
+        -0.6,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "vx_m0400",
+      "axis": "vx",
+      "value": -0.4,
+      "command": [
+        -0.4,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "vx_m0200",
+      "axis": "vx",
+      "value": -0.2,
+      "command": [
+        -0.2,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "vx_m0100",
+      "axis": "vx",
+      "value": -0.1,
+      "command": [
+        -0.1,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "vx_p0100",
+      "axis": "vx",
+      "value": 0.1,
+      "command": [
+        0.1,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "vx_p0300",
+      "axis": "vx",
+      "value": 0.3,
+      "command": [
+        0.3,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "vx_p0600",
+      "axis": "vx",
+      "value": 0.6,
+      "command": [
+        0.6,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "vx_p0800",
+      "axis": "vx",
+      "value": 0.8,
+      "command": [
+        0.8,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "vx_p1000",
+      "axis": "vx",
+      "value": 1.0,
+      "command": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "vx_p1200",
+      "axis": "vx",
+      "value": 1.2,
+      "command": [
+        1.2,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "vy_m0500",
+      "axis": "vy",
+      "value": -0.5,
+      "command": [
+        0.0,
+        -0.5,
+        0.0
+      ]
+    },
+    {
+      "name": "vy_m0300",
+      "axis": "vy",
+      "value": -0.3,
+      "command": [
+        0.0,
+        -0.3,
+        0.0
+      ]
+    },
+    {
+      "name": "vy_m0200",
+      "axis": "vy",
+      "value": -0.2,
+      "command": [
+        0.0,
+        -0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "vy_m0100",
+      "axis": "vy",
+      "value": -0.1,
+      "command": [
+        0.0,
+        -0.1,
+        0.0
+      ]
+    },
+    {
+      "name": "vy_p0100",
+      "axis": "vy",
+      "value": 0.1,
+      "command": [
+        0.0,
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "name": "vy_p0200",
+      "axis": "vy",
+      "value": 0.2,
+      "command": [
+        0.0,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "vy_p0300",
+      "axis": "vy",
+      "value": 0.3,
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ]
+    },
+    {
+      "name": "vy_p0500",
+      "axis": "vy",
+      "value": 0.5,
+      "command": [
+        0.0,
+        0.5,
+        0.0
+      ]
+    },
+    {
+      "name": "wz_m0700",
+      "axis": "wz",
+      "value": -0.7,
+      "command": [
+        0.0,
+        0.0,
+        -0.7
+      ]
+    },
+    {
+      "name": "wz_m0500",
+      "axis": "wz",
+      "value": -0.5,
+      "command": [
+        0.0,
+        0.0,
+        -0.5
+      ]
+    },
+    {
+      "name": "wz_m0300",
+      "axis": "wz",
+      "value": -0.3,
+      "command": [
+        0.0,
+        0.0,
+        -0.3
+      ]
+    },
+    {
+      "name": "wz_m0100",
+      "axis": "wz",
+      "value": -0.1,
+      "command": [
+        0.0,
+        0.0,
+        -0.1
+      ]
+    },
+    {
+      "name": "wz_p0100",
+      "axis": "wz",
+      "value": 0.1,
+      "command": [
+        0.0,
+        0.0,
+        0.1
+      ]
+    },
+    {
+      "name": "wz_p0300",
+      "axis": "wz",
+      "value": 0.3,
+      "command": [
+        0.0,
+        0.0,
+        0.3
+      ]
+    },
+    {
+      "name": "wz_p0500",
+      "axis": "wz",
+      "value": 0.5,
+      "command": [
+        0.0,
+        0.0,
+        0.5
+      ]
+    },
+    {
+      "name": "wz_p0700",
+      "axis": "wz",
+      "value": 0.7,
+      "command": [
+        0.0,
+        0.0,
+        0.7
+      ]
+    }
+  ],
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "episode_length_s": 60.0,
+  "settle_seconds": 2.0,
+  "rl_device": "cuda:0",
+  "teacher_checkpoint": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/minimal_carrybox/Oct25_19-58-13_loco_pickup_hold_resume/model_17000.pt",
+  "teacher_checkpoint_sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+  "student_checkpoint": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/vel_track_pose_amp/Nov03_11-48-17_pose_amp_v1/model_8000.pt",
+  "student_checkpoint_sha256": "0704b4bb34363ebadb43d331e0605fa2953ae5ac36f9e9208f6e9eb579179248",
+  "source_sha256": {
+    "/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/scripts/sweep_velocity_tracking.py": "53b6fbabff23b7ac83916e2a487330132c4be6b43702f34a0b4f84846497ed82",
+    "/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/scripts/analyze_velocity_tracking.py": "0e020679fe31092d35a09d46b19925be392d4713e9034006ea5cd95bda438c54",
+    "/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/mixed_handoff.py": "8bcf21f19e8b36f53522b8aaf236c8816f9c2ffc74aa7b6cdea2a600c5750ca7",
+    "/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/envs/g1/carrybox_vel_track_pose_amp.py": "ae9b484857e5f2612f236946393f81bceacdf5450158f55fe64a58e77051dcc8"
+  },
+  "created_utc": "2026-12-02T06:13:10.307184+00:00"
+}

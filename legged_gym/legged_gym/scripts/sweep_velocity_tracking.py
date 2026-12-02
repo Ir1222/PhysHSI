@@ -1,0 +1,218 @@
+"""Evaluate an axis-by-axis command grid, one complete episode per case/seed.
+
+Each seed runs the entire grid in isolated parallel PhysX environments. The
+Teacher, handoff, command ramp, reward and termination definitions are unchanged.
+"""
+import argparse
+import csv
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+
+DEFAULT_GRID = {
+    "vx": [-.6, -.4, -.2, -.1, .1, .3, .6, .8, 1., 1.2],
+    "vy": [-.5, -.3, -.2, -.1, .1, .2, .3, .5],
+    "wz": [-.7, -.5, -.3, -.1, .1, .3, .5, .7],
+}
+
+
+def cases_from_grid(grid):
+    cases = [dict(name="stand", axis="stand", value=0., command=[0., 0., 0.])]
+    for axis_id, axis in enumerate(("vx", "vy", "wz")):
+        for value in sorted(set(grid[axis])):
+            if value == 0:
+                continue
+            command = [0., 0., 0.]
+            command[axis_id] = value
+            cases.append(dict(name="{}_{}{:04d}".format(axis, "p" if value > 0 else "m", round(abs(value) * 1000)),
+                              axis=axis, value=value, command=command))
+    if len({c["name"] for c in cases}) != len(cases):
+        raise ValueError("Command values must differ by at least 0.001")
+    return cases
+
+
+def save_json(path, value):
+    path = Path(path)
+    temp = path.with_suffix(path.suffix + ".tmp")
+    temp.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    temp.replace(path)
+
+
+def worker(manifest_path, seed):
+    # No torch import may precede Isaac Gym in this process.
+    import isaacgym
+    from isaacgym import gymutil
+    import torch
+    from legged_gym.envs import task_registry
+    from legged_gym.envs.g1.carrybox_vel_track_pose_amp_config import VelTrackPoseAMPCfg
+    from legged_gym.mixed_handoff import load_actor, STUDENT_CONTROL
+    from analyze_velocity_tracking import REQUIRED, read_samples, summarize
+    from legged_gym.utils.helpers import class_to_dict
+
+    manifest = json.loads(manifest_path.read_text())
+    cases = manifest["cases"]
+    directory = manifest_path.parent / ("seed_" + str(seed))
+    directory.mkdir(exist_ok=True)
+    original_argv = sys.argv
+    try:
+        sys.argv = [sys.argv[0]]
+        args = gymutil.parse_arguments(description=__doc__)
+    finally:
+        sys.argv = original_argv
+    args.num_envs, args.seed = len(cases), seed
+    args.rl_device = args.sim_device = manifest["rl_device"]
+    args.headless, args.play_dataset = True, False
+    cfg = VelTrackPoseAMPCfg()
+    cfg.diagnostics.detailed = True
+    cfg.env.episode_length_s = manifest["episode_length_s"]
+    cfg.handoff.mode = "fixed"
+    env, _ = task_registry.make_env("carrybox_vel_track_pose_amp", args=args, env_cfg=cfg)
+    streams = []
+    try:
+        env.handoff.set_fixed_commands([c["command"] for c in cases])
+        teacher, _ = load_actor(manifest["teacher_checkpoint"], env.device)
+        student, _ = load_actor(manifest["student_checkpoint"], env.device)
+        save_json(directory / "environment.json", dict(
+            seed=seed, num_envs=env.num_envs, control_dt=env.dt,
+            handoff=vars(env.handoff.settings), domain_rand=class_to_dict(cfg.domain_rand),
+            box=class_to_dict(cfg.asset.box), noise=class_to_dict(cfg.noise),
+            profile="full approach viewer; first complete episode per case; later resets not scored",
+        ))
+        fields = ["step", "env_id", "control_dt", "time_s"] + sorted(
+            (REQUIRED - {"step", "env_id"}) | {"handoff_time", "handoff_trigger",
+             "student/bilateral_contact", "box_height", "student/linear_tracking_error",
+             "student/yaw_tracking_error"})
+        writers = []
+        for case in cases:
+            stream = (directory / (case["name"] + ".csv")).open("w", newline="", encoding="utf-8")
+            streams.append(stream)
+            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer.writeheader()
+            writers.append(writer)
+            metadata = {k: v for k, v in manifest.items() if k not in ("cases", "seeds")}
+            metadata.update(seed=seed, num_envs=len(cases), control_dt=env.dt, mode="fixed",
+                            fixed_command=case["command"], case=case,
+                            handoff=dict(vars(env.handoff.settings), fixed_command=case["command"]))
+            save_json(directory / (case["name"] + ".metadata.json"), metadata)
+        finished = [False] * len(cases)
+        with torch.no_grad():
+            obs, _ = env.reset()
+            # Allow a full horizon even with the extra initialization physics step.
+            max_steps = int(manifest["episode_length_s"] / env.dt) + 10
+            for step in range(max_steps):
+                owned = env.handoff.phase == STUDENT_CONTROL
+                actions = torch.empty_like(env.actions)
+                if (~owned).any():
+                    actions[~owned] = teacher(obs[~owned])
+                if owned.any():
+                    actions[owned] = student(obs[owned])
+                obs, _, _, _, info, _, _, _ = env.step(actions)
+                values = {k: info["handoff"][k].cpu().tolist() for k in fields
+                          if k not in ("step", "env_id", "control_dt", "time_s")}
+                for i, case in enumerate(cases):
+                    if finished[i]:
+                        continue
+                    row = dict(step=step, env_id=i, control_dt=env.dt, time_s=(step + 1) * env.dt,
+                               **{k: v[i] for k, v in values.items()})
+                    writers[i].writerow({k: json.dumps(v) if isinstance(v, list) else v for k, v in row.items()})
+                    if row["robot_reset"]:
+                        finished[i] = True
+                        streams[i].flush()
+                if step % 250 == 0 or all(finished):
+                    save_json(directory / "progress.json", dict(step=step, finished=sum(finished), total=len(cases)))
+                if all(finished):
+                    break
+    finally:
+        for stream in streams:
+            stream.close()
+        if env.viewer:
+            env.gym.destroy_viewer(env.viewer)
+        env.gym.destroy_sim(env.sim)
+    reports = []
+    for case in cases:
+        path = directory / (case["name"] + ".csv")
+        samples, dt = read_samples(path, manifest["settle_seconds"])
+        report = summarize(samples, dt, manifest["settle_seconds"])
+        report.update(case=case, seed=seed, source_csv=str(path.resolve()),
+                      source_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+        if report["observed_episodes"] != 1 or report["incomplete_episodes"]:
+            raise RuntimeError("Sweep did not record exactly one completed episode: " + case["name"])
+        save_json(directory / (case["name"] + ".summary.json"), report)
+        reports.append(report)
+    save_json(directory / "complete.json", dict(seed=seed, cases=len(reports),
+              manifest_sha256=hashlib.sha256(manifest_path.read_bytes()).hexdigest()))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--teacher_checkpoint", type=Path)
+    parser.add_argument("--student_checkpoint", type=Path)
+    parser.add_argument("--output_dir", type=Path)
+    parser.add_argument("--seeds", nargs="+", type=int, default=[1, 2, 3])
+    parser.add_argument("--episode_length_s", type=float, default=60.)
+    parser.add_argument("--settle_seconds", type=float, default=2.)
+    parser.add_argument("--rl_device", default="cuda:0")
+    parser.add_argument("--grid_json", type=Path, help="Optional JSON object with vx, vy, wz lists")
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--worker_seed", type=int, help=argparse.SUPPRESS)
+    parser.add_argument("--manifest", type=Path, help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    if args.worker_seed is not None:
+        worker(args.manifest, args.worker_seed)
+        return
+    import math
+    if (not math.isfinite(args.episode_length_s) or args.episode_length_s <= 0
+            or not math.isfinite(args.settle_seconds) or args.settle_seconds < 0):
+        parser.error("Durations must be finite; episode length positive and settling delay nonnegative")
+    if not args.output_dir or not args.teacher_checkpoint or not args.student_checkpoint:
+        parser.error("Provide --output_dir, --teacher_checkpoint and --student_checkpoint")
+    grid = json.loads(args.grid_json.read_text()) if args.grid_json else DEFAULT_GRID
+    for axis, limits in zip(("vx", "vy", "wz"), ((-.6, 1.2), (-.5, .5), (-.7, .7))):
+        if not all(math.isfinite(x) and limits[0] <= x <= limits[1] for x in grid[axis]):
+            parser.error("Grid outside training range for " + axis)
+    output = args.output_dir.resolve()
+    manifest = dict(cases=cases_from_grid(grid), seeds=sorted(set(args.seeds)),
+                    episode_length_s=args.episode_length_s, settle_seconds=args.settle_seconds,
+                    rl_device=args.rl_device)
+    for name in ("teacher_checkpoint", "student_checkpoint"):
+        path = getattr(args, name).resolve()
+        if not path.is_file():
+            parser.error("Missing checkpoint: " + str(path))
+        manifest[name] = str(path)
+        manifest[name + "_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    # Refuse to silently resume a different model, grid, or evaluator.
+    sources = [Path(__file__), Path(__file__).with_name("analyze_velocity_tracking.py"),
+               Path(__file__).parents[1] / "mixed_handoff.py",
+               Path(__file__).parents[1] / "envs/g1/carrybox_vel_track_pose_amp.py"]
+    manifest["source_sha256"] = {str(p.resolve()): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
+    manifest_path = output / "manifest.json"
+    if manifest_path.exists():
+        previous = json.loads(manifest_path.read_text())
+        previous.pop("created_utc", None)
+        if not args.resume or previous != manifest:
+            parser.error("Output exists; use --resume with identical settings or choose a new output directory")
+    else:
+        output.mkdir(parents=True, exist_ok=True)
+        manifest["created_utc"] = datetime.now(timezone.utc).isoformat()
+        save_json(manifest_path, manifest)
+    for seed in manifest["seeds"]:
+        directory = output / ("seed_" + str(seed))
+        directory.mkdir(exist_ok=True)
+        completed = directory / "complete.json"
+        if completed.exists() and json.loads(completed.read_text())["manifest_sha256"] == hashlib.sha256(manifest_path.read_bytes()).hexdigest():
+            print("Already completed seed", seed, flush=True)
+            continue
+        print("Running seed {}: {} commands".format(seed, len(manifest["cases"])), flush=True)
+        with (directory / "simulation.log").open("w") as stream:
+            subprocess.run([sys.executable, str(Path(__file__).resolve()), "--worker_seed", str(seed),
+                            "--manifest", str(manifest_path)], stdout=stream, stderr=subprocess.STDOUT, check=True)
+        print("Completed seed", seed, flush=True)
+    subprocess.run([sys.executable, str(Path(__file__).with_name("summarize_velocity_sweep.py")), str(output)], check=True)
+
+
+if __name__ == "__main__":
+    main()

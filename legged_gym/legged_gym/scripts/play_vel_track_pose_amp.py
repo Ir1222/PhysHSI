@@ -1,8 +1,10 @@
 """Frozen Teacher -> physical gate -> Student stand -> smooth SE(2) commands."""
 import argparse
 import csv
+import hashlib
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import isaacgym  # Must precede torch on the Isaac Gym training machine.
@@ -80,6 +82,20 @@ def play(args):
                           "seed": args.seed, "settings": vars(env.handoff.settings)}))
         if args.csv:
             Path(args.csv).parent.mkdir(parents=True, exist_ok=True)
+            metadata = dict(
+                created_utc=datetime.now(timezone.utc).isoformat(),
+                control_dt=env.dt, seed=args.seed, mode=args.mode,
+                fixed_command=args.fixed_command, num_envs=env.num_envs,
+                requested_steps=args.steps, episode_length_s=args.episode_length_s,
+                handoff=vars(env.handoff.settings),
+                velocity_frame="pelvis heading XY; world-Z angular velocity",
+            )
+            for name in ("teacher_checkpoint", "student_checkpoint"):
+                checkpoint = Path(getattr(args, name)).resolve()
+                metadata[name] = str(checkpoint)
+                metadata[name + "_sha256"] = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+            Path(args.csv).with_suffix(".metadata.json").write_text(
+                json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
             stream = open(args.csv, "w", newline="", encoding="utf-8")
         writer = None
         with torch.no_grad():
@@ -96,6 +112,7 @@ def play(args):
                 values = {k: v.cpu().tolist() for k, v in diagnostics.items()}
                 for env_id in range(env.num_envs):
                     row = {"step": step, "env_id": env_id,
+                           "control_dt": env.dt, "time_s": (step + 1) * env.dt,
                            **{k: v[env_id] for k, v in values.items()}}
                     if stream:
                         if writer is None:

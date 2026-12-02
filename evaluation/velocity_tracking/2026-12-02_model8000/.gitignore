@@ -1,0 +1,4 @@
+# Raw trials are versioned in the archives; extraction stays local.
+/sweep/seed_*/
+/single_command/*.csv
+/single_command/*.metadata.json

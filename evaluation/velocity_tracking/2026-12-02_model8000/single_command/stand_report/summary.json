@@ -1,0 +1,235 @@
+{
+  "control_dt": 0.019999999552965164,
+  "settle_seconds": 2.0,
+  "measurement": "pelvis heading-frame vx/vy; world-Z angular velocity wz",
+  "error": "post-physics pre-reset measured velocity minus this action's applied command",
+  "constant_window_definition": "Student only; initial forced stand excluded; target unchanged and ramp complete for settle_seconds",
+  "aggregation": "Per-control-step average; longer surviving episodes contribute more samples. Terminal samples included.",
+  "warnings": [
+    "Incomplete episodes are censored observations, not successful episodes."
+  ],
+  "observed_episodes": 1,
+  "episodes_reaching_student": 1,
+  "teacher_failure_episodes": 0,
+  "student_failure_episodes": 0,
+  "timeout_only_episodes": 0,
+  "incomplete_episodes": 1,
+  "all_student": {
+    "samples": 2670,
+    "duration_s": 53.39999880641699,
+    "axes": {
+      "vx": {
+        "unit": "m/s",
+        "target_mean": 0.0,
+        "command_mean": 0.0,
+        "measured_mean": -0.012552767357318556,
+        "bias": -0.012552767357318556,
+        "mae": 0.058132134521662854,
+        "rmse": 0.07390400169562442,
+        "p95_abs_error": 0.14666700661182394
+      },
+      "vy": {
+        "unit": "m/s",
+        "target_mean": 0.0,
+        "command_mean": 0.0,
+        "measured_mean": -0.011487237644037071,
+        "bias": -0.011487237644037071,
+        "mae": 0.05816242485830168,
+        "rmse": 0.0823165930781087,
+        "p95_abs_error": 0.16166690587997432
+      },
+      "wz": {
+        "unit": "rad/s",
+        "target_mean": 0.0,
+        "command_mean": 0.0,
+        "measured_mean": 0.0045209663044755025,
+        "bias": 0.0045209663044755025,
+        "mae": 0.16247438209670162,
+        "rmse": 0.20862203418965325,
+        "p95_abs_error": 0.40934453010559074
+      }
+    },
+    "planar_vector_rmse": 0.11062469418088254,
+    "measured_planar_speed_mean": 0.09094734724203037,
+    "commanded_planar_speed_mean": 0.0,
+    "bilateral_contact_fraction": 0.998876404494382
+  },
+  "constant_command_window": {
+    "samples": 2545,
+    "duration_s": 50.89999886229634,
+    "axes": {
+      "vx": {
+        "unit": "m/s",
+        "target_mean": 0.0,
+        "command_mean": 0.0,
+        "measured_mean": -0.015879163838726777,
+        "bias": -0.015879163838726777,
+        "mae": 0.057685286278420435,
+        "rmse": 0.07284086950515614,
+        "p95_abs_error": 0.1413790583610534
+      },
+      "vy": {
+        "unit": "m/s",
+        "target_mean": 0.0,
+        "command_mean": 0.0,
+        "measured_mean": -0.013095603481185453,
+        "bias": -0.013095603481185453,
+        "mae": 0.057582827118357736,
+        "rmse": 0.08237495789457465,
+        "p95_abs_error": 0.16308504641056054
+      },
+      "wz": {
+        "unit": "rad/s",
+        "target_mean": 0.0,
+        "command_mean": 0.0,
+        "measured_mean": 0.007038159676513466,
+        "bias": 0.007038159676513466,
+        "mae": 0.1597324075501342,
+        "rmse": 0.20357438966792032,
+        "p95_abs_error": 0.39755544662475506
+      }
+    },
+    "planar_vector_rmse": 0.10996102017715247,
+    "measured_planar_speed_mean": 0.08997340970982205,
+    "commanded_planar_speed_mean": 0.0,
+    "bilateral_contact_fraction": 1.0
+  },
+  "per_command_constant_window": [
+    {
+      "target_command": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "samples": 2545,
+      "duration_s": 50.89999886229634,
+      "axes": {
+        "vx": {
+          "unit": "m/s",
+          "target_mean": 0.0,
+          "command_mean": 0.0,
+          "measured_mean": -0.015879163838726777,
+          "bias": -0.015879163838726777,
+          "mae": 0.057685286278420435,
+          "rmse": 0.07284086950515614,
+          "p95_abs_error": 0.1413790583610534
+        },
+        "vy": {
+          "unit": "m/s",
+          "target_mean": 0.0,
+          "command_mean": 0.0,
+          "measured_mean": -0.013095603481185453,
+          "bias": -0.013095603481185453,
+          "mae": 0.057582827118357736,
+          "rmse": 0.08237495789457465,
+          "p95_abs_error": 0.16308504641056054
+        },
+        "wz": {
+          "unit": "rad/s",
+          "target_mean": 0.0,
+          "command_mean": 0.0,
+          "measured_mean": 0.007038159676513466,
+          "bias": 0.007038159676513466,
+          "mae": 0.1597324075501342,
+          "rmse": 0.20357438966792032,
+          "p95_abs_error": 0.39755544662475506
+        }
+      },
+      "planar_vector_rmse": 0.10996102017715247,
+      "measured_planar_speed_mean": 0.08997340970982205,
+      "commanded_planar_speed_mean": 0.0,
+      "bilateral_contact_fraction": 1.0
+    }
+  ],
+  "episodes": [
+    {
+      "env_id": 0,
+      "episode_id": 0,
+      "reached_student": true,
+      "observed_student_duration_s": 53.39999880641699,
+      "outcome": "incomplete",
+      "terminal_phase": "student",
+      "student_termination_reasons": [],
+      "tracking": {
+        "samples": 2670,
+        "duration_s": 53.39999880641699,
+        "axes": {
+          "vx": {
+            "unit": "m/s",
+            "target_mean": 0.0,
+            "command_mean": 0.0,
+            "measured_mean": -0.012552767357318556,
+            "bias": -0.012552767357318556,
+            "mae": 0.058132134521662854,
+            "rmse": 0.07390400169562442,
+            "p95_abs_error": 0.14666700661182394
+          },
+          "vy": {
+            "unit": "m/s",
+            "target_mean": 0.0,
+            "command_mean": 0.0,
+            "measured_mean": -0.011487237644037071,
+            "bias": -0.011487237644037071,
+            "mae": 0.05816242485830168,
+            "rmse": 0.0823165930781087,
+            "p95_abs_error": 0.16166690587997432
+          },
+          "wz": {
+            "unit": "rad/s",
+            "target_mean": 0.0,
+            "command_mean": 0.0,
+            "measured_mean": 0.0045209663044755025,
+            "bias": 0.0045209663044755025,
+            "mae": 0.16247438209670162,
+            "rmse": 0.20862203418965325,
+            "p95_abs_error": 0.40934453010559074
+          }
+        },
+        "planar_vector_rmse": 0.11062469418088254,
+        "measured_planar_speed_mean": 0.09094734724203037,
+        "commanded_planar_speed_mean": 0.0,
+        "bilateral_contact_fraction": 0.998876404494382
+      }
+    }
+  ],
+  "source_csv": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/velocity_tracking_eval/20261202_model8000/stand.csv",
+  "source_sha256": "3a4c69772c1f9f707e4d46fad9211ef44249bf67dba438a9353a118958c196cd",
+  "run_metadata": {
+    "created_utc": "2026-12-02T06:01:20.860371+00:00",
+    "control_dt": 0.019999999552965164,
+    "seed": 1,
+    "mode": "fixed",
+    "fixed_command": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "num_envs": 1,
+    "requested_steps": 3000,
+    "episode_length_s": 60.0,
+    "handoff": {
+      "height": 0.72,
+      "stable_duration_s": 0.3,
+      "student_initial_stand_duration_s": 0.5,
+      "rates": [
+        0.8,
+        0.6,
+        1.2
+      ],
+      "mode": "fixed",
+      "fixed_command": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_force": 1.0,
+      "hand_box_margin": 0.08,
+      "min_clearance": 0.01
+    },
+    "velocity_frame": "pelvis heading XY; world-Z angular velocity",
+    "teacher_checkpoint": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/minimal_carrybox/Oct25_19-58-13_loco_pickup_hold_resume/model_17000.pt",
+    "teacher_checkpoint_sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+    "student_checkpoint": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/vel_track_pose_amp/Nov03_11-48-17_pose_amp_v1/model_8000.pt",
+    "student_checkpoint_sha256": "0704b4bb34363ebadb43d331e0605fa2953ae5ac36f9e9208f6e9eb579179248"
+  }
+}

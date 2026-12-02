@@ -1,0 +1,6 @@
+# Keep generated exports byte-identical to the recorded source checksums.
+# CSV uses CRLF; Matplotlib SVG path data contains trailing spaces.
+*.csv -text -whitespace
+*.svg -text -whitespace linguist-generated=true
+*.png binary
+*.tar.gz binary
