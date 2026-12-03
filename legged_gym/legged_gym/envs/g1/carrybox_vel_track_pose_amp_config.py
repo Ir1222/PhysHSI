@@ -34,6 +34,15 @@ class VelTrackPoseAMPCfg(G1Cfg):
     class diagnostics:
         detailed = False  # Opt in for Viewer CSV / detailed reward debugging.
 
+    class height_command:
+        enabled = False  # --height_command opts in; existing tasks retain their contract.
+        range_m = (0.6857728600502014, 0.7857728600502014)
+        rate_m_s = 0.05
+        resampling_time_s = (4.0, 6.0)
+        fixed_height = None  # Playback override, independent of velocity mode.
+        reward_scale = 1.0
+        reward_sigma = 0.0025  # m^2: exp(-(pelvis_height - executed_height)^2 / sigma)
+
     class student_rewards:
         class scales:
             carry_lin_vel_tracking = 3.0
@@ -121,3 +130,14 @@ class VelTrackPoseAMPCfgPPO(G1CfgPPO):
         stand_yaw_threshold = 0.05
         use_normalizer = False
         expert_config = "{LEGGED_GYM_ROOT_DIR}/resources/config/carrybox_hold_carrywith_amp.yaml"
+
+
+def enable_height_command(env_cfg=None, train_cfg=None):
+    """Minimal experiment overlay on the verified Nov03 configuration."""
+    if env_cfg is not None:
+        env_cfg.height_command.enabled = True
+        env_cfg.student_rewards.scales.carry_height_tracking = env_cfg.height_command.reward_scale
+        env_cfg.student_rewards.carry_height_sigma = env_cfg.height_command.reward_sigma
+    if train_cfg is not None:
+        train_cfg.runner.run_name = "pose_amp_v1_height_min"
+        train_cfg.amp.expert_config = "{LEGGED_GYM_ROOT_DIR}/resources/config/carrybox_pose_amp_r1_expanded_height.yaml"

@@ -1,0 +1,106 @@
+Importing module 'gym_38' (/home/han/isaacgym/python/isaacgym/_bindings/linux-x86_64/gym_38.so)
+Setting GYM_USD_PLUG_INFO_PATH to /home/han/isaacgym/python/isaacgym/_bindings/linux-x86_64/usd/plugInfo.json
+PyTorch version 2.4.1+cu118
+Device count 1
+/home/han/isaacgym/python/isaacgym/_bindings/src/gymtorch
+ninja: no work to do.
+usage: train.py [-h] [--sim_device SIM_DEVICE] [--pipeline PIPELINE]
+                [--graphics_device_id GRAPHICS_DEVICE_ID] [--flex | --physx]
+                [--num_threads NUM_THREADS] [--subscenes SUBSCENES]
+                [--slices SLICES] [--task TASK] [--resume]
+                [--resume_path RESUME_PATH]
+                [--experiment_name EXPERIMENT_NAME] [--run_name RUN_NAME]
+                [--load_run LOAD_RUN] [--checkpoint CHECKPOINT]
+                [--exptid EXPTID] [--resumeid RESUMEID] [--headless]
+                [--horovod] [--rl_device RL_DEVICE] [--num_envs NUM_ENVS]
+                [--seed SEED] [--max_iterations MAX_ITERATIONS]
+                [--play_dataset] [--reference_motion REFERENCE_MOTION]
+                [--reference_cycles REFERENCE_CYCLES]
+                [--reference_speed REFERENCE_SPEED]
+                [--reference_report REFERENCE_REPORT]
+                [--reference_screenshot REFERENCE_SCREENSHOT]
+                [--teacher_checkpoint TEACHER_CHECKPOINT]
+                [--student_init_checkpoint STUDENT_INIT_CHECKPOINT]
+                [--height_command] [--amp_expert_config AMP_EXPERT_CONFIG]
+                [--amp_motion_root AMP_MOTION_ROOT]
+                [--detailed_handoff_events] [--collect_only] [--no_amp]
+                [--steps_per_env STEPS_PER_ENV]
+                [--max_optimizer_updates MAX_OPTIMIZER_UPDATES]
+
+RL Policy
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --sim_device SIM_DEVICE
+                        Physics Device in PyTorch-like syntax
+  --pipeline PIPELINE   Tensor API pipeline (cpu/gpu)
+  --graphics_device_id GRAPHICS_DEVICE_ID
+                        Graphics Device ID
+  --flex                Use FleX for physics
+  --physx               Use PhysX for physics
+  --num_threads NUM_THREADS
+                        Number of cores used by PhysX
+  --subscenes SUBSCENES
+                        Number of PhysX subscenes to simulate in parallel
+  --slices SLICES       Number of client threads that process env slices
+  --task TASK           Resume training or start testing from a checkpoint.
+                        Overrides config file if provided.
+  --resume              Resume training from a checkpoint
+  --resume_path RESUME_PATH
+                        Path to the directory where the run to be resumed is
+                        located.
+  --experiment_name EXPERIMENT_NAME
+                        Name of the experiment to run or load. Overrides
+                        config file if provided.
+  --run_name RUN_NAME   Name of the run. Overrides config file if provided.
+  --load_run LOAD_RUN   Name of the run to load when resume=True. If -1: will
+                        load the last run. Overrides config file if provided.
+  --checkpoint CHECKPOINT
+                        Saved model checkpoint number. If -1: will load the
+                        last checkpoint. Overrides config file if provided.
+  --exptid EXPTID       exptid
+  --resumeid RESUMEID   exptid
+  --headless            Force display off at all times
+  --horovod             Use horovod for multi-gpu training
+  --rl_device RL_DEVICE
+                        Device used by the RL algorithm, (cpu, gpu, cuda:0,
+                        cuda:1 etc..)
+  --num_envs NUM_ENVS   Number of environments to create. Overrides config
+                        file if provided.
+  --seed SEED           Random seed. Overrides config file if provided.
+  --max_iterations MAX_ITERATIONS
+                        Maximum number of training iterations. Overrides
+                        config file if provided.
+  --play_dataset        Visualize the reference.
+  --reference_motion REFERENCE_MOTION
+                        carrybox reference replay: round1, or comma-separated
+                        generated clip basenames / .pt paths
+  --reference_cycles REFERENCE_CYCLES
+                        Reference playlist repetitions; 0 loops until the
+                        viewer closes
+  --reference_speed REFERENCE_SPEED
+                        Reference viewer playback speed (data is unchanged)
+  --reference_report REFERENCE_REPORT
+                        Optional native reference replay verification JSON
+  --reference_screenshot REFERENCE_SCREENSHOT
+                        Optional native viewer PNG at the first clip midpoint
+  --teacher_checkpoint TEACHER_CHECKPOINT
+                        Mixed handoff frozen Teacher override
+  --student_init_checkpoint STUDENT_INIT_CHECKPOINT
+                        Fresh initialization; height experiment requires an
+                        old Student checkpoint
+  --height_command      Opt in to the pelvis height experiment; requires
+                        explicit Student initialization or height resume
+  --amp_expert_config AMP_EXPERT_CONFIG
+                        Pose AMP expert YAML override
+  --amp_motion_root AMP_MOTION_ROOT
+                        AMP expert dataset root override
+  --detailed_handoff_events
+                        Opt in to detailed mixed handoff diagnostics and event
+                        export
+  --collect_only        Mixed handoff collection without optimization
+  --no_amp              Mixed handoff PPO-only diagnostic
+  --steps_per_env STEPS_PER_ENV
+                        Mixed handoff rollout length override
+  --max_optimizer_updates MAX_OPTIMIZER_UPDATES
+                        Mixed handoff nonempty update limit override

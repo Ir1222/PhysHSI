@@ -8,6 +8,7 @@ from isaacgym.torch_utils import quat_rotate_inverse
 
 from .carrybox import LeggedRobot
 from legged_gym.mixed_handoff import HandoffSettings, HandoffState, STUDENT_CONTROL
+from legged_gym.height_command import HeightCommand, append_height
 from legged_gym.pickup_rsi import sample_pickup_time, pickup_box_velocity
 from legged_gym.utils.helpers import class_to_dict
 from legged_gym.utils.torch_utils import calc_heading_quat
@@ -91,6 +92,13 @@ class VelTrackPoseAMP(LeggedRobot):
         self.gate_hand_indices = [index(side + "_rubber_hand") for side in ("left", "right")]
         self.gate_palm_indices = [index(side + "_palm_link") for side in ("left", "right")]
         self.student_body_indices = dict(pelvis=index(self.cfg.control.upper_body_link))
+        self.height_command = None
+        if self.cfg.height_command.enabled:
+            if self.cfg.terrain.mesh_type != "plane" or self.cfg.control.upper_body_link != "pelvis":
+                raise ValueError("Height command requires pelvis and the baseline flat ground plane")
+            self.height_command = HeightCommand(self.num_envs, self.device, self.dt, self.cfg.height_command)
+            if not math.isfinite(self.cfg.student_rewards.carry_height_sigma) or self.cfg.student_rewards.carry_height_sigma <= 0:
+                raise ValueError("carry_height_sigma must be positive and finite")
         self._init_student_carry_buffers()
 
     def _init_student_carry_buffers(self):
@@ -151,9 +159,32 @@ class VelTrackPoseAMP(LeggedRobot):
     def step(self, actions):
         self.executed_phase = self.handoff.phase.clone()
         self.executed_command = self.commands[:, :3].clone()
+        if self.height_command is not None:
+            self.executed_height = self.height_command.applied.clone()
         if self.detailed_diagnostics:
             self.executed_target = self.handoff.student_target_command.clone()
-        return super().step(actions)
+        obs, critic, *transition = super().step(actions)
+        # Train and play both consume this same output. Internal history stays 738D.
+        return self._student_observation(obs), self._student_observation(critic), *transition
+
+    def _student_observation(self, observations, env_ids=None):
+        if self.height_command is None:
+            return observations
+        height = self.height_command.applied
+        return append_height(observations, height if env_ids is None else height[env_ids])
+
+    def get_observations(self):
+        return self._student_observation(self.obs_buf)
+
+    def get_privileged_observations(self):
+        return self._student_observation(self.privileged_obs_buf)
+
+    def compute_termination_observations(self, env_ids):
+        # Called before reset_idx clears height; timeouts bootstrap with this command.
+        return self._student_observation(super().compute_termination_observations(env_ids), env_ids)
+
+    def _pelvis_ground_height(self):
+        return self.rigid_body_states[:, self.student_body_indices["pelvis"], 2] - self.env_origins[:, 2]
 
     def compute_task_observations(self):
         actor, critic = super().compute_task_observations()
@@ -223,6 +254,11 @@ class VelTrackPoseAMP(LeggedRobot):
             self.reset_buf | getattr(self, "_initializing_training_observations", False),
             self.episode_length_buf * self.dt,
         )
+        if self.height_command is not None:
+            # Restrict only this opt-in experiment, after the unchanged sampler/ramp.
+            state.student_target_command[:, 1] = 0
+            state.student_applied_command[:, 1] = 0
+            self.height_command.complete_step(switched, student, self.reset_buf, self._pelvis_ground_height())
         # Snapshot required fields before reset mutates phase/episode buffers.
         measurements = dict(
             executed_phase=self.executed_phase,
@@ -240,6 +276,11 @@ class VelTrackPoseAMP(LeggedRobot):
             hand_force=forces,
             hand_surface_distance=surface_distance,
         )
+        if self.height_command is not None:
+            measurements.update(executed_height=self.executed_height,
+                                next_target_height=self.height_command.target,
+                                next_applied_height=self.height_command.applied,
+                                pelvis_ground_height=self._pelvis_ground_height())
         if self.detailed_diagnostics:
             torso = self.rigid_body_states[:, self.torso_index]
             delta = self.student_first_action - self.teacher_last_action
@@ -367,6 +408,8 @@ class VelTrackPoseAMP(LeggedRobot):
         if len(env_ids) and hasattr(self, "handoff"):
             self._reset_student_carry_buffers(env_ids)
             self.handoff.reset(env_ids)
+            if self.height_command is not None:
+                self.height_command.reset(env_ids)
             if self.detailed_diagnostics:
                 self.teacher_last_action[env_ids] = 0
                 self.student_first_action[env_ids] = 0
@@ -443,6 +486,11 @@ class VelTrackPoseAMP(LeggedRobot):
 
     def _reward_carry_bilateral_contact(self):
         return self.hand_contact_filt.all(-1).float()
+
+    def _reward_carry_height_tracking(self):
+        # No dt here: the existing Student reward preparation scales exactly once.
+        return torch.exp(-(self._pelvis_ground_height() - self.executed_height).square()
+                         / self.cfg.student_rewards.carry_height_sigma)
 
     def _reward_student_lin_vel_z(self):
         return quat_rotate_inverse(

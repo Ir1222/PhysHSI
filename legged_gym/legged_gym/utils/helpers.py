@@ -152,6 +152,11 @@ def get_load_path(root, load_run=-1, checkpoint=-1):
 
 
 def update_cfg_from_args(env_cfg, cfg_train, args):
+    if getattr(args, "height_command", False):
+        if getattr(args, "task", "carrybox_vel_track_pose_amp") != "carrybox_vel_track_pose_amp":
+            raise ValueError("--height_command is restricted to carrybox_vel_track_pose_amp")
+        from legged_gym.envs.g1.carrybox_vel_track_pose_amp_config import enable_height_command
+        enable_height_command(env_cfg, cfg_train)
     # seed
     if env_cfg is not None:
         # num envs
@@ -212,7 +217,10 @@ def get_args():
         {"name": "--reference_report", "type": str, "help": "Optional native reference replay verification JSON"},
         {"name": "--reference_screenshot", "type": str, "help": "Optional native viewer PNG at the first clip midpoint"},
         {"name": "--teacher_checkpoint", "type": str, "help": "Mixed handoff frozen Teacher override"},
-        {"name": "--student_init_checkpoint", "type": str, "help": "Mixed handoff fresh Actor/std override"},
+        {"name": "--student_init_checkpoint", "type": str, "help": "Fresh initialization; height experiment requires an old Student checkpoint"},
+        {"name": "--height_command", "action": "store_true", "help": "Opt in to the pelvis height experiment; requires explicit Student initialization or height resume"},
+        {"name": "--amp_expert_config", "type": str, "help": "Pose AMP expert YAML override"},
+        {"name": "--amp_motion_root", "type": str, "help": "AMP expert dataset root override"},
         {"name": "--detailed_handoff_events", "action": "store_true", "help": "Opt in to detailed mixed handoff diagnostics and event export"},
         {"name": "--collect_only", "action": "store_true", "help": "Mixed handoff collection without optimization"},
         {"name": "--no_amp", "action": "store_true", "help": "Mixed handoff PPO-only diagnostic"},

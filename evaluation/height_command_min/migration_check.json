@@ -1,0 +1,75 @@
+{
+  "initialization": {
+    "path": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/vel_track_pose_amp/Nov03_11-48-17_pose_amp_v1/model_8000.pt",
+    "sha256": "0704b4bb34363ebadb43d331e0605fa2953ae5ac36f9e9208f6e9eb579179248",
+    "migration": "append_zero_height_input_v1",
+    "source_contract": {
+      "actor_obs": 738,
+      "critic_obs": 126,
+      "actions": 29,
+      "history_frames": 6,
+      "amp_motion_obs": 54,
+      "amp_discriminator_obs": 55,
+      "amp_frame_features": 54,
+      "amp_history": 1,
+      "expert_source": "Pose-HOLD+CarryWith-mode-conditioned",
+      "version": 1
+    },
+    "source_collection_iteration": 8000,
+    "action_std": "checkpoint model_state_dict.std",
+    "critic": "copied",
+    "amp": "copied",
+    "optimizer": "fresh"
+  },
+  "comparisons": [
+    {
+      "device": "cpu",
+      "height": 0.68577286,
+      "actor_max_abs_error": 0.0,
+      "critic_max_abs_error": 0.0
+    },
+    {
+      "device": "cpu",
+      "height": 0.73577286,
+      "actor_max_abs_error": 0.0,
+      "critic_max_abs_error": 0.0
+    },
+    {
+      "device": "cpu",
+      "height": 0.78577286,
+      "actor_max_abs_error": 0.0,
+      "critic_max_abs_error": 0.0
+    },
+    {
+      "device": "cuda:0",
+      "height": 0.68577286,
+      "actor_max_abs_error": 0.0,
+      "critic_max_abs_error": 0.0
+    },
+    {
+      "device": "cuda:0",
+      "height": 0.73577286,
+      "actor_max_abs_error": 0.0,
+      "critic_max_abs_error": 0.0
+    },
+    {
+      "device": "cuda:0",
+      "height": 0.78577286,
+      "actor_max_abs_error": 0.0,
+      "critic_max_abs_error": 0.0
+    }
+  ],
+  "std_exact": true,
+  "amp_exact": true,
+  "reference_height": {
+    "pelvis_ground_height": [
+      0.6857728362083435,
+      0.7857728600502014
+    ],
+    "base_height": [
+      0.6328482627868652,
+      0.7328395247459412
+    ]
+  },
+  "reference_root_z_matches_pelvis_ground": true
+}

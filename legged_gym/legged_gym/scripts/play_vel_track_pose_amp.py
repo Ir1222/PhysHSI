@@ -14,6 +14,8 @@ import torch
 from legged_gym.envs import *  # Register the independent task.
 from legged_gym.utils import task_registry
 from legged_gym.mixed_handoff import load_actor, STUDENT_CONTROL
+from rsl_rl.runners.vel_track_pose_amp_on_policy_runner import (
+    read_checkpoint, load_student_actor, HEIGHT_TRAINING_CONTRACT)
 
 
 def get_args():
@@ -28,6 +30,7 @@ def get_args():
         {"name": "--episode_length_s", "type": float, "default": 60.},
         {"name": "--mode", "choices": ["stand", "fixed", "mixed"], "default": "mixed"},
         {"name": "--fixed_command", "type": float, "nargs": 3, "default": [0., 0., 0.]},
+        {"name": "--fixed_height", "type": float, "help": "Fixed pelvis ground height (m), for a height Student checkpoint"},
         {"name": "--handoff_height", "type": float, "default": .72},
         {"name": "--stable_duration_s", "type": float, "default": .3},
         {"name": "--student_initial_stand_duration_s", "type": float, "default": .5},
@@ -61,8 +64,18 @@ def get_args():
 
 
 def play(args):
-    from legged_gym.envs.g1.carrybox_vel_track_pose_amp_config import VelTrackPoseAMPCfg
+    from legged_gym.envs.g1.carrybox_vel_track_pose_amp_config import VelTrackPoseAMPCfg, enable_height_command
     cfg = VelTrackPoseAMPCfg()  # Viewer retains full Approach and its original gate.
+    checkpoint = read_checkpoint(args.student_checkpoint)
+    if checkpoint.get("training_contract") == HEIGHT_TRAINING_CONTRACT:
+        for key, value in checkpoint["train_cfg"]["environment"]["height_command"].items():
+            setattr(cfg.height_command, key, value)
+        cfg.height_command.fixed_height = args.fixed_height
+        enable_height_command(env_cfg=cfg)
+        if args.fixed_command[1] != 0:
+            raise ValueError("Height experiment requires fixed_command vy=0")
+    elif args.fixed_height is not None:
+        raise ValueError("--fixed_height requires a height Student checkpoint")
     cfg.diagnostics.detailed = bool(args.csv)
     cfg.env.episode_length_s = args.episode_length_s
     cfg.handoff.height = args.handoff_height
@@ -74,7 +87,7 @@ def play(args):
     stream = None
     try:
         teacher, teacher_spec = load_actor(args.teacher_checkpoint, env.device)
-        student, student_spec = load_actor(args.student_checkpoint, env.device)
+        student, student_spec = load_student_actor(args.student_checkpoint, env.device)
         print(json.dumps({"event": "actor_checkpoint", "teacher": teacher_spec,
                           "student": student_spec,
                           "teacher_checkpoint": args.teacher_checkpoint,
@@ -88,6 +101,7 @@ def play(args):
                 fixed_command=args.fixed_command, num_envs=env.num_envs,
                 requested_steps=args.steps, episode_length_s=args.episode_length_s,
                 handoff=vars(env.handoff.settings),
+                height_command=vars(cfg.height_command),
                 velocity_frame="pelvis heading XY; world-Z angular velocity",
             )
             for name in ("teacher_checkpoint", "student_checkpoint"):
@@ -104,7 +118,7 @@ def play(args):
                 student_ids = env.handoff.phase == STUDENT_CONTROL
                 actions = torch.empty_like(env.actions)
                 if (~student_ids).any():
-                    actions[~student_ids] = teacher(obs[~student_ids])
+                    actions[~student_ids] = teacher(obs[~student_ids, :738])
                 if student_ids.any():
                     actions[student_ids] = student(obs[student_ids])
                 obs, _, _, _, infos, _, _, _ = env.step(actions)

@@ -20,6 +20,10 @@ TRAINING_CONTRACT = dict(actor_obs=738, critic_obs=126, actions=29, history_fram
                          amp_motion_obs=54, amp_discriminator_obs=55,
                          amp_frame_features=54, amp_history=1,
                          expert_source="Pose-HOLD+CarryWith-mode-conditioned", version=1)
+HEIGHT_TRAINING_CONTRACT = dict(TRAINING_CONTRACT, actor_obs=739, critic_obs=127, version=2,
+                               student_command="append_applied_pelvis_ground_height_m",
+                               history_frame_features=123, teacher_actor_obs=738,
+                               velocity_command="vx,vy=0,wz")
 
 
 def read_checkpoint(path):
@@ -50,6 +54,54 @@ def initialize_student(student, path, device="cpu"):
             student.std.copy_(std.to(device))
         std_source = "checkpoint model_state_dict.std"
     return dict(**file_identity(path), action_std=std_source)
+
+
+def initialize_height_student(student, amp, path):
+    """One-time 738/126 -> 739/127 Student migration; never restore optimizer."""
+    if not path:
+        raise ValueError("Height initialization requires explicit --student_init_checkpoint (Nov03 Student)")
+    checkpoint = read_checkpoint(path)
+    if (checkpoint.get("format") != "vel_track_pose_amp_student_v1"
+            or checkpoint.get("training_contract") != TRAINING_CONTRACT):
+        raise ValueError("Height initialization requires a 738/126 Pose AMP Student checkpoint")
+    source, target = checkpoint["model_state_dict"], student.state_dict()
+    if source.keys() != target.keys():
+        raise ValueError("Height initialization Student parameter names differ")
+    for key, value in source.items():
+        if not torch.isfinite(value).all():
+            raise ValueError("Non-finite initialization parameter: " + key)
+        if key in ("actor.0.weight", "critic.0.weight"):
+            if target[key].shape != (value.shape[0], value.shape[1] + 1):
+                raise ValueError("Height initialization input shape differs: " + key)
+            target[key].zero_()
+            target[key][:, :-1].copy_(value)
+        else:
+            if target[key].shape != value.shape:
+                raise ValueError("Height initialization shape differs: " + key)
+            target[key].copy_(value)
+    if not (source["std"] > 0).all():
+        raise ValueError("Checkpoint action std must be positive")
+    student.load_state_dict(target, strict=True)
+    if amp is not None:
+        amp.load_state_dict(checkpoint["amp_state_dict"], strict=True)
+    return dict(**file_identity(path), migration="append_zero_height_input_v1",
+                source_contract=checkpoint["training_contract"],
+                source_collection_iteration=checkpoint["collection_iteration"],
+                action_std="checkpoint model_state_dict.std", critic="copied",
+                amp="copied" if amp is not None else "disabled", optimizer="fresh")
+
+
+def load_student_actor(path, device="cpu"):
+    """Playback supports the explicit height contract without changing Teacher loading."""
+    checkpoint = read_checkpoint(path)
+    if checkpoint.get("training_contract") != HEIGHT_TRAINING_CONTRACT:
+        return load_actor(path, device)
+    ac = ActorCritic(739, 127, 6, 29, **checkpoint["train_cfg"]["policy"])
+    ac.load_state_dict(checkpoint["model_state_dict"], strict=True)
+    if not all(torch.isfinite(p).all() for p in ac.parameters()):
+        raise ValueError("Non-finite Student weights")
+    return ac.actor.to(device).eval().requires_grad_(False), dict(
+        dims=[739, 512, 256, 256, 29], activation="elu", height_command=True)
 
 
 class VelTrackPoseAMPOnPolicyRunner:
@@ -90,10 +142,16 @@ class VelTrackPoseAMPOnPolicyRunner:
         self.teacher, _ = load_actor(teacher_checkpoint, device)
         self.teacher_identity = file_identity(teacher_checkpoint)
         self.teacher_snapshot = {k: p.detach().clone() for k, p in self.teacher.state_dict().items()}
-        ac = ActorCritic(738, 126, 6, 29, **train_cfg["policy"]).to(device)
-        self.student_init = initialize_student(ac, student_init_checkpoint or teacher_checkpoint,
-                                              device) if initialize else None
+        height_enabled = train_cfg.get("environment", {}).get("height_command", {}).get("enabled", False)
+        self.training_contract = dict(HEIGHT_TRAINING_CONTRACT if height_enabled else TRAINING_CONTRACT)
+        ac = ActorCritic(self.training_contract["actor_obs"], self.training_contract["critic_obs"],
+                         6, 29, **train_cfg["policy"]).to(device)
+        self.student_init = None
+        if initialize and not height_enabled:
+            self.student_init = initialize_student(ac, student_init_checkpoint or teacher_checkpoint, device)
         amp = AMP(55, 0., device=device).to(device) if amp_cfg["enabled"] else None
+        if initialize and height_enabled:
+            self.student_init = initialize_height_student(ac, amp, student_init_checkpoint)
         normalizer = None
         if amp is not None and expert is None:
             raise ValueError("Enabled AMP requires an independent HOLD/CarryWith expert motion library")
@@ -102,7 +160,8 @@ class VelTrackPoseAMPOnPolicyRunner:
             normalizer = AmpNormalizer(55, device=device)
         self.alg = MixedHandoffPPO(ac, amp, normalizer, expert, **train_cfg["algorithm"])
         self.storage = VelTrackPoseAMPRolloutStorage(
-            env.num_envs, self.cfg["num_steps_per_env"], device=device)
+            env.num_envs, self.cfg["num_steps_per_env"], actor_obs=self.training_contract["actor_obs"],
+            critic_obs=self.training_contract["critic_obs"], device=device)
         self.collection_iteration = 0
         self.teacher_steps = self.student_steps = 0
         self.amp_steps = 0
@@ -140,7 +199,7 @@ class VelTrackPoseAMPOnPolicyRunner:
         values, log_prob = torch.zeros(n, device=self.device), torch.zeros(n, device=self.device)
         mu, sigma = torch.zeros_like(actions), torch.ones_like(actions)
         if (~student).any():
-            actions[~student] = self.teacher(self.obs[~student])
+            actions[~student] = self.teacher(self.obs[~student, :738])
         if student.any():
             sampled = ac.act(self.obs[student])
             actions[student] = sampled
@@ -487,7 +546,7 @@ class VelTrackPoseAMPOnPolicyRunner:
                         # or no Student segment means there is no bonus curve.
                         if self.alg.amp is not None and amp_frames > 0:
                             scalars["Train/mean_pose_amp_reward"] = amp
-                    for name in ("carry_lin_vel_tracking", "carry_yaw_vel_tracking", "carry_bilateral_contact",
+                    for name in ("carry_lin_vel_tracking", "carry_yaw_vel_tracking", "carry_bilateral_contact", "carry_height_tracking",
                                  "lin_vel_z", "ang_vel_xy", "orientation", "dof_acc", "action_rate", "torques",
                                  "dof_vel", "dof_pos_limits", "dof_vel_limits", "torque_limits"):
                         key = "student/mean_step_reward/" + name
@@ -527,7 +586,7 @@ class VelTrackPoseAMPOnPolicyRunner:
         self._flush_counts()
         normalizer = self.alg.amp_normalizer
         torch.save(dict(format="vel_track_pose_amp_student_v1", environment_signature=self.environment_signature,
-                        training_contract=TRAINING_CONTRACT, train_cfg=self.train_cfg,
+                        training_contract=self.training_contract, train_cfg=self.train_cfg,
                         teacher=self.teacher_identity, student_init=self.student_init,
                         expert=self.alg.motion_buffer.identity if self.alg.motion_buffer else None,
                         model_state_dict=self.alg.actor_critic.state_dict(),
@@ -545,7 +604,7 @@ class VelTrackPoseAMPOnPolicyRunner:
         checkpoint = read_checkpoint(path)
         if checkpoint.get("format") != "vel_track_pose_amp_student_v1":
             raise ValueError("Full Student resume requires a vel_track_pose_amp_student_v1 checkpoint; use --student_init_checkpoint for Actor/std weights")
-        if checkpoint["training_contract"] != TRAINING_CONTRACT:
+        if checkpoint["training_contract"] != self.training_contract:
             raise ValueError("Student resume observation/AMP contracts differ")
         saved_signature = checkpoint.get("environment_signature")
         if saved_signature is not None and saved_signature != self.environment_signature:
@@ -579,6 +638,11 @@ class VelTrackPoseAMPOnPolicyRunner:
             return {k: v for k, v in settings.items() if k != "log_resets"} if settings.get("enabled", False) else {}
         if rsi_settings(checkpoint["train_cfg"]) != rsi_settings(self.train_cfg):
             raise ValueError("Student resume environment configuration differs: pickup_rsi")
+        def height_settings(config):
+            settings = config.get("environment", {}).get("height_command", {})
+            return settings if settings.get("enabled", False) else {}
+        if height_settings(checkpoint["train_cfg"]) != height_settings(self.train_cfg):
+            raise ValueError("Student resume environment configuration differs: height_command")
         expert = self.alg.motion_buffer.identity if self.alg.motion_buffer else None
         if (checkpoint["expert"] is None) != (expert is None):
             raise ValueError("Student resume expert identity differs")

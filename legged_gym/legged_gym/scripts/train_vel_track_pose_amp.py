@@ -10,7 +10,8 @@ from isaacgym import gymapi, gymutil
 
 from legged_gym import LEGGED_GYM_ROOT_DIR
 from legged_gym.envs import *
-from legged_gym.envs.g1.carrybox_vel_track_pose_amp_config import VelTrackPoseAMPCfg, VelTrackPoseAMPTrainingCfg, VelTrackPoseAMPCfgPPO
+from legged_gym.envs.g1.carrybox_vel_track_pose_amp_config import (
+    VelTrackPoseAMPCfg, VelTrackPoseAMPTrainingCfg, VelTrackPoseAMPCfgPPO, enable_height_command)
 from legged_gym.envs.motionlib.motionlib_pose_amp import validate_carrywith_config
 from legged_gym.utils import task_registry, class_to_dict
 
@@ -18,8 +19,10 @@ from legged_gym.utils import task_registry, class_to_dict
 def get_args():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--teacher_checkpoint", required=True)
-    parser.add_argument("--student_init_checkpoint", help="Fresh Actor/std initialization; defaults to Teacher")
+    parser.add_argument("--student_init_checkpoint", help="Fresh initialization; height experiment requires an old Student checkpoint")
     parser.add_argument("--amp_expert_config")
+    parser.add_argument("--height_command", action="store_true")
+    parser.add_argument("--run_name")
     parser.add_argument("--amp_motion_root", help="Dataset root containing carryWith/ and hold_synthetic/, or a flat expert directory")
     parser.add_argument("--num_envs", type=int, default=4096)
     parser.add_argument("--steps_per_env", type=int, default=100)
@@ -113,6 +116,8 @@ def configure_environment(env_cfg, args):
 
 def train(args):
     env_cfg, train_cfg = VelTrackPoseAMPTrainingCfg(), VelTrackPoseAMPCfgPPO()
+    if args.height_command:
+        enable_height_command(env_cfg, train_cfg)
     configure_environment(env_cfg, args)
     print(json.dumps(dict(event="effective_training_environment", env=class_to_dict(env_cfg.env),
                           box=class_to_dict(env_cfg.asset.box), pickup_rsi=class_to_dict(env_cfg.pickup_rsi),
