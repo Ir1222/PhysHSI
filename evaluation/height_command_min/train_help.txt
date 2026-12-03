@@ -87,10 +87,10 @@ optional arguments:
   --teacher_checkpoint TEACHER_CHECKPOINT
                         Mixed handoff frozen Teacher override
   --student_init_checkpoint STUDENT_INIT_CHECKPOINT
-                        Fresh initialization; height experiment requires an
-                        old Student checkpoint
-  --height_command      Opt in to the pelvis height experiment; requires
-                        explicit Student initialization or height resume
+                        Optional fresh initialization; height defaults to
+                        Teacher Actor/std, or migrates an explicit old Student
+  --height_command      Opt in to the pelvis height experiment; defaults to
+                        Teacher Actor/std initialization
   --amp_expert_config AMP_EXPERT_CONFIG
                         Pose AMP expert YAML override
   --amp_motion_root AMP_MOTION_ROOT

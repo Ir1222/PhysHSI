@@ -42,9 +42,13 @@ def file_identity(path):
     return dict(path=str(path), sha256=digest.hexdigest())
 
 
-def initialize_student(student, path, device="cpu"):
+def initialize_student(student, path, device="cpu", append_height=False):
     source, _ = load_actor(path, device)
-    student.actor.load_state_dict(source.state_dict(), strict=True)
+    actor_state = source.state_dict()
+    if append_height:
+        weight = actor_state["0.weight"]
+        actor_state["0.weight"] = torch.cat((weight, torch.zeros_like(weight[:, :1])), dim=1)
+    student.actor.load_state_dict(actor_state, strict=True)
     std = read_checkpoint(path)["model_state_dict"].get("std")
     std_source = "configured init_noise_std"
     if std is not None and std.shape == student.std.shape:
@@ -147,10 +151,15 @@ class VelTrackPoseAMPOnPolicyRunner:
         ac = ActorCritic(self.training_contract["actor_obs"], self.training_contract["critic_obs"],
                          6, 29, **train_cfg["policy"]).to(device)
         self.student_init = None
-        if initialize and not height_enabled:
-            self.student_init = initialize_student(ac, student_init_checkpoint or teacher_checkpoint, device)
+        if initialize and (not height_enabled or student_init_checkpoint is None):
+            self.student_init = initialize_student(ac, student_init_checkpoint or teacher_checkpoint,
+                                                  device, append_height=height_enabled)
+            if height_enabled:
+                self.student_init.update(source_type="teacher", migration="teacher_actor_append_zero_height_v1",
+                                         critic="random", amp="random" if amp_cfg["enabled"] else "disabled",
+                                         optimizer="fresh")
         amp = AMP(55, 0., device=device).to(device) if amp_cfg["enabled"] else None
-        if initialize and height_enabled:
+        if initialize and height_enabled and student_init_checkpoint is not None:
             self.student_init = initialize_height_student(ac, amp, student_init_checkpoint)
         normalizer = None
         if amp is not None and expert is None:

@@ -1,0 +1,93 @@
+{
+  "migration": {
+    "teacher": {
+      "path": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/minimal_carrybox/Oct25_19-58-13_loco_pickup_hold_resume/model_17000.pt",
+      "sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+      "action_std": "checkpoint model_state_dict.std"
+    },
+    "comparisons": [
+      {
+        "device": "cpu",
+        "height": 0.68577286,
+        "actor_max_abs_error": 0.0
+      },
+      {
+        "device": "cpu",
+        "height": 0.73577286,
+        "actor_max_abs_error": 0.0
+      },
+      {
+        "device": "cpu",
+        "height": 0.78577286,
+        "actor_max_abs_error": 0.0
+      },
+      {
+        "device": "cuda:0",
+        "height": 0.68577286,
+        "actor_max_abs_error": 0.0
+      },
+      {
+        "device": "cuda:0",
+        "height": 0.73577286,
+        "actor_max_abs_error": 0.0
+      },
+      {
+        "device": "cuda:0",
+        "height": 0.78577286,
+        "actor_max_abs_error": 0.0
+      }
+    ],
+    "critic_random_initialization_preserved": true,
+    "std_exact": true
+  },
+  "unit_tests": {
+    "height": 6,
+    "original_pose_amp": 11,
+    "status": "passed"
+  },
+  "checkpoint": {
+    "path": "legged_gym/logs/vel_track_pose_amp/Dec03_12-21-28_pose_amp_v1_height_teacher_smoke/model_3.pt",
+    "sha256": "5fd3b9159c55f8a33100bc5d433898e35dfd1ac9c3c9f643afd7337eb79df3ed",
+    "student_init": {
+      "path": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/minimal_carrybox/Oct25_19-58-13_loco_pickup_hold_resume/model_17000.pt",
+      "sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+      "action_std": "checkpoint model_state_dict.std",
+      "source_type": "teacher",
+      "migration": "teacher_actor_append_zero_height_v1",
+      "critic": "random",
+      "amp": "random",
+      "optimizer": "fresh"
+    },
+    "collection_iteration": 3,
+    "optimizer_updates": 3,
+    "optimizer_steps": 60
+  },
+  "unchanged_from_dd11574_smoke": [
+    "algorithm",
+    "policy",
+    "amp",
+    "environment",
+    "training_contract",
+    "expert"
+  ],
+  "play": {
+    "rows": 4000,
+    "student_steps": 263,
+    "handoffs": 8,
+    "resets": 10,
+    "student_timeouts": 0,
+    "fixed_command": [
+      0.3,
+      0.0,
+      0.2
+    ],
+    "fixed_height": 0.73577286
+  },
+  "resume": {
+    "path": "legged_gym/logs/vel_track_pose_amp/Dec03_12-23-11_pose_amp_v1_height_teacher_resume_smoke/model_4.pt",
+    "collection_iteration": 4,
+    "optimizer_updates": 4,
+    "optimizer_steps": 80,
+    "initialization_source_preserved": true
+  }
+}

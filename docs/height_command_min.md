@@ -1,4 +1,4 @@
-# Nov03 Student → minimal height-command carry locomotion
+# Minimal height-command carry locomotion：Teacher / 旧 Student 初始化
 
 本实验保留 `pose_amp_vel` 分支及 `d3eba82` 已导入的 reference。沿用注册任务
 `carrybox_vel_track_pose_amp`，通过 `--height_command` 开启增量配置，run name 为
@@ -85,11 +85,16 @@ vx∈[-0.6,1.2]、wz∈[-0.7,0.7]，非零分量避开 (-0.1,0.1)，4–6 s 重�
   `height_command.reward_scale/reward_sigma` 映射到 Student reward 配置；原准备阶段统一乘 dt，函数内不乘。
   `step` 开始快照 action 实际使用的 height；下一步的 command 更新不影响当前 reward。
   terminal critic 在 reset 前拼接 height；done 时不推进 height，reset 后新 episode 的 height 清零。
-- 显式 `--student_init_checkpoint` 初始化旧 Student：Actor/Critic 第一层原输入列完整复制，新增末列为零；
-  其余兼容权重、std、55D AMP 一并复制。缺失 source 或误传 Teacher 会报错。
-  重建 Adam，计数从 0 开始，使用配置 LR=2e-4；不加载旧 optimizer，不属于 full resume。
+- `--student_init_checkpoint` 可选。省略时从 `teacher_checkpoint` 复制原 738D Actor 和兼容 std，
+  Actor 新增 height 输入列为零；127D Critic 和 55D AMP discriminator 随机初始化。
+  std 缺失或形状不兼容时沿用配置值；形状兼容但非有限/非正值时报错，与原 Oct29 初始化规则一致。
+- 显式 `--student_init_checkpoint` 仍使用 dd11574 的旧 Student 迁移：Actor/Critic 第一层原输入列完整复制，
+  新增末列为零；其余兼容权重、std、55D AMP 一并复制。此显式参数仍要求旧 Student checkpoint。
+  两种新实验初始化都重建 Adam、从 iteration 0 开始、使用配置 LR=2e-4；不加载旧 optimizer，不属于 full resume。
 - 新 checkpoint 的 training contract version=2 记录 739/127、Teacher=738、history=6×123、vy=0 和 height 语义，
-  同时保存新 expert identity 与 source 文件哈希/源迭代/迁移方式。严格 resume 检查保留，并新增 height 配置比较。
+  同时保存新 expert identity 与 source 文件哈希/迁移方式（旧 Student 来源还记录源迭代）。
+  Teacher 初始化记录 `source_type=teacher`、`critic=random`、`amp=random`、`optimizer=fresh`。
+  严格 resume 检查保留，并新增 height 配置比较；resume 不执行任何新实验初始化分支。
 
 ## 3. 修改文件及必要性
 
@@ -120,21 +125,24 @@ TEACHER=legged_gym/logs/minimal_carrybox/Oct25_19-58-13_loco_pickup_hold_resume/
 NOV03=legged_gym/logs/vel_track_pose_amp/Nov03_11-48-17_pose_amp_v1/model_8000.pt
 EXPERT=legged_gym/resources/config/carrybox_pose_amp_r1_expanded_height.yaml
 
-# 新实验初始化：不加 --resume
+# 只加载 Teacher 的新实验初始化：省略 --student_init_checkpoint，不加 --resume
 python legged_gym/legged_gym/scripts/train.py \
   --task carrybox_vel_track_pose_amp --height_command \
-  --teacher_checkpoint "$TEACHER" --student_init_checkpoint "$NOV03" \
-  --amp_expert_config "$EXPERT" --run_name pose_amp_v1_height_min \
+  --teacher_checkpoint "$TEACHER" \
+  --amp_expert_config "$EXPERT" --run_name pose_amp_v1_height_teacher \
   --num_envs 4096 --steps_per_env 100 --max_iterations 20000 \
   --seed 1 --rl_device cuda:0 --headless
 ```
+
+若需保留 dd11574 的 Nov03 Student 初始化，给上面的命令添加
+`--student_init_checkpoint "$NOV03"`，并使用独立 run name，例如 `pose_amp_v1_height_min`。
 
 新实验 checkpoint 的严格 resume（不传 `student_init_checkpoint`）。下面路径是已生成的 smoke checkpoint，
 正式恢复时将 `HEIGHT_CKPT` 换成正式 run 中的文件；`max_iterations` 是本次额外迭代数。
 这些恢复/播放命令依赖上面设置的 `TEACHER/EXPERT`。
 
 ```bash
-HEIGHT_CKPT=legged_gym/logs/vel_track_pose_amp/Dec03_11-33-07_pose_amp_v1_height_min_smoke/model_3.pt
+HEIGHT_CKPT=legged_gym/logs/vel_track_pose_amp/Dec03_12-21-28_pose_amp_v1_height_teacher_smoke/model_3.pt
 python legged_gym/legged_gym/scripts/train.py \
   --task carrybox_vel_track_pose_amp --height_command \
   --teacher_checkpoint "$TEACHER" --amp_expert_config "$EXPERT" \
@@ -154,7 +162,7 @@ python legged_gym/legged_gym/scripts/play_vel_track_pose_amp.py \
 如需与训练 gate 完全一致，加 `--stable_duration_s 0.1 --student_initial_stand_duration_s 0`。
 固定高度也经过交接初始化和限速。无显示环境加 `--headless`，需要时序 CSV 加 `--csv /tmp/height_play.csv`。
 
-## 5. 已完成验证与边界
+## 5. dd11574 首次实现的验证与边界
 
 - 原 Pose AMP 11 tests + 新增 4 tests 通过。命令：
   `python -m unittest discover -s tests -p test_vel_track_pose_amp.py`；
@@ -170,10 +178,34 @@ python legged_gym/legged_gym/scripts/play_vel_track_pose_amp.py \
   交接 applied 与实际 pelvis 误差 **0**；每步 height 最大变化 **0.000999987 m**；
   原始奖励公式误差不超过 **9.53e-8**，加权奖励确认只乘一次 dt。
 - terminal hook 的 pre-reset height、runner 的 timeout bootstrap、失败时不 bootstrap、
-  旧合同拒绝 full resume、height 配置不匹配拒绝 resume、拒绝 Teacher 初始化均有测试。
+  旧合同拒绝 full resume、height 配置不匹配拒绝 resume、显式旧 Student 参数拒绝 Teacher checkpoint 均有测试。
   [validation.json](../evaluation/height_command_min/validation.json) 与
   [play_boundaries.csv](../evaluation/height_command_min/play_boundaries.csv) 保存结果和关键边界。
 
 checkpoint 与完整短运行日志保留在本机（遵循仓库 logs 忽略规则）；提交包含配置、测试、metadata 和验证摘要。
 短验证仅证明接线与训练/播放流程可执行，尚未验证 height 学习收敛、全速度/全高度 tracking 质量或长期搬运稳定性。
 新 reference 原有 `physics: not_run` 标记保持原样；本次未重新开展 reference 物理评估。
+
+## 6. Teacher-only 初始化增量验证（基于 dd11574）
+
+此增量仅修改 runner 的 Actor/std 初始化分支与两个 CLI 的帮助文字，补充测试和本文。
+命令采样、height 范围、observation、奖励、termination、PPO、AMP 结构、reference 和物理环境均未修改。
+
+- 共 17 tests 通过（height 6 + 原 Pose AMP 11）。新增测试核对 Actor 原列/零列、兼容 std 及缺失/形状不兼容时的默认值、
+  Critic/AMP 随机初值保留、optimizer 为空且计数从 0 开始、Teacher 冻结、save/load/play 和严格 resume。
+  原显式 Student 的 Actor/Critic/AMP 迁移测试继续通过。
+- 使用真实 Teacher，CPU/GPU 各 128 个 observation、低/中/高三个 height：Actor 最大输出差全部为 **0**，
+  std 完全一致；加载 Actor/std 未改动随机初始化的 Critic。
+- 原生 `train.py` **未传 `--student_init_checkpoint`**，32 env×100 steps×3 iterations：
+  完成 3 PPO updates/60 optimizer steps，保存
+  `Dec03_12-21-28_pose_amp_v1_height_teacher_smoke/model_3.pt`。
+  同一参数下严格 resume 再运行 1 iteration，保存
+  `Dec03_12-23-11_pose_amp_v1_height_teacher_resume_smoke/model_4.pt`，计数为 4 updates/80 steps，初始化来源保持一致。
+- 上述 `model_3.pt` 固定 vx=0.3、vy=0、wz=0.2、height=0.73577286 的 headless 播放：
+  4 env×1000 steps，263 Student steps、8 次交接、10 次 reset；运行、读取新 observation 和固定高度接口正常。
+  此短训模型尚不具备已验证的稳定搬运/高度跟踪能力。
+- 保存的新 checkpoint 与 dd11574 smoke checkpoint 比较：`algorithm/policy/amp/environment/training_contract/expert` 完全一致。
+  初始化来源记录指向 Teacher 的实际绝对路径与 SHA-256，并明确 Critic/AMP 为 random、optimizer 为 fresh。
+
+结构化结果见 [teacher_init_validation.json](../evaluation/height_command_min/teacher_init_validation.json)。
+完整短运行日志保留在本机 `evaluation/height_command_min/teacher_*_smoke.log`；没有启动正式长训练。

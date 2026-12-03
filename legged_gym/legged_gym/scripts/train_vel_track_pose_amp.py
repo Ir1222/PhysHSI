@@ -19,7 +19,7 @@ from legged_gym.utils import task_registry, class_to_dict
 def get_args():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--teacher_checkpoint", required=True)
-    parser.add_argument("--student_init_checkpoint", help="Fresh initialization; height experiment requires an old Student checkpoint")
+    parser.add_argument("--student_init_checkpoint", help="Optional fresh initialization; height defaults to Teacher Actor/std, or migrates an explicit old Student")
     parser.add_argument("--amp_expert_config")
     parser.add_argument("--height_command", action="store_true")
     parser.add_argument("--run_name")
