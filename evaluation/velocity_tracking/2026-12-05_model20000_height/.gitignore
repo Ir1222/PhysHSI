@@ -1,0 +1,6 @@
+# Complete raw trials and their compressed archives stay local; hashes are versioned.
+/fixed/seed_*/
+/mixed/seed_*/
+/fixed/*.tar.gz
+/mixed/*.tar.gz
+**/*_report/

@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "archived_trials": [
+    "seed_1/stand.csv",
+    "seed_1/vx_p0300.csv",
+    "seed_1/wz_p0300.csv"
+  ],
+  "check": "All legacy all_student and constant_command_window metrics exactly equal"
+}

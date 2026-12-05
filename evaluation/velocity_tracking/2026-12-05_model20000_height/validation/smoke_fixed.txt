@@ -1,0 +1,6 @@
+Running seed 1: 12 commands
+Completed seed 1
+Trials: 12; reached Student: 11; horizon: 11; Teacher failures/timeouts: 1/0; Student failures: 0
+all_student available trials: 11 RMSE: {'vx': 0.1627871009271266, 'vy': 0.0954614519078228, 'wz': 0.5212272613428466, 'height': 0.016253245496232208}
+constant_command_window available trials: 11 RMSE: {'vx': 0.18583490298174918, 'vy': 0.08236662491450107, 'wz': 0.45522177750183573, 'height': 0.012769616375925953}
+Sweep report: /home/han/pyx/PhysHSI-carrybox/legged_gym/logs/height_tracking_eval/smoke_fixed_v1

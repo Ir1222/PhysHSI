@@ -1,0 +1,33 @@
+{
+  "trials": 48,
+  "rows": 125017,
+  "student_rows": 105746,
+  "constant_rows": 26955,
+  "first_height_initializations": 46,
+  "measured_axes": [
+    "vx",
+    "vy",
+    "wz",
+    "height"
+  ],
+  "maximum_applied_change_per_second": [
+    0.800001639127768,
+    0.0,
+    1.2000009685754993,
+    0.049999357387409155
+  ],
+  "minimum_target": [
+    -0.5953384637832642,
+    0.0,
+    -0.6893391013145447,
+    0.6857894062995911
+  ],
+  "maximum_target": [
+    1.197615623474121,
+    0.0,
+    0.6975599527359009,
+    0.7857443690299988
+  ],
+  "status": "passed",
+  "manifest_sha256": "ad0c6f6805e6aa31b64068ccb7e6d9de1221fb52717914f9c216b9a5b84131d5"
+}

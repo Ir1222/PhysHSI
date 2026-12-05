@@ -1,5 +1,7 @@
 # Dec03 Student：速度与高度完整评估
 
+正式结果：[2026-12-05 model_20000：1,485 个 fixed + 48 个 mixed 完整回合](../evaluation/velocity_tracking/2026-12-05_model20000_height/README.md)。
+
 沿用 Dec.2 的 `sweep_velocity_tracking.py`、`analyze_velocity_tracking.py` 和
 `summarize_velocity_sweep.py`。根据 Student checkpoint 自动识别 739D height 合同，读取保存的高度配置，
 用兼容加载器加载 Student，Teacher 始终使用前 738D observation。检查 Teacher 文件哈希与训练来源一致。

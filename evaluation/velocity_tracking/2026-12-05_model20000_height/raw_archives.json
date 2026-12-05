@@ -1,0 +1,102 @@
+[
+  {
+    "path": "fixed/raw_seed1_group0.tar.gz",
+    "size": 25718075,
+    "sha256": "da67ccd1b3bc20ee07ae9423885ea4314bccaea0c04fb042ee755cf769a0f6be"
+  },
+  {
+    "path": "fixed/raw_seed1_group1.tar.gz",
+    "size": 26305819,
+    "sha256": "58e39f0024e91e9178eeb3dcb520aac90efc3e6de3dd8eecb6e1dca1cfc9a742"
+  },
+  {
+    "path": "fixed/raw_seed1_group2.tar.gz",
+    "size": 25622948,
+    "sha256": "d755cdb7490b59b24d43a40c47e5564e0ddcf34d8878f78b5f7a103848a6b231"
+  },
+  {
+    "path": "fixed/raw_seed1_group3.tar.gz",
+    "size": 25030083,
+    "sha256": "986434d5dad78b8993783ed64e672e99e62db28dfe800a66cca515a69bbc3b03"
+  },
+  {
+    "path": "fixed/raw_seed1_group4.tar.gz",
+    "size": 25313138,
+    "sha256": "0ade036ab3104f3017d7f217bc9217dcb6e2240564e825fcf4162fab3f0ab0dd"
+  },
+  {
+    "path": "fixed/raw_seed2_group0.tar.gz",
+    "size": 25908501,
+    "sha256": "9cb0517c74ab429cf33525c1d1bc984cf677701a773c4b7f6c223d4c8be6ca56"
+  },
+  {
+    "path": "fixed/raw_seed2_group1.tar.gz",
+    "size": 24836942,
+    "sha256": "67fd58765f56be9cf1140b229b6aaf63415a76944e0376f71dba52aed0959ed9"
+  },
+  {
+    "path": "fixed/raw_seed2_group2.tar.gz",
+    "size": 24918001,
+    "sha256": "bea7e069c4332d99a675136eec1e0d3321c0367d57a12886f448fdd2b20cb3c5"
+  },
+  {
+    "path": "fixed/raw_seed2_group3.tar.gz",
+    "size": 24506881,
+    "sha256": "f35b90b4a788ff1718a6efd381a751929e71736fc25b0c03427c710d5e4fedb0"
+  },
+  {
+    "path": "fixed/raw_seed2_group4.tar.gz",
+    "size": 25891240,
+    "sha256": "20d6eede9098f69d620cabf7390bc44ecfb1e59eefca5e10807b704b887b8ffe"
+  },
+  {
+    "path": "fixed/raw_seed3_group0.tar.gz",
+    "size": 27235208,
+    "sha256": "520c498c137a11bad8f8e20cf3cdc26bbdbc8725eca5b4bf869789a54d168cc5"
+  },
+  {
+    "path": "fixed/raw_seed3_group1.tar.gz",
+    "size": 25543056,
+    "sha256": "24ce6a83ad7ff950f4667a909e9c94c8947c5d35aa57c6d2e7cb261b6542fed0"
+  },
+  {
+    "path": "fixed/raw_seed3_group2.tar.gz",
+    "size": 26885825,
+    "sha256": "f3659206d0154dbddc464f0751f4d601f922a15e7e4efdd15e0e571a9fb6d2d3"
+  },
+  {
+    "path": "fixed/raw_seed3_group3.tar.gz",
+    "size": 25009187,
+    "sha256": "2868d1d5d83b3d3987c4ad018a97b84eb72b9b35f1e3dc75bca81be79cfa9dd9"
+  },
+  {
+    "path": "fixed/raw_seed3_group4.tar.gz",
+    "size": 26431251,
+    "sha256": "870835f4105fef1a57d751de91b82b0f9a96026f3d0203f93872640fef2ec49d"
+  },
+  {
+    "path": "fixed/seed_metadata.tar.gz",
+    "size": 6866,
+    "sha256": "ae717ef20a979a3b67588206ba118243605b85e84e98c022b41836cebbe21790"
+  },
+  {
+    "path": "mixed/raw_seed1_group0.tar.gz",
+    "size": 4042548,
+    "sha256": "e90c42a28b8da421f322887781d6f2b849e7997a5127fa1f2b2b43f9de1286fe"
+  },
+  {
+    "path": "mixed/raw_seed2_group0.tar.gz",
+    "size": 4509899,
+    "sha256": "42c179582a34224060a233295601b02c219f6500c31847f54e6efa64dcd68360"
+  },
+  {
+    "path": "mixed/raw_seed3_group0.tar.gz",
+    "size": 3979380,
+    "sha256": "a0e937bb5535dd9fecfe3eb5d088d71b4fff1bfb0078f67549542e5a1a5fefaa"
+  },
+  {
+    "path": "mixed/seed_metadata.tar.gz",
+    "size": 6845,
+    "sha256": "1422eddcaf442b36b69fe65c075cea276f5e420d4278dd6eb3c1a7e2bbfaf3c5"
+  }
+]

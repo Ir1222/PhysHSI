@@ -1,0 +1,10 @@
+Running seed 1: 16 commands
+Completed seed 1
+Running seed 2: 16 commands
+Completed seed 2
+Running seed 3: 16 commands
+Completed seed 3
+Trials: 48; reached Student: 46; horizon: 39; Teacher failures/timeouts: 1/1; Student failures: 7
+all_student available trials: 46 RMSE: {'vx': 0.19215986555195713, 'vy': 0.1223709906181452, 'wz': 0.5525314128902513, 'height': 0.024102193805888596}
+constant_command_window available trials: 41 RMSE: {'vx': 0.11326654330382835, 'vy': 0.07946330134181168, 'wz': 0.37973404783740916, 'height': 0.012873343466166538}
+Sweep report: /home/han/pyx/PhysHSI-carrybox/legged_gym/logs/height_tracking_eval/model20000_full/mixed

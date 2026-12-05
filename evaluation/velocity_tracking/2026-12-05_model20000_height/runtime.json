@@ -1,0 +1,20 @@
+{
+  "evaluation_code_commit": "8b99dbb1a0649cb3b2c750bbb26d3cb5e7543890",
+  "host_platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gpu": "NVIDIA GeForce RTX 4090 D, 580.196.07, 24564 MiB",
+  "checkpoint": "legged_gym/logs/vel_track_pose_amp/Dec03_12-58-30_pose_amp_v1_height_teacher_init/model_20000.pt",
+  "baseline_commit": "0968c58ed86414cdd5517e2a10dd64e33807555e",
+  "focused_tests": 39,
+  "full_suite_tests": 150,
+  "preexisting_full_suite_failures": 8,
+  "preexisting_full_suite_errors": 2,
+  "software": {
+    "python": "3.8.20 (default, Oct  3 2024, 15:24:27) \n[GCC 11.2.0]",
+    "numpy": "1.23.5",
+    "torch": "2.4.1+cu118",
+    "torch_cuda": "11.8"
+  },
+  "teacher_checkpoint_sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+  "student_checkpoint_sha256": "0014fddc8fd7db8aa90f03d9b5d26d7a0819f33c11845747d77ea623c5f17a9c",
+  "runtime_source_and_checkpoint_hashes_match": true
+}
