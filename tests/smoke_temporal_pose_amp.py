@@ -1,0 +1,136 @@
+"""Opt-in real GPU assertions; accepts the train_vel_track_pose_amp.py CLI.
+
+Example: python tests/smoke_temporal_pose_amp.py --temporal_pose_amp --headless
+  --teacher_checkpoint ... --num_envs 4096 --steps_per_env 100 --max_iterations 2
+  --log_dir experiments/temporal_pose_amp_v2/audit4096
+Use --stress_full_student to additionally test a full 4096x100 Student PPO batch.
+"""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import threading
+from unittest.mock import patch
+
+import isaacgym  # noqa: F401 -- must precede torch
+import torch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'legged_gym/legged_gym/scripts'))
+from train_vel_track_pose_amp import get_args, train
+from rsl_rl.runners.vel_track_pose_amp_on_policy_runner import VelTrackPoseAMPOnPolicyRunner
+from rsl_rl.algorithms.mixed_handoff_ppo import MixedHandoffPPO
+
+
+def main():
+    stress = '--stress_full_student' in sys.argv
+    if stress:
+        sys.argv.remove('--stress_full_student')
+    args = get_args()
+    if not args.temporal_pose_amp or not args.log_dir:
+        raise ValueError('Smoke assertions require --temporal_pose_amp and --log_dir')
+    report = dict(control_steps=0, valid_windows=0, valid_terminal_windows=0,
+                  warmup_student_steps=0, rollout_continuations=0, gpu_peak_mib=0,
+                  amp_loss_batches=0, full_student_stress=stress)
+    stop = threading.Event()
+
+    def memory_monitor():
+        while not stop.is_set():
+            output = subprocess.check_output(['nvidia-smi', '--query-gpu=memory.used',
+                '--format=csv,noheader,nounits', '-i', args.rl_device.split(':')[-1]], text=True)
+            report['gpu_peak_mib'] = max(report['gpu_peak_mib'], int(output.strip()))
+            stop.wait(.1)
+
+    original_collect = VelTrackPoseAMPOnPolicyRunner.collect_step
+    original_update = MixedHandoffPPO.update
+
+    def collect(runner):
+        if not hasattr(runner, '_audit_history'):
+            runner._audit_history = torch.zeros(runner.env.num_envs, 10, 54, device=runner.device)
+            runner._audit_frames = torch.zeros(runner.env.num_envs, dtype=torch.long, device=runner.device)
+            report['expert_identity'] = runner.alg.motion_buffer.identity
+            report['training_contract'] = runner.training_contract
+            report['student_init'] = runner.student_init
+            assert runner.alg.actor_critic.actor[0].in_features == 739
+            assert runner.alg.actor_critic.critic[0].in_features == 127
+            assert runner.env.amp_obs_buf.shape == (runner.env.num_envs, 600)
+            assert len(runner.alg.motion_buffer.files) == 17
+            assert runner.alg.amp_normalizer is None
+            assert runner.alg.amp.trunk[0].in_features == 540
+            if not args.resume:
+                assert not runner.alg.optimizer.state
+                assert runner.collection_iteration == 0
+                assert torch.count_nonzero(runner.alg.actor_critic.actor[0].weight[:, -1]) == 0
+                for key, source in runner.teacher.state_dict().items():
+                    target = runner.alg.actor_critic.actor.state_dict()[key]
+                    torch.testing.assert_close(target[:, :-1] if key == '0.weight' else target, source, rtol=0, atol=0)
+            loss = runner.alg.amp.compute_loss
+
+            def checked_loss(policy, expert):
+                assert policy.shape == expert.shape == (256, 540)
+                assert torch.isfinite(policy).all() and torch.isfinite(expert).all()
+                report['amp_loss_batches'] += 1
+                return loss(policy, expert)
+            runner.alg.amp.compute_loss = checked_loss
+        i = runner.storage.step
+        samples = original_collect(runner)
+        data = runner.storage.data
+        owned, done, valid = (data[k][i] for k in ('student_valid', 'dones', 'amp_valid'))
+        history, frames = runner._audit_history, runner._audit_frames
+        frames[~owned] = 0
+        history[~owned] = 0
+        frames += owned
+        history.copy_(torch.cat((history[:, 1:], data['amp_observations'][i, :, -54:].unsqueeze(1)), 1))
+        torch.testing.assert_close(valid, owned & (frames >= 10))
+        torch.testing.assert_close(data['amp_observations'][i][valid], history.flatten(1)[valid], rtol=0, atol=0)
+        bonus = samples['combined_reward'] - samples['task_reward']
+        assert (bonus[~valid[owned]] == 0).all()
+        assert torch.isfinite(data['rewards'][i]).all()
+        report['control_steps'] += runner.env.num_envs
+        report['valid_windows'] += int(valid.sum())
+        report['valid_terminal_windows'] += int((valid & done).sum())
+        report['warmup_student_steps'] += int((owned & ~valid).sum())
+        if i == 0:
+            report['rollout_continuations'] += int((owned & (frames > 1)).sum())
+        frames[done] = 0
+        history[done] = 0
+        return samples
+
+    def update(algorithm, storage):
+        if stress:
+            # Capacity stress only: a separate smoke run, never a training default.
+            # Repeat real valid Student transitions to fill every slot. Teacher
+            # placeholders are not valid PPO data and must never be relabelled.
+            # Keep PPO hyperparameters, network, optimizer and AMP batch size.
+            with torch.no_grad():
+                selected = storage.data['amp_valid'][:storage.step]
+                pool = {k: v[:storage.step][selected].clone() for k, v in storage.data.items()}
+                count = len(pool['observations'])
+                assert count > 0
+                for i in range(storage.step):
+                    ids = torch.arange(len(selected[i]), device=selected.device) % count
+                    for key, value in storage.data.items():
+                        value[i].copy_(pool[key][ids])
+                del pool
+                storage.compute_returns(algorithm.gamma, algorithm.lam)
+        return original_update(algorithm, storage)
+
+    monitor = threading.Thread(target=memory_monitor, daemon=True)
+    monitor.start()
+    try:
+        with patch.object(VelTrackPoseAMPOnPolicyRunner, 'collect_step', collect), \
+             patch.object(MixedHandoffPPO, 'update', update):
+            train(args)
+        assert report['valid_windows'] > 0 and report['amp_loss_batches'] > 0
+        assert report['valid_terminal_windows'] > 0
+        assert report['rollout_continuations'] > 0
+        report['passed'] = True
+    finally:
+        stop.set()
+        monitor.join(timeout=2)
+        Path(args.log_dir).mkdir(parents=True, exist_ok=True)
+        Path(args.log_dir, 'temporal_audit.json').write_text(json.dumps(report, indent=2) + '\n')
+
+
+if __name__ == '__main__':
+    main()

@@ -9,7 +9,7 @@ class MixedHandoffPPO:
                  lam=.95, value_loss_coef=1., entropy_coef=.01, learning_rate=1e-3,
                  max_grad_norm=1., use_clipped_value_loss=True, schedule="adaptive",
                  desired_kl=.01, value_smoothness_coef=.1, smoothness_upper_bound=1.,
-                 smoothness_lower_bound=.1, amp_batch_size=256):
+                 smoothness_lower_bound=.1, amp_batch_size=256, task_agnostic_amp=False):
         self.actor_critic, self.amp = actor_critic, amp
         self.amp_normalizer, self.motion_buffer = amp_normalizer, motion_buffer
         self.num_learning_epochs, self.num_mini_batches = num_learning_epochs, num_mini_batches
@@ -21,6 +21,7 @@ class MixedHandoffPPO:
         self.value_smoothness_coef = value_smoothness_coef
         self.smoothness_upper_bound, self.smoothness_lower_bound = smoothness_upper_bound, smoothness_lower_bound
         self.amp_batch_size = amp_batch_size
+        self.task_agnostic_amp = task_agnostic_amp
         if num_learning_epochs < 1 or num_mini_batches < 1 or amp_batch_size < 1:
             raise ValueError("PPO epochs, minibatches and AMP batch size must be positive")
         if not 0 <= smoothness_lower_bound < smoothness_upper_bound:
@@ -87,10 +88,12 @@ class MixedHandoffPPO:
             if self.amp is not None and len(policy_samples):
                 ids = torch.randint(len(policy_samples), (min(self.amp_batch_size, len(policy_samples)),), device=policy_samples.device)
                 policy = policy_samples[ids]
-                # The final dimension is the explicit Stand(1)/Moving(0)
-                # condition. Match expert modes to policy modes in every batch.
-                expert = self.motion_buffer.get_expert_obs(
-                    len(ids), stand_mode=policy[:, -1].bool()).to(policy.device)
+                if self.task_agnostic_amp:
+                    expert = self.motion_buffer.get_expert_obs(len(ids)).to(policy.device)
+                else:
+                    # Legacy conditional checkpoints append Stand(1)/Moving(0).
+                    expert = self.motion_buffer.get_expert_obs(
+                        len(ids), stand_mode=policy[:, -1].bool()).to(policy.device)
                 if self.amp_normalizer is not None:
                     # Update with RAW observations, never normalized tensors.
                     self.amp_normalizer.update(policy)

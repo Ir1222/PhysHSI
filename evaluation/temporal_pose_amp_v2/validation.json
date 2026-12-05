@@ -1,0 +1,1012 @@
+{
+  "base_commit": "cbaa39c4b4150f1a43541dceaf1ed9b9f57d7c37",
+  "date": "2026-12-05",
+  "software": {
+    "python": "3.8.20 (default, Oct  3 2024, 15:24:27) \n[GCC 11.2.0]",
+    "torch": "2.4.1+cu118",
+    "cuda": "11.8"
+  },
+  "gpu": "NVIDIA GeForce RTX 4090 D, 24564 MiB, driver 580.196.07",
+  "tests": {
+    "temporal": {
+      "tests": 10,
+      "passed": true,
+      "failures": [],
+      "log_sha256": "fd46af9768200773b50fee08a1492a7b66dfa3a397c745cad6e4339874f696a8"
+    },
+    "focused": {
+      "tests": 66,
+      "passed": true,
+      "failures": [],
+      "log_sha256": "d425ea644786af490842158a8942c4625627f70996907fc45783eef0dbe5b663"
+    },
+    "baseline": {
+      "tests": 150,
+      "passed": false,
+      "failures": [
+        "test_registry_dispatch_preserves_original_runner (test_minimal_refactor.RefactorTests)",
+        "test_native_registry_accepts_unlimited_updates_and_explicit_overrides (test_mixed_handoff_training.TrainingRegressionTests)",
+        "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=0)",
+        "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=1)",
+        "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=2)",
+        "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=3)",
+        "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=4)",
+        "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=5)",
+        "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=6)",
+        "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests)"
+      ],
+      "log_sha256": "dc12373a333c9a25731dd6a2bd92a62057f732b9a764c867b133d96020dca629"
+    },
+    "full": {
+      "tests": 160,
+      "passed": false,
+      "failures": [
+        "test_registry_dispatch_preserves_original_runner (test_minimal_refactor.RefactorTests)",
+        "test_native_registry_accepts_unlimited_updates_and_explicit_overrides (test_mixed_handoff_training.TrainingRegressionTests)",
+        "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=0)",
+        "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=1)",
+        "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=2)",
+        "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=3)",
+        "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=4)",
+        "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=5)",
+        "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=6)",
+        "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests)"
+      ],
+      "log_sha256": "4f52674aac4dc6e3fa8af3bf84ddce021c339ab2c5f81dab30bc1642f5f70f29"
+    },
+    "new_failures": []
+  },
+  "formal_training_started": false,
+  "gpu_runs": {
+    "gpu64": {
+      "rollouts": [
+        {
+          "collection_iterations": 1,
+          "optimizer_updates": 1,
+          "optimizer_steps": 20,
+          "student_valid_count": 771,
+          "amp_valid_count": 516,
+          "amp_expert_loss": 27.592523336410522,
+          "amp_policy_loss": 69.1426191329956,
+          "amp_gradient_penalty": 512.1610534667968,
+          "amp_gradient_norm": 5041.0234375,
+          "actor_gradient_norm": 2.385268598049879,
+          "critic_gradient_norm": 0.557087954133749,
+          "performance/amp_raw_valid": 0.0,
+          "performance/tracking_gate": 0.5892230931871622,
+          "performance/amp_bonus": 0.0,
+          "Perf/gpu_peak_memory_bytes": 128412672
+        },
+        {
+          "collection_iterations": 2,
+          "optimizer_updates": 2,
+          "optimizer_steps": 40,
+          "student_valid_count": 1817,
+          "amp_valid_count": 1664,
+          "amp_expert_loss": 1.5217428028583526,
+          "amp_policy_loss": 11.545089435577392,
+          "amp_gradient_penalty": 434.1759552001953,
+          "amp_gradient_norm": 2002.670428466797,
+          "actor_gradient_norm": 39.19926691055298,
+          "critic_gradient_norm": 1.5313013359904288,
+          "performance/amp_raw_valid": 0.2623399981082632,
+          "performance/tracking_gate": 0.5388633090859423,
+          "performance/amp_bonus": 0.00565770456096988,
+          "Perf/gpu_peak_memory_bytes": 143705600
+        },
+        {
+          "collection_iterations": 3,
+          "optimizer_updates": 3,
+          "optimizer_steps": 60,
+          "student_valid_count": 1713,
+          "amp_valid_count": 1398,
+          "amp_expert_loss": 1.0683638781309128,
+          "amp_policy_loss": 5.149479794502258,
+          "amp_gradient_penalty": 379.75793304443357,
+          "amp_gradient_norm": 1154.9647705078125,
+          "actor_gradient_norm": 39.17170524597168,
+          "critic_gradient_norm": 0.734910050779581,
+          "performance/amp_raw_valid": 0.30729384777883606,
+          "performance/tracking_gate": 0.5327320583217986,
+          "performance/amp_bonus": 0.006533653503323829,
+          "Perf/gpu_peak_memory_bytes": 142683136
+        },
+        {
+          "collection_iterations": 4,
+          "optimizer_updates": 4,
+          "optimizer_steps": 80,
+          "student_valid_count": 1708,
+          "amp_valid_count": 1459,
+          "amp_expert_loss": 0.7882936358451843,
+          "amp_policy_loss": 3.1825300335884092,
+          "amp_gradient_penalty": 329.82887115478513,
+          "amp_gradient_norm": 1030.1592346191405,
+          "actor_gradient_norm": 39.27910089492798,
+          "critic_gradient_norm": 0.19197279959917068,
+          "performance/amp_raw_valid": 0.37279181115998233,
+          "performance/tracking_gate": 0.5468507270603821,
+          "performance/amp_bonus": 0.008135535239131587,
+          "Perf/gpu_peak_memory_bytes": 142463488
+        },
+        {
+          "collection_iterations": 5,
+          "optimizer_updates": 5,
+          "optimizer_steps": 100,
+          "student_valid_count": 1418,
+          "amp_valid_count": 1199,
+          "amp_expert_loss": 0.5493395283818245,
+          "amp_policy_loss": 2.6122798323631287,
+          "amp_gradient_penalty": 285.005061340332,
+          "amp_gradient_norm": 868.2725463867188,
+          "actor_gradient_norm": 41.2651104927063,
+          "critic_gradient_norm": 0.1731827449053526,
+          "performance/amp_raw_valid": 0.3053163531126829,
+          "performance/tracking_gate": 0.5478760156162189,
+          "performance/amp_bonus": 0.006738909760224412,
+          "Perf/gpu_peak_memory_bytes": 137037312
+        }
+      ]
+    },
+    "gpu4096": {
+      "rollouts": [
+        {
+          "collection_iterations": 1,
+          "optimizer_updates": 1,
+          "optimizer_steps": 20,
+          "student_valid_count": 57392,
+          "amp_valid_count": 42414,
+          "amp_expert_loss": 48.74970531463623,
+          "amp_policy_loss": 103.90453593730926,
+          "amp_gradient_penalty": 523.5377853393554,
+          "amp_gradient_norm": 9012.533099365235,
+          "actor_gradient_norm": 12.65518447086215,
+          "critic_gradient_norm": 1.2468251198530198,
+          "performance/amp_raw_valid": 0.0037783236569256967,
+          "performance/tracking_gate": 0.5905504536413992,
+          "performance/amp_bonus": 8.58704852192878e-05,
+          "Perf/gpu_peak_memory_bytes": 4846408704
+        },
+        {
+          "collection_iterations": 2,
+          "optimizer_updates": 2,
+          "optimizer_steps": 40,
+          "student_valid_count": 83965,
+          "amp_valid_count": 67848,
+          "amp_expert_loss": 2.651132011413574,
+          "amp_policy_loss": 12.950652623176575,
+          "amp_gradient_penalty": 432.71722717285155,
+          "amp_gradient_norm": 1713.9144775390625,
+          "actor_gradient_norm": 7.83575849533081,
+          "critic_gradient_norm": 0.6321812152862549,
+          "performance/amp_raw_valid": 0.13862458291361318,
+          "performance/tracking_gate": 0.545225955984275,
+          "performance/amp_bonus": 0.002978859852980561,
+          "Perf/gpu_peak_memory_bytes": 5225124864
+        }
+      ]
+    },
+    "resume": {
+      "rollouts": [
+        {
+          "collection_iterations": 6,
+          "optimizer_updates": 6,
+          "optimizer_steps": 120,
+          "student_valid_count": 786,
+          "amp_valid_count": 546,
+          "amp_expert_loss": 0.4006781429052353,
+          "amp_policy_loss": 2.2864823222160338,
+          "amp_gradient_penalty": 247.0168701171875,
+          "amp_gradient_norm": 789.7114349365235,
+          "actor_gradient_norm": 45.991509437561035,
+          "critic_gradient_norm": 0.2742512572556734,
+          "performance/amp_raw_valid": 0.23494103911158803,
+          "performance/tracking_gate": 0.5339118777177273,
+          "performance/amp_bonus": 0.004986302347365198,
+          "Perf/gpu_peak_memory_bytes": 127495680
+        }
+      ]
+    },
+    "audit4096": {
+      "rollouts": [
+        {
+          "collection_iterations": 1,
+          "optimizer_updates": 1,
+          "optimizer_steps": 20,
+          "student_valid_count": 57426,
+          "amp_valid_count": 42456,
+          "amp_expert_loss": 49.08077826499939,
+          "amp_policy_loss": 104.66526837348938,
+          "amp_gradient_penalty": 523.7385345458985,
+          "amp_gradient_norm": 9051.172760009766,
+          "actor_gradient_norm": 3.0024932706728578,
+          "critic_gradient_norm": 1.2349646151065827,
+          "performance/amp_raw_valid": 0.0046244715246548645,
+          "performance/tracking_gate": 0.5906590402227394,
+          "performance/amp_bonus": 0.00010679005920624285,
+          "Perf/gpu_peak_memory_bytes": 4856851968
+        },
+        {
+          "collection_iterations": 2,
+          "optimizer_updates": 2,
+          "optimizer_steps": 40,
+          "student_valid_count": 71251,
+          "amp_valid_count": 53350,
+          "amp_expert_loss": 7.154722726345062,
+          "amp_policy_loss": 48.12848296165466,
+          "amp_gradient_penalty": 458.34821166992185,
+          "amp_gradient_norm": 7678.301458740234,
+          "actor_gradient_norm": 22.344523859024047,
+          "critic_gradient_norm": 1.9543112717568873,
+          "performance/amp_raw_valid": 0.058620693789761875,
+          "performance/tracking_gate": 0.5462473355751788,
+          "performance/amp_bonus": 0.0012020016682330753,
+          "Perf/gpu_peak_memory_bytes": 5038935040
+        }
+      ],
+      "audit": {
+        "control_steps": 819200,
+        "valid_windows": 95806,
+        "valid_terminal_windows": 3093,
+        "warmup_student_steps": 32871,
+        "rollout_continuations": 1648,
+        "gpu_peak_mib": 15441,
+        "amp_loss_batches": 40,
+        "full_student_stress": false,
+        "passed": true,
+        "expert_identity_record": "expert_identity",
+        "training_contract_record": "training_contract",
+        "student_init_record": "student_init"
+      }
+    },
+    "stress4096_valid": {
+      "rollouts": [
+        {
+          "collection_iterations": 1,
+          "optimizer_updates": 1,
+          "optimizer_steps": 20,
+          "student_valid_count": 409600,
+          "amp_valid_count": 409600,
+          "amp_expert_loss": 48.892647576332095,
+          "amp_policy_loss": 115.68269438743592,
+          "amp_gradient_penalty": 523.1549865722657,
+          "amp_gradient_norm": 9302.678637695313,
+          "actor_gradient_norm": 1.2489692755043507,
+          "critic_gradient_norm": 2.069169819355011,
+          "performance/amp_raw_valid": 0.004295253068857715,
+          "performance/tracking_gate": 0.5910273358848531,
+          "performance/amp_bonus": 9.94349802663882e-05,
+          "Perf/gpu_peak_memory_bytes": 10047727616
+        },
+        {
+          "collection_iterations": 2,
+          "optimizer_updates": 2,
+          "optimizer_steps": 40,
+          "student_valid_count": 409600,
+          "amp_valid_count": 409600,
+          "amp_expert_loss": 2.9292735934257506,
+          "amp_policy_loss": 7.600654554367066,
+          "amp_gradient_penalty": 453.938166809082,
+          "amp_gradient_norm": 1396.6518005371095,
+          "actor_gradient_norm": 9.608175468444824,
+          "critic_gradient_norm": 1.196664559841156,
+          "performance/amp_raw_valid": 0.284124111664449,
+          "performance/tracking_gate": 0.5511735780291588,
+          "performance/amp_bonus": 0.00625999258273351,
+          "Perf/gpu_peak_memory_bytes": 10050031616
+        }
+      ],
+      "audit": {
+        "control_steps": 819200,
+        "valid_windows": 110754,
+        "valid_terminal_windows": 2714,
+        "warmup_student_steps": 31315,
+        "rollout_continuations": 1646,
+        "gpu_peak_mib": 17475,
+        "amp_loss_batches": 40,
+        "full_student_stress": true,
+        "passed": true,
+        "expert_identity_record": "expert_identity",
+        "training_contract_record": "training_contract",
+        "student_init_record": "student_init"
+      }
+    }
+  },
+  "checkpoints": {
+    "gpu64/model_5.pt": {
+      "sha256": "55870b21cb581a835e51af071aa76567f49988451f133caff315938bb0099cd6",
+      "collection_iteration": 5,
+      "optimizer_updates": 5,
+      "training_contract": {
+        "actor_obs": 739,
+        "critic_obs": 127,
+        "actions": 29,
+        "history_frames": 6,
+        "amp_motion_obs": 540,
+        "amp_discriminator_obs": 540,
+        "amp_frame_features": 54,
+        "amp_history": 10,
+        "expert_source": "Task-Agnostic-Temporal-Pose-HOLD+CarryWith",
+        "version": 3,
+        "student_command": "append_applied_pelvis_ground_height_m",
+        "history_frame_features": 123,
+        "teacher_actor_obs": 738,
+        "velocity_command": "vx,vy=0,wz",
+        "experiment": "temporal_pose_amp_v2",
+        "amp_condition": null,
+        "amp_order": "oldest_to_newest",
+        "amp_validity": "10_student_post_steps",
+        "velocity_sampling": "stand30_forward25_backward20_forward_turn25"
+      },
+      "student_init": {
+        "path": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/minimal_carrybox/Oct25_19-58-13_loco_pickup_hold_resume/model_17000.pt",
+        "sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+        "action_std": "checkpoint model_state_dict.std",
+        "source_type": "teacher",
+        "migration": "teacher_actor_append_zero_height_v1",
+        "critic": "random",
+        "amp": "random",
+        "optimizer": "fresh"
+      },
+      "actor_input": [
+        512,
+        739
+      ],
+      "critic_input": [
+        512,
+        127
+      ],
+      "discriminator_input": [
+        512,
+        540
+      ]
+    },
+    "resume/model_6.pt": {
+      "sha256": "515ec60c17a54c455037bbfae3750e170e813113eeeea17a6210c2060be40158",
+      "collection_iteration": 6,
+      "optimizer_updates": 6,
+      "training_contract": {
+        "actor_obs": 739,
+        "critic_obs": 127,
+        "actions": 29,
+        "history_frames": 6,
+        "amp_motion_obs": 540,
+        "amp_discriminator_obs": 540,
+        "amp_frame_features": 54,
+        "amp_history": 10,
+        "expert_source": "Task-Agnostic-Temporal-Pose-HOLD+CarryWith",
+        "version": 3,
+        "student_command": "append_applied_pelvis_ground_height_m",
+        "history_frame_features": 123,
+        "teacher_actor_obs": 738,
+        "velocity_command": "vx,vy=0,wz",
+        "experiment": "temporal_pose_amp_v2",
+        "amp_condition": null,
+        "amp_order": "oldest_to_newest",
+        "amp_validity": "10_student_post_steps",
+        "velocity_sampling": "stand30_forward25_backward20_forward_turn25"
+      },
+      "student_init": {
+        "path": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/minimal_carrybox/Oct25_19-58-13_loco_pickup_hold_resume/model_17000.pt",
+        "sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+        "action_std": "checkpoint model_state_dict.std",
+        "source_type": "teacher",
+        "migration": "teacher_actor_append_zero_height_v1",
+        "critic": "random",
+        "amp": "random",
+        "optimizer": "fresh"
+      },
+      "actor_input": [
+        512,
+        739
+      ],
+      "critic_input": [
+        512,
+        127
+      ],
+      "discriminator_input": [
+        512,
+        540
+      ]
+    }
+  },
+  "expert_sampling": {
+    "count": 200000,
+    "seed": 9,
+    "expected": [
+      0.1944444477558136,
+      0.07777777314186096,
+      0.1944444477558136,
+      0.03500000014901161,
+      0.017500000074505806,
+      0.017500000074505806,
+      0.03500000014901161,
+      0.03500000014901161,
+      0.046666666865348816,
+      0.046666666865348816,
+      0.05249999836087227,
+      0.05249999836087227,
+      0.05249999836087227,
+      0.05249999836087227,
+      0.029999999329447746,
+      0.029999999329447746,
+      0.029999999329447746
+    ],
+    "observed": [
+      0.1945199966430664,
+      0.07872000336647034,
+      0.19506999850273132,
+      0.03505000099539757,
+      0.017799999564886093,
+      0.01761999912559986,
+      0.03420500084757805,
+      0.03482000157237053,
+      0.046560000628232956,
+      0.04642000049352646,
+      0.0522800013422966,
+      0.05229499936103821,
+      0.052925001829862595,
+      0.05188500136137009,
+      0.03024500049650669,
+      0.029385000467300415,
+      0.03020000085234642
+    ],
+    "carrywith_observed": 0.7007849812507629,
+    "hold_observed": 0.2992149889469147
+  },
+  "commands": {
+    "count": 200000,
+    "seed": 23,
+    "mode_order": [
+      "stand",
+      "forward",
+      "backward",
+      "forward_turn"
+    ],
+    "expected": [
+      0.3,
+      0.25,
+      0.2,
+      0.25
+    ],
+    "observed": [
+      0.2994149923324585,
+      0.24983499944210052,
+      0.20035499334335327,
+      0.2503949999809265
+    ],
+    "turn_left_fraction": 0.5027656555175781,
+    "all_vy_zero": true,
+    "speed_yaw_magnitude_correlation": 0.009002544917166233
+  },
+  "evaluation": {
+    "eval_fixed": {
+      "cases": 9,
+      "command_distributions": {
+        "in_distribution": 5,
+        "ood": 4
+      },
+      "trials": 9,
+      "reached_student": 9,
+      "horizon_with_student": 0,
+      "student_failures": 9,
+      "constant_window_trials": 0,
+      "student_checkpoint_sha256": "55870b21cb581a835e51af071aa76567f49988451f133caff315938bb0099cd6"
+    },
+    "eval_mixed": {
+      "cases": 8,
+      "command_distributions": {
+        "mixed_training_distribution": 8
+      },
+      "trials": 8,
+      "reached_student": 8,
+      "horizon_with_student": 1,
+      "student_failures": 7,
+      "constant_window_trials": 1,
+      "student_checkpoint_sha256": "55870b21cb581a835e51af071aa76567f49988451f133caff315938bb0099cd6"
+    },
+    "eval_ood": {
+      "cases": 4,
+      "command_distributions": {
+        "ood": 4
+      },
+      "trials": 4,
+      "reached_student": 4,
+      "horizon_with_student": 0,
+      "student_failures": 4,
+      "constant_window_trials": 0,
+      "student_checkpoint_sha256": "55870b21cb581a835e51af071aa76567f49988451f133caff315938bb0099cd6"
+    },
+    "eval_legacy_height": {
+      "cases": 9,
+      "command_distributions": {},
+      "trials": 9,
+      "reached_student": 8,
+      "horizon_with_student": 8,
+      "student_failures": 0,
+      "constant_window_trials": 7,
+      "student_checkpoint_sha256": "0014fddc8fd7db8aa90f03d9b5d26d7a0819f33c11845747d77ea623c5f17a9c"
+    }
+  },
+  "playback": {
+    "new_headless_mixed_steps": 1000,
+    "new_graphical_viewer_steps": 300,
+    "legacy_nov03_headless_steps": 300,
+    "all_exit_codes": 0,
+    "native_train_cli_exit_code": 0
+  },
+  "limitations": [
+    "Only short smoke training; no convergence or final policy quality claims.",
+    "Full suite retains the identical baseline 8 failures and 2 errors.",
+    "audit4096 device-wide memory includes a concurrent small viewer process; stress4096_valid ran alone.",
+    "Capacity stress repeats real Student transitions and is not a learning-performance experiment."
+  ],
+  "code_sha256": {
+    "legged_gym/legged_gym/envs/g1/carrybox_vel_track_pose_amp.py": "ca0669c19972ceb9c9f94508778490b94d86065c54c7cdc7771bfdf48b175a40",
+    "legged_gym/legged_gym/envs/g1/carrybox_vel_track_pose_amp_config.py": "2b80d45c4fe9fd39d4f43faa96e8e2f7a56785ebef87874520bce6eb4b657793",
+    "legged_gym/legged_gym/envs/motionlib/motionlib_pose_amp.py": "aeb791072ff5373eb462d2983ffce9b4ae050119edd88b308469f79cc9af5acd",
+    "legged_gym/legged_gym/mixed_handoff.py": "1a5d1c8d17a34fa9c82dd55b8e0e5f035aee81cdd021d45edd788bc861bf245b",
+    "legged_gym/legged_gym/scripts/height_sweep_figures.py": "e93778c6b5b9638268d62d444b08f4434c5393ded2f88cb20773c8e72444561f",
+    "legged_gym/legged_gym/scripts/play_vel_track_pose_amp.py": "a14e76f81845b2ea4579dae3cdb3fded40f15635e97269549ef808034ac756ba",
+    "legged_gym/legged_gym/scripts/summarize_velocity_sweep.py": "fdc2601f496a71599180e70739f4fc58688770ea4af1f0dabac47a8dfb5a0db7",
+    "legged_gym/legged_gym/scripts/sweep_velocity_tracking.py": "98abb5931986940e4a88de98f7e5bb99d62761318884ff00a101e1df43a72af8",
+    "legged_gym/legged_gym/scripts/train_vel_track_pose_amp.py": "72180a157a9314ed4ce291cef7b37898980357f3fed437c82b85cf4c45586728",
+    "legged_gym/legged_gym/utils/helpers.py": "178da772724b3dd5ed0ab8ef4a45a8603c688f247e9943c5e80590805223e1c5",
+    "legged_gym/legged_gym/utils/task_registry.py": "36cede0fe4909e97d9a833e0409beeb4208a27255d57678905925743adc8105e",
+    "rsl_rl/rsl_rl/algorithms/mixed_handoff_ppo.py": "9fc10da624ee0fb05f5f67ff202c5ef9c7cc9838cf0a61a7c9e0755f2f40a660",
+    "rsl_rl/rsl_rl/modules/masked_pose_amp.py": "8ec9aa3ebd421dfe067cc672ba6b0005c49a52888ee101135567ba957214660f",
+    "rsl_rl/rsl_rl/runners/vel_track_pose_amp_on_policy_runner.py": "49de6ca59b9b658ebab08ac5079e6e3af23e4216116164ec316b306c0fb77d5b",
+    "rsl_rl/rsl_rl/storage/vel_track_pose_amp_rollout_storage.py": "0afa2f50697e18ebb08cb5070a55f4d13a0a8d84c7c1dc7f23e0dfdf50c4521f",
+    "tests/test_temporal_pose_amp.py": "a8e1d0ce22ca4bac9663a8b76c73e1d0cb83357b0927ff25b3fd0745dd4efdd1",
+    "tests/smoke_temporal_pose_amp.py": "f3a546071a39de8a6d5ec5e90aa82a047c6e1cabc567f3bfac60b1ac9f44a543"
+  },
+  "expert_identity": {
+    "source": "Task-Agnostic-Temporal-Pose-HOLD+CarryWith",
+    "config": "/home/han/pyx/PhysHSI-carrybox/legged_gym/resources/config/carrybox_pose_amp_r1_expanded_height.yaml",
+    "files": [
+      {
+        "name": "carrywith1.pt",
+        "sha256": "da7e7cb38bcc2324a9d6aeac347dfb94d567f624a4d0c8cb86f22c860bffafb9"
+      },
+      {
+        "name": "carrywith2.pt",
+        "sha256": "a35d464857092be005533adbfbe5b4e77ae637f8616210ddeb342f7fdd886ff0"
+      },
+      {
+        "name": "carrywith3.pt",
+        "sha256": "1f0868733cee5eafeb85f72fd2975c521f8d6d085f7961541c1f55f505c55d29"
+      },
+      {
+        "name": "r1_loco_B12_grasp.pt",
+        "sha256": "89916b0673bc0c99bedc71fad41a1e7120da6010acf075936462f33eee0d81b4"
+      },
+      {
+        "name": "r1_loco_B1_grasp.pt",
+        "sha256": "3c5796be4bf15e0522a4c3fc78dda2a255fd9c8559f2c995aa97e71388d53bd7"
+      },
+      {
+        "name": "r1_loco_B2_grasp.pt",
+        "sha256": "dbb898421c6ea23478ac364690cc3da7d9d0ff5cb62cfef25afe9a6187cccad2"
+      },
+      {
+        "name": "r1_loco_B3_grasp.pt",
+        "sha256": "191a29bf7fb10ceccc3bec1cc962642ca982f0feec7b149c002d901a644141b6"
+      },
+      {
+        "name": "r1_loco_B9_grasp_repaired.pt",
+        "sha256": "2ba7163b77c1267b1fac523b0524ab697231713a1cc3b8c72d6c0b749b6f15ca"
+      },
+      {
+        "name": "r1_omni_backward_1_reviewed.pt",
+        "sha256": "5194ab8d60a13ebc0267d1af8ae0861705d31098ca1aaab45d51b627d7517469"
+      },
+      {
+        "name": "r1_omni_slow_walk_1_reviewed.pt",
+        "sha256": "4d7dbcb20b50465bad016b7f8cdb15e998c6ee5a85f7b6fbf7894371228eed69"
+      },
+      {
+        "name": "hold_carrywith1.pt",
+        "sha256": "2ed7d1ea525f20bb3e63fffd595cf8b1aa85fd997fc25d6d08570885f6fbac81"
+      },
+      {
+        "name": "hold_carrywith2.pt",
+        "sha256": "2ade5a3f210d64fe19200b9b8a2720661ed790db0860f45c9b2644d10f021536"
+      },
+      {
+        "name": "hold_pickup2.pt",
+        "sha256": "8c4ca5989056d4d0587e687e4e157569da2d120c24b3c4dce08a2e129384dcdf"
+      },
+      {
+        "name": "hold_pickup3.pt",
+        "sha256": "092020cef3d7a496a3235ced00ca7a169c0ef56f4edd508bf371bac3ad0af5d1"
+      },
+      {
+        "name": "r1_height_cycle.pt",
+        "sha256": "66635702fe2c135f80895559297ada456ab0474b660306e4d6e83af0d4957e8a"
+      },
+      {
+        "name": "r1_hold_low.pt",
+        "sha256": "1cf2db275bde07bb14b8aa12d83244e2fd64a2db93c0f3cc7c22085d171b84d0"
+      },
+      {
+        "name": "r1_hold_mid.pt",
+        "sha256": "17232bda17b628771e9e06a91f2300f29c382ed19b8c59d3dc45cc876fa59e4c"
+      }
+    ],
+    "weights": {
+      "carryWith": [
+        27.77777862548828,
+        11.11111068725586,
+        27.77777862548828,
+        5.0,
+        2.5,
+        2.5,
+        5.0,
+        5.0,
+        6.666666507720947,
+        6.666666507720947
+      ],
+      "hold": [
+        17.5,
+        17.5,
+        17.5,
+        17.5,
+        10.0,
+        10.0,
+        10.0
+      ]
+    },
+    "fps": 60,
+    "control_dt": 0.019999999552965164,
+    "pose_features": 54,
+    "pose_history": 10,
+    "condition": null,
+    "schema_version": 2,
+    "config_sha256": "0d51eeb460d5019a78e8532f436ecd5cf7500f84b5b0634e63375a49b519cd19",
+    "mapping_sha256": "0e09bd4a124e1e00e92b742ff9954405bd7ff0c17ab42bc91072248bd6e72da7",
+    "entries": {
+      "carryWith": [
+        {
+          "file": "carryWith/carrywith1.pt",
+          "weight": 27.777777777777782,
+          "source_kind": "legacy",
+          "sha256": "da7e7cb38bcc2324a9d6aeac347dfb94d567f624a4d0c8cb86f22c860bffafb9",
+          "category": "legacy_carrywith1"
+        },
+        {
+          "file": "carryWith/carrywith2.pt",
+          "weight": 11.111111111111112,
+          "source_kind": "legacy",
+          "sha256": "a35d464857092be005533adbfbe5b4e77ae637f8616210ddeb342f7fdd886ff0",
+          "category": "legacy_carrywith2"
+        },
+        {
+          "file": "carryWith/carrywith3.pt",
+          "weight": 27.777777777777782,
+          "source_kind": "legacy",
+          "sha256": "1f0868733cee5eafeb85f72fd2975c521f8d6d085f7961541c1f55f505c55d29",
+          "category": "legacy_carrywith3"
+        },
+        {
+          "file": "carry_reference_round1/r1_loco_B12_grasp.pt",
+          "weight": 5.0,
+          "source_kind": "generated",
+          "sha256": "89916b0673bc0c99bedc71fad41a1e7120da6010acf075936462f33eee0d81b4",
+          "metadata_file": "carry_reference_round1/r1_loco_B12_grasp.json",
+          "metadata_sha256": "1da34f9af7fb75f70793a2716a76a81fdc0bae5eae7ed684deab0a83d8be3e1e",
+          "category": "walk_turn_right",
+          "group": "local",
+          "physics": "not_run"
+        },
+        {
+          "file": "carry_reference_round1/r1_loco_B1_grasp.pt",
+          "weight": 2.5,
+          "source_kind": "generated",
+          "sha256": "3c5796be4bf15e0522a4c3fc78dda2a255fd9c8559f2c995aa97e71388d53bd7",
+          "metadata_file": "carry_reference_round1/r1_loco_B1_grasp.json",
+          "metadata_sha256": "8fc782fc334cd0396a092e9c4014f1e6c75f0bc77506308ecb18ffca0d8111cf",
+          "category": "forward_start_stop",
+          "group": "local",
+          "physics": "not_run"
+        },
+        {
+          "file": "carry_reference_round1/r1_loco_B2_grasp.pt",
+          "weight": 2.5,
+          "source_kind": "generated",
+          "sha256": "dbb898421c6ea23478ac364690cc3da7d9d0ff5cb62cfef25afe9a6187cccad2",
+          "metadata_file": "carry_reference_round1/r1_loco_B2_grasp.json",
+          "metadata_sha256": "19bc4f0b2c1e6c3dd3e9bde8f299e329d1f248fa97bee8fb7ccc950dcc823f11",
+          "category": "forward_start_stop",
+          "group": "local",
+          "physics": "not_run"
+        },
+        {
+          "file": "carry_reference_round1/r1_loco_B3_grasp.pt",
+          "weight": 5.0,
+          "source_kind": "generated",
+          "sha256": "191a29bf7fb10ceccc3bec1cc962642ca982f0feec7b149c002d901a644141b6",
+          "metadata_file": "carry_reference_round1/r1_loco_B3_grasp.json",
+          "metadata_sha256": "5a9ff2e1e81b359e2acc89e54105a2daa91da09c4f8d5d1928092773cf7b54b3",
+          "category": "forward_walk",
+          "group": "local",
+          "physics": "not_run"
+        },
+        {
+          "file": "carry_reference_round1/r1_loco_B9_grasp_repaired.pt",
+          "weight": 5.0,
+          "source_kind": "generated",
+          "sha256": "2ba7163b77c1267b1fac523b0524ab697231713a1cc3b8c72d6c0b749b6f15ca",
+          "metadata_file": "carry_reference_round1/r1_loco_B9_grasp_repaired.json",
+          "metadata_sha256": "ba5ea6b9114befdf2073446eff2bf720430211db688a0500b034036099b4cb76",
+          "category": "walk_turn_left",
+          "group": "local",
+          "physics": "not_run"
+        },
+        {
+          "file": "carry_reference_round1/r1_omni_backward_1_reviewed.pt",
+          "weight": 6.666666666666667,
+          "source_kind": "generated",
+          "sha256": "5194ab8d60a13ebc0267d1af8ae0861705d31098ca1aaab45d51b627d7517469",
+          "metadata_file": "carry_reference_round1/r1_omni_backward_1_reviewed.json",
+          "metadata_sha256": "4915930b9dae623937f9897569b5d48cf878a0fbc9ab6127b9a822cda6c1b219",
+          "category": "backward",
+          "group": "omni",
+          "physics": "not_run"
+        },
+        {
+          "file": "carry_reference_round1/r1_omni_slow_walk_1_reviewed.pt",
+          "weight": 6.666666666666667,
+          "source_kind": "generated",
+          "sha256": "4d7dbcb20b50465bad016b7f8cdb15e998c6ee5a85f7b6fbf7894371228eed69",
+          "metadata_file": "carry_reference_round1/r1_omni_slow_walk_1_reviewed.json",
+          "metadata_sha256": "7c0cd0e3498b73faf86d42b0c911400ac4bc1db8db5dc8a6cfb89624a56c6e14",
+          "category": "slow_walk",
+          "group": "omni",
+          "physics": "not_run"
+        }
+      ],
+      "hold": [
+        {
+          "file": "hold_synthetic/hold_carrywith1.pt",
+          "weight": 17.5,
+          "source_kind": "legacy",
+          "sha256": "2ed7d1ea525f20bb3e63fffd595cf8b1aa85fd997fc25d6d08570885f6fbac81",
+          "category": "legacy_hold"
+        },
+        {
+          "file": "hold_synthetic/hold_carrywith2.pt",
+          "weight": 17.5,
+          "source_kind": "legacy",
+          "sha256": "2ade5a3f210d64fe19200b9b8a2720661ed790db0860f45c9b2644d10f021536",
+          "category": "legacy_hold"
+        },
+        {
+          "file": "hold_synthetic/hold_pickup2.pt",
+          "weight": 17.5,
+          "source_kind": "legacy",
+          "sha256": "8c4ca5989056d4d0587e687e4e157569da2d120c24b3c4dce08a2e129384dcdf",
+          "category": "legacy_hold"
+        },
+        {
+          "file": "hold_synthetic/hold_pickup3.pt",
+          "weight": 17.5,
+          "source_kind": "legacy",
+          "sha256": "092020cef3d7a496a3235ced00ca7a169c0ef56f4edd508bf371bac3ad0af5d1",
+          "category": "legacy_hold"
+        },
+        {
+          "file": "carry_reference_round1/r1_height_cycle.pt",
+          "weight": 10.0,
+          "source_kind": "generated",
+          "sha256": "66635702fe2c135f80895559297ada456ab0474b660306e4d6e83af0d4957e8a",
+          "metadata_file": "carry_reference_round1/r1_height_cycle.json",
+          "metadata_sha256": "6c2d68b2ff2e1ab80e73dd98e3ae083089464db4f254ef54bd297e367ff73d24",
+          "category": "height_cycle",
+          "group": "height",
+          "physics": "not_run"
+        },
+        {
+          "file": "carry_reference_round1/r1_hold_low.pt",
+          "weight": 10.0,
+          "source_kind": "generated",
+          "sha256": "1cf2db275bde07bb14b8aa12d83244e2fd64a2db93c0f3cc7c22085d171b84d0",
+          "metadata_file": "carry_reference_round1/r1_hold_low.json",
+          "metadata_sha256": "8cc9590a093d4aa3614a5a3ef56f9203eb5ea654b617c10d126d49d84ff156fb",
+          "category": "hold_low",
+          "group": "height",
+          "physics": "not_run"
+        },
+        {
+          "file": "carry_reference_round1/r1_hold_mid.pt",
+          "weight": 10.0,
+          "source_kind": "generated",
+          "sha256": "17232bda17b628771e9e06a91f2300f29c382ed19b8c59d3dc45cc876fa59e4c",
+          "metadata_file": "carry_reference_round1/r1_hold_mid.json",
+          "metadata_sha256": "fc67630dbd43ea8817230939294c95c3fa6873f75776438bddc59f7c853b3fcf",
+          "category": "hold_mid",
+          "group": "height",
+          "physics": "not_run"
+        }
+      ]
+    },
+    "group_probabilities": {
+      "carryWith": 0.7,
+      "hold": 0.3
+    },
+    "clip_probabilities": [
+      0.1944444477558136,
+      0.07777777314186096,
+      0.1944444477558136,
+      0.03500000014901161,
+      0.017500000074505806,
+      0.017500000074505806,
+      0.03500000014901161,
+      0.03500000014901161,
+      0.046666666865348816,
+      0.046666666865348816,
+      0.05249999836087227,
+      0.05249999836087227,
+      0.05249999836087227,
+      0.05249999836087227,
+      0.029999999329447746,
+      0.029999999329447746,
+      0.029999999329447746
+    ],
+    "ratio_random_range": [
+      1.0,
+      1.0
+    ],
+    "chronological_order": "oldest_to_newest",
+    "length_audit": [
+      {
+        "file": "carryWith/carrywith1.pt",
+        "frames": 256,
+        "span_frames": 10.799999758601189,
+        "static_extension": false,
+        "sampling_frames": 256
+      },
+      {
+        "file": "carryWith/carrywith2.pt",
+        "frames": 194,
+        "span_frames": 10.799999758601189,
+        "static_extension": false,
+        "sampling_frames": 194
+      },
+      {
+        "file": "carryWith/carrywith3.pt",
+        "frames": 323,
+        "span_frames": 10.799999758601189,
+        "static_extension": false,
+        "sampling_frames": 323
+      },
+      {
+        "file": "carry_reference_round1/r1_loco_B12_grasp.pt",
+        "frames": 263,
+        "span_frames": 10.799999758601189,
+        "static_extension": false,
+        "sampling_frames": 263
+      },
+      {
+        "file": "carry_reference_round1/r1_loco_B1_grasp.pt",
+        "frames": 318,
+        "span_frames": 10.799999758601189,
+        "static_extension": false,
+        "sampling_frames": 318
+      },
+      {
+        "file": "carry_reference_round1/r1_loco_B2_grasp.pt",
+        "frames": 288,
+        "span_frames": 10.799999758601189,
+        "static_extension": false,
+        "sampling_frames": 288
+      },
+      {
+        "file": "carry_reference_round1/r1_loco_B3_grasp.pt",
+        "frames": 456,
+        "span_frames": 10.799999758601189,
+        "static_extension": false,
+        "sampling_frames": 456
+      },
+      {
+        "file": "carry_reference_round1/r1_loco_B9_grasp_repaired.pt",
+        "frames": 214,
+        "span_frames": 10.799999758601189,
+        "static_extension": false,
+        "sampling_frames": 214
+      },
+      {
+        "file": "carry_reference_round1/r1_omni_backward_1_reviewed.pt",
+        "frames": 119,
+        "span_frames": 10.799999758601189,
+        "static_extension": false,
+        "sampling_frames": 119
+      },
+      {
+        "file": "carry_reference_round1/r1_omni_slow_walk_1_reviewed.pt",
+        "frames": 221,
+        "span_frames": 10.799999758601189,
+        "static_extension": false,
+        "sampling_frames": 221
+      },
+      {
+        "file": "hold_synthetic/hold_carrywith1.pt",
+        "frames": 121,
+        "span_frames": 10.799999758601189,
+        "static_extension": false,
+        "sampling_frames": 121
+      },
+      {
+        "file": "hold_synthetic/hold_carrywith2.pt",
+        "frames": 121,
+        "span_frames": 10.799999758601189,
+        "static_extension": false,
+        "sampling_frames": 121
+      },
+      {
+        "file": "hold_synthetic/hold_pickup2.pt",
+        "frames": 121,
+        "span_frames": 10.799999758601189,
+        "static_extension": false,
+        "sampling_frames": 121
+      },
+      {
+        "file": "hold_synthetic/hold_pickup3.pt",
+        "frames": 121,
+        "span_frames": 10.799999758601189,
+        "static_extension": false,
+        "sampling_frames": 121
+      },
+      {
+        "file": "carry_reference_round1/r1_height_cycle.pt",
+        "frames": 631,
+        "span_frames": 10.799999758601189,
+        "static_extension": false,
+        "sampling_frames": 631
+      },
+      {
+        "file": "carry_reference_round1/r1_hold_low.pt",
+        "frames": 121,
+        "span_frames": 10.799999758601189,
+        "static_extension": false,
+        "sampling_frames": 121
+      },
+      {
+        "file": "carry_reference_round1/r1_hold_mid.pt",
+        "frames": 121,
+        "span_frames": 10.799999758601189,
+        "static_extension": false,
+        "sampling_frames": 121
+      }
+    ]
+  },
+  "training_contract": {
+    "actor_obs": 739,
+    "critic_obs": 127,
+    "actions": 29,
+    "history_frames": 6,
+    "amp_motion_obs": 540,
+    "amp_discriminator_obs": 540,
+    "amp_frame_features": 54,
+    "amp_history": 10,
+    "expert_source": "Task-Agnostic-Temporal-Pose-HOLD+CarryWith",
+    "version": 3,
+    "student_command": "append_applied_pelvis_ground_height_m",
+    "history_frame_features": 123,
+    "teacher_actor_obs": 738,
+    "velocity_command": "vx,vy=0,wz",
+    "experiment": "temporal_pose_amp_v2",
+    "amp_condition": null,
+    "amp_order": "oldest_to_newest",
+    "amp_validity": "10_student_post_steps",
+    "velocity_sampling": "stand30_forward25_backward20_forward_turn25"
+  },
+  "student_init": {
+    "path": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/minimal_carrybox/Oct25_19-58-13_loco_pickup_hold_resume/model_17000.pt",
+    "sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+    "action_std": "checkpoint model_state_dict.std",
+    "source_type": "teacher",
+    "migration": "teacher_actor_append_zero_height_v1",
+    "critic": "random",
+    "amp": "random",
+    "optimizer": "fresh"
+  }
+}

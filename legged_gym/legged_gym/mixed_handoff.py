@@ -53,11 +53,27 @@ def sample_commands(count, device):
     return command
 
 
+def sample_temporal_pose_commands(count, device):
+    """temporal_pose_amp_v2 targets; independent draws for speed, yaw and sign."""
+    modes = torch.multinomial(torch.tensor([.30, .25, .20, .25], device=device),
+                              count, replacement=True)
+    command = torch.zeros(count, 3, device=device)
+    for mode, low, high in ((1, .1, 1.2), (2, -.6, -.1), (3, .4, 1.)):
+        ids = (modes == mode).nonzero().flatten()
+        command[ids, 0] = low + (high - low) * torch.rand(len(ids), device=device)
+        if mode == 3:
+            magnitude = .1 + .6 * torch.rand(len(ids), device=device)
+            sign = 2 * torch.randint(2, (len(ids),), device=device) - 1
+            command[ids, 2] = magnitude * sign
+    return command
+
+
 class HandoffState:
-    def __init__(self, count, device, dt, settings):
+    def __init__(self, count, device, dt, settings, command_sampler=sample_commands):
         if not math.isfinite(dt) or dt <= 0:
             raise ValueError("Control dt must be positive and finite")
         self.dt, self.settings = dt, settings
+        self.command_sampler = command_sampler
         self.phase = torch.zeros(count, dtype=torch.long, device=device)
         self.stable_time = torch.zeros(count, device=device)
         self.student_time = torch.zeros_like(self.stable_time)
@@ -101,7 +117,7 @@ class HandoffState:
         due = (active & (self.resample_time <= 0)).nonzero().flatten()
         if len(due):
             if self.settings.mode == "mixed":
-                self.student_target_command[due] = sample_commands(len(due), self.phase.device)
+                self.student_target_command[due] = self.command_sampler(len(due), self.phase.device)
             elif self.settings.mode == "fixed":
                 self.student_target_command[due] = (
                     self.fixed_commands[due] if self.fixed_commands is not None

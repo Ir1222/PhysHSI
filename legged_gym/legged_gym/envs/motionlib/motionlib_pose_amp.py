@@ -1,6 +1,7 @@
-"""Mode-conditioned single-frame HOLD/CarryWith Pose AMP expert sampling."""
+"""Legacy conditional poses and opt-in task-agnostic temporal expert sampling."""
 import hashlib
 import json
+import math
 from pathlib import Path
 
 import torch
@@ -8,7 +9,8 @@ import yaml
 
 from .motionlib_carrybox import MotionLib
 from .motionlib_carrywith import validate_carrywith_config
-from rsl_rl.modules.masked_pose_amp import condition_pose_observation, project_pose_amp
+from rsl_rl.modules.masked_pose_amp import (condition_pose_observation, project_pose_amp,
+                                          project_temporal_pose_amp)
 
 
 class PoseAMPMotionLib(MotionLib):
@@ -19,7 +21,7 @@ class PoseAMPMotionLib(MotionLib):
             motion_file, motion_root)
         if fps != 60:
             raise ValueError("HOLD/CarryWith experts are audited at exactly 60 FPS")
-        if control_dt <= 0:
+        if not math.isfinite(control_dt) or control_dt <= 0:
             raise ValueError("Expert control_dt must be positive")
         self.control_dt = control_dt
         self.motion_root = Path(motion_root).resolve() if motion_root else None
@@ -136,3 +138,94 @@ class PoseAMPMotionLib(MotionLib):
             source = skill if skill in self.skills else "carryWith"
             pose[selected] = self._sample_pose(source, int(selected.sum()))
         return condition_pose_observation(pose, stand_mode)
+
+
+class TemporalPoseAMPMotionLib(PoseAMPMotionLib):
+    """Unconditioned, clip-local windows at the actual policy control interval."""
+    def __init__(self, *args, carrywith_ratio=.70, hold_ratio=.30, **kwargs):
+        self.group_probabilities = dict(carryWith=carrywith_ratio, hold=hold_ratio)
+        if (any(not math.isfinite(p) or p <= 0 for p in self.group_probabilities.values())
+                or not math.isclose(carrywith_ratio + hold_ratio, 1.)):
+            raise ValueError("Temporal expert group probabilities must be positive and sum to one")
+        self.length_audit = []
+        super().__init__(*args, **kwargs)
+        if set(self.skills) != set(self.group_probabilities):
+            raise ValueError("Temporal Pose AMP requires both carryWith and hold groups")
+        self.window_length = 10
+        self.env_fps = 1. / self.control_dt
+        self.motion_probabilities = torch.cat([
+            self.group_probabilities[skill] * self.motion_weights[skill] / self.motion_weights[skill].sum()
+            for skill in self.skills])
+        self.identity.update(source="Task-Agnostic-Temporal-Pose-HOLD+CarryWith",
+                             pose_history=10, condition=None,
+                             group_probabilities=self.group_probabilities,
+                             clip_probabilities=self.motion_probabilities.tolist(),
+                             ratio_random_range=[1., 1.], chronological_order="oldest_to_newest",
+                             length_audit=self.length_audit)
+
+    def load_motions(self, motion_file, mapping_file):
+        super().load_motions(motion_file, mapping_file)
+        span = 9 * self.fps * self.control_dt
+        required = math.ceil(span) + 1
+        for skill in self.skills:
+            for i, clip in enumerate(self.motion_data[skill]):
+                n = int(self.motion_len[skill][i])
+                extended = n - 1 < span
+                name = self.entries[skill][i]["file"]
+                if n < 1:
+                    raise ValueError(f"{name}: empty temporal reference")
+                if extended:
+                    # Audit actual motion, not just a group/category label. A short
+                    # moving clip must fail loudly; never wrap, concatenate or drop.
+                    keys = ("base_position", "base_height", "base_quat", "joint_position",
+                            "link_position", "box_pos_local", "box_quat")
+                    static = skill == "hold" and all(
+                        torch.allclose(clip[k], clip[k][:1].expand_as(clip[k]), atol=1e-6, rtol=0.)
+                        for k in keys if k in clip)
+                    static &= torch.allclose(clip["joint_velocity"],
+                                             torch.zeros_like(clip["joint_velocity"]), atol=1e-6, rtol=0.)
+                    if not static:
+                        raise ValueError(f"{name}: {n} frames cannot cover {span:.6g} reference-frame intervals; not static HOLD")
+                    # Extend only in memory. Disk reference bytes and weights stay intact.
+                    for key, value in list(clip.items()):
+                        if isinstance(value, torch.Tensor) and value.ndim and len(value) == n:
+                            clip[key] = value[:1].expand(required, *value.shape[1:]).clone()
+                    self.motion_len[skill][i] = required
+                self.length_audit.append(dict(file=name, frames=n, span_frames=span,
+                                              static_extension=extended,
+                                              sampling_frames=int(self.motion_len[skill][i])))
+        # Recompute offsets after legal in-memory static extension, before preprocessing.
+        offset = 0
+        for skill in self.skills:
+            self.tot_len[skill] = self.motion_len[skill].sum()
+            self.motion_end_ids[skill] = self.motion_len[skill].cumsum(0) + offset
+            self.motion_start_ids[skill] = self.motion_end_ids[skill] - self.motion_len[skill]
+            offset += int(self.tot_len[skill])
+        self.motion_start_ids_tot = torch.cat(list(self.motion_start_ids.values()))
+        self.motion_end_ids_tot = torch.cat(list(self.motion_end_ids.values()))
+        self.motion_len_tot = torch.cat(list(self.motion_len.values()))
+
+    def sample_window_coordinates(self, batch_size):
+        ids = torch.multinomial(self.motion_probabilities, batch_size, replacement=True)
+        spacing = self.fps * self.control_dt
+        last = self.motion_len_tot[ids] - 1
+        start = torch.rand(batch_size, device=self.device) * (last - 9 * spacing)
+        coordinates = start[:, None] + torch.arange(10, device=self.device) * spacing
+        return ids, coordinates
+
+    def get_expert_obs(self, batch_size):
+        ids, coordinates = self.sample_window_coordinates(batch_size)
+        last = self.motion_len_tot[ids, None] - 1
+        floor = torch.minimum(coordinates.floor().long(), last)
+        ceil = torch.minimum(floor + 1, last)
+        blend = (coordinates - floor).unsqueeze(-1)
+        offset = self.motion_start_ids_tot[ids, None]
+
+        def sample(tensor):
+            return tensor[offset + floor] * (1 - blend) + tensor[offset + ceil] * blend
+
+        raw = torch.cat([sample(t) for t in (
+            self.motion_base_height, self.motion_dof_pos, self.motion_end_effector_pos,
+            self.motion_box_pos, self.motion_base_lin_vel, self.motion_base_ang_vel,
+            self.motion_base_rot)], dim=-1)
+        return project_temporal_pose_amp(raw.flatten(1))

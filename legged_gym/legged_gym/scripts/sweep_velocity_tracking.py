@@ -24,6 +24,18 @@ DEFAULT_GRID = {
 }
 
 
+def temporal_command_distribution(command):
+    """Classify steady targets only; ramps are deliberately unrestricted."""
+    vx, vy, yaw = command
+    eps = 1e-7
+    if abs(vy) > eps:
+        return "ood"
+    straight = abs(yaw) <= eps and (abs(vx) <= eps or
+        .1 - eps <= vx <= 1.2 + eps or -.6 - eps <= vx <= -.1 + eps)
+    forward_turn = .4 - eps <= vx <= 1. + eps and .1 - eps <= abs(yaw) <= .7 + eps
+    return "in_distribution" if straight or forward_turn else "ood"
+
+
 def cases_from_grid(grid):
     cases = [dict(name="stand", axis="stand", value=0., command=[0., 0., 0.])]
     for axis_id, axis in enumerate(("vx", "vy", "wz")):
@@ -92,6 +104,7 @@ def worker(manifest_path, seed):
     args.rl_device = args.sim_device = manifest["rl_device"]
     args.headless, args.play_dataset = True, False
     cfg = VelTrackPoseAMPCfg()
+    cfg.temporal_pose_amp = manifest.get("temporal_pose_amp", False)
     height_cfg = manifest.get("height_command")
     if height_cfg:
         for key, value in height_cfg.items():
@@ -197,6 +210,8 @@ def main():
     parser.add_argument("--mode", choices=("fixed", "mixed"), default="fixed",
                         help="Fixed grid or native training-distribution random commands")
     parser.add_argument("--mixed_envs", type=int, default=16, help="Independent first episodes per seed in mixed mode")
+    parser.add_argument("--command_subset", choices=("all", "in_distribution", "ood"), default="all",
+                        help="Temporal checkpoints: retain the legacy grid, or select its in-distribution/OOD targets")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--worker_seed", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--manifest", type=Path, help=argparse.SUPPRESS)
@@ -220,10 +235,16 @@ def main():
         manifest[name] = str(path)
         manifest[name + "_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
     # Parent process inspects weights only; simulation runs in fresh Gym-first workers.
-    from rsl_rl.runners.vel_track_pose_amp_on_policy_runner import read_checkpoint, HEIGHT_TRAINING_CONTRACT
+    from rsl_rl.runners.vel_track_pose_amp_on_policy_runner import (read_checkpoint, is_height_checkpoint,
+                                                                 TEMPORAL_TRAINING_CONTRACT)
     checkpoint = read_checkpoint(manifest["student_checkpoint"])
     height_cfg = None
-    if checkpoint.get("training_contract") == HEIGHT_TRAINING_CONTRACT:
+    temporal = checkpoint.get("training_contract") == TEMPORAL_TRAINING_CONTRACT
+    if temporal:
+        manifest.update(temporal_pose_amp=True, command_subset=args.command_subset)
+    if args.command_subset != "all" and (not temporal or args.mode != "fixed"):
+        parser.error("--command_subset requires a temporal checkpoint and fixed mode")
+    if is_height_checkpoint(checkpoint):
         height_cfg = dict(checkpoint["train_cfg"]["environment"]["height_command"], fixed_height=None)
         if checkpoint["teacher"]["sha256"] != manifest["teacher_checkpoint_sha256"]:
             parser.error("Teacher differs from the height Student's training Teacher")
@@ -248,6 +269,14 @@ def main():
             if not all(math.isfinite(x) and limits[0] <= x <= limits[1] for x in grid[axis]):
                 parser.error("Grid outside training range for " + axis)
         cases = cases_from_grid(grid)
+    if temporal:
+        for case in cases:
+            case["command_distribution"] = (temporal_command_distribution(case["command"])
+                if args.mode == "fixed" else "mixed_training_distribution")
+        if args.command_subset != "all":
+            cases = [c for c in cases if c["command_distribution"] == args.command_subset]
+        if not cases:
+            parser.error("Selected command subset is empty")
     manifest["cases"] = cases
     # Refuse to silently resume a different model, grid, or evaluator.
     sources = [Path(__file__), Path(__file__).with_name("analyze_velocity_tracking.py"),

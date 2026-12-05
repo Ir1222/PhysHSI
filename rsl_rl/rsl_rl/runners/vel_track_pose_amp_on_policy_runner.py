@@ -12,7 +12,7 @@ from rsl_rl.algorithms.mixed_handoff_ppo import MixedHandoffPPO
 from rsl_rl.modules import ActorCritic, AMP
 from rsl_rl.modules.masked_pose_amp import (add_gated_pose_reward, classify_pose_mode,
     compute_pose_tracking_gate, condition_pose_observation, pose_amp_valid,
-    project_pose_amp)
+    project_pose_amp, project_temporal_pose_amp, TemporalPoseValidity)
 from rsl_rl.storage.vel_track_pose_amp_rollout_storage import VelTrackPoseAMPRolloutStorage
 
 
@@ -24,6 +24,15 @@ HEIGHT_TRAINING_CONTRACT = dict(TRAINING_CONTRACT, actor_obs=739, critic_obs=127
                                student_command="append_applied_pelvis_ground_height_m",
                                history_frame_features=123, teacher_actor_obs=738,
                                velocity_command="vx,vy=0,wz")
+TEMPORAL_TRAINING_CONTRACT = dict(HEIGHT_TRAINING_CONTRACT, version=3,
+    experiment="temporal_pose_amp_v2", amp_motion_obs=540, amp_discriminator_obs=540,
+    amp_history=10, expert_source="Task-Agnostic-Temporal-Pose-HOLD+CarryWith",
+    amp_condition=None, amp_order="oldest_to_newest", amp_validity="10_student_post_steps",
+    velocity_sampling="stand30_forward25_backward20_forward_turn25")
+
+
+def is_height_checkpoint(checkpoint):
+    return checkpoint.get("training_contract") in (HEIGHT_TRAINING_CONTRACT, TEMPORAL_TRAINING_CONTRACT)
 
 
 def read_checkpoint(path):
@@ -98,7 +107,7 @@ def initialize_height_student(student, amp, path):
 def load_student_actor(path, device="cpu"):
     """Playback supports the explicit height contract without changing Teacher loading."""
     checkpoint = read_checkpoint(path)
-    if checkpoint.get("training_contract") != HEIGHT_TRAINING_CONTRACT:
+    if not is_height_checkpoint(checkpoint):
         return load_actor(path, device)
     ac = ActorCritic(739, 127, 6, 29, **checkpoint["train_cfg"]["policy"])
     ac.load_state_dict(checkpoint["model_state_dict"], strict=True)
@@ -115,6 +124,7 @@ class VelTrackPoseAMPOnPolicyRunner:
         self.env, self.train_cfg = env, train_cfg
         self.device, self.log_dir = torch.device(device), Path(log_dir) if log_dir else None
         self.cfg, amp_cfg = train_cfg["runner"], train_cfg["amp"]
+        self.temporal_pose_amp = amp_cfg.get("temporal_pose_amp", False)
         # Retain runtime semantics that static network dimensions cannot check.
         self.environment_signature = dict(dof_names=list(getattr(env, "dof_names", [])),
                                           dt=getattr(env, "dt", .02))
@@ -132,22 +142,34 @@ class VelTrackPoseAMPOnPolicyRunner:
         for retired in ("amp_coef", "reward_scale", "style_weight", "gate_floor"):
             if retired in amp_cfg:
                 raise ValueError(retired + " is retired; Pose AMP uses pose_style_weight and pose_gate_floor")
-        if (amp_cfg.get("num_obs") != 54 or amp_cfg.get("discriminator_num_obs") != 55
-                or amp_cfg.get("num_one_step_obs") != 54 or amp_cfg.get("window_length") != 1):
-            raise ValueError("Pose AMP requires the 54D pose / 55D discriminator / one-frame contract")
-        for name in ("pose_style_weight", "pose_gate_floor", "stand_linear_threshold", "stand_yaw_threshold"):
+        motion_dim, discriminator_dim, history = (540, 540, 10) if self.temporal_pose_amp else (54, 55, 1)
+        if (amp_cfg.get("num_obs") != motion_dim or amp_cfg.get("discriminator_num_obs") != discriminator_dim
+                or amp_cfg.get("num_one_step_obs") != 54 or amp_cfg.get("window_length") != history):
+            raise ValueError("Pose AMP observation/history contract differs from selected experiment")
+        parameters = ("pose_style_weight", "pose_gate_floor")
+        if not self.temporal_pose_amp:
+            parameters += ("stand_linear_threshold", "stand_yaw_threshold")
+        for name in parameters:
             value = amp_cfg.get(name)
             if not isinstance(value, (int, float)) or not math.isfinite(value):
                 raise ValueError("Invalid gated AMP parameter: " + name)
         if amp_cfg["pose_style_weight"] < 0 or not 0 <= amp_cfg["pose_gate_floor"] <= 1:
             raise ValueError("pose_style_weight must be nonnegative and pose_gate_floor in [0, 1]")
-        if amp_cfg["stand_linear_threshold"] < 0 or amp_cfg["stand_yaw_threshold"] < 0:
+        if not self.temporal_pose_amp and (amp_cfg["stand_linear_threshold"] < 0 or amp_cfg["stand_yaw_threshold"] < 0):
             raise ValueError("AMP Stand thresholds must be nonnegative")
         self.teacher, _ = load_actor(teacher_checkpoint, device)
         self.teacher_identity = file_identity(teacher_checkpoint)
         self.teacher_snapshot = {k: p.detach().clone() for k, p in self.teacher.state_dict().items()}
         height_enabled = train_cfg.get("environment", {}).get("height_command", {}).get("enabled", False)
         self.training_contract = dict(HEIGHT_TRAINING_CONTRACT if height_enabled else TRAINING_CONTRACT)
+        if self.temporal_pose_amp:
+            if not height_enabled or not train_cfg.get("environment", {}).get("temporal_pose_amp", False):
+                raise ValueError("Temporal Pose AMP requires its height and command sampling environment overlay")
+            if student_init_checkpoint is not None:
+                raise ValueError("Temporal Pose AMP fresh initialization must use the frozen Teacher only")
+            if amp_cfg["use_normalizer"] or list(amp_cfg["ratio_random_range"]) != [1., 1.]:
+                raise ValueError("Temporal Pose AMP v2 uses no normalizer or temporal augmentation")
+            self.training_contract = dict(TEMPORAL_TRAINING_CONTRACT)
         ac = ActorCritic(self.training_contract["actor_obs"], self.training_contract["critic_obs"],
                          6, 29, **train_cfg["policy"]).to(device)
         self.student_init = None
@@ -158,7 +180,7 @@ class VelTrackPoseAMPOnPolicyRunner:
                 self.student_init.update(source_type="teacher", migration="teacher_actor_append_zero_height_v1",
                                          critic="random", amp="random" if amp_cfg["enabled"] else "disabled",
                                          optimizer="fresh")
-        amp = AMP(55, 0., device=device).to(device) if amp_cfg["enabled"] else None
+        amp = AMP(discriminator_dim, 0., device=device).to(device) if amp_cfg["enabled"] else None
         if initialize and height_enabled and student_init_checkpoint is not None:
             self.student_init = initialize_height_student(ac, amp, student_init_checkpoint)
         normalizer = None
@@ -167,10 +189,12 @@ class VelTrackPoseAMPOnPolicyRunner:
         if amp is not None and amp_cfg["use_normalizer"]:
             from rsl_rl.utils.utils import AmpNormalizer
             normalizer = AmpNormalizer(55, device=device)
-        self.alg = MixedHandoffPPO(ac, amp, normalizer, expert, **train_cfg["algorithm"])
+        self.alg = MixedHandoffPPO(ac, amp, normalizer, expert,
+                                   task_agnostic_amp=self.temporal_pose_amp, **train_cfg["algorithm"])
         self.storage = VelTrackPoseAMPRolloutStorage(
             env.num_envs, self.cfg["num_steps_per_env"], actor_obs=self.training_contract["actor_obs"],
-            critic_obs=self.training_contract["critic_obs"], device=device)
+            critic_obs=self.training_contract["critic_obs"], device=device, amp_obs=discriminator_dim)
+        self.temporal_validity = TemporalPoseValidity(env.num_envs, self.device) if self.temporal_pose_amp else None
         self.collection_iteration = 0
         self.teacher_steps = self.student_steps = 0
         self.amp_steps = 0
@@ -197,6 +221,8 @@ class VelTrackPoseAMPOnPolicyRunner:
         self.episode_student_steps.zero_()
         self.episode_amp_steps.zero_()
         self._tb_episode_returns.zero_()
+        if self.temporal_validity is not None:
+            self.temporal_validity.reset()
 
     @torch.no_grad()
     def collect_step(self):
@@ -234,13 +260,19 @@ class VelTrackPoseAMPOnPolicyRunner:
         bootstrap = student & ~failures & ((~dones & next_student) | (dones & timeouts))
         if bootstrap.any():
             next_values[bootstrap] = ac.evaluate(next_critic[bootstrap]).squeeze(-1)
-        amp_motion = project_pose_amp(amp_state.to(self.device))
-        executed_command = diag["executed_command"].to(self.device)
-        stand_mode = classify_pose_mode(executed_command,
-            self.train_cfg["amp"]["stand_linear_threshold"],
-            self.train_cfg["amp"]["stand_yaw_threshold"])
-        amp_valid = pose_amp_valid(student, dones)
-        amp_obs = condition_pose_observation(amp_motion, stand_mode)
+        if self.temporal_pose_amp:
+            amp_obs = project_temporal_pose_amp(amp_state.to(self.device))
+            amp_valid = self.temporal_validity.step(student, dones,
+                diag["first_student_step"].to(self.device).bool(),
+                diag["handoff_trigger"].to(self.device).bool())
+        else:
+            amp_motion = project_pose_amp(amp_state.to(self.device))
+            executed_command = diag["executed_command"].to(self.device)
+            stand_mode = classify_pose_mode(executed_command,
+                self.train_cfg["amp"]["stand_linear_threshold"],
+                self.train_cfg["amp"]["stand_yaw_threshold"])
+            amp_valid = pose_amp_valid(student, dones)
+            amp_obs = condition_pose_observation(amp_motion, stand_mode)
         linear_error = diag["student/linear_tracking_error"].to(self.device)
         yaw_error = diag["student/yaw_tracking_error"].to(self.device)
         gate = compute_pose_tracking_gate(linear_error, yaw_error,
@@ -276,9 +308,10 @@ class VelTrackPoseAMPOnPolicyRunner:
                        pose_raw_nonzero=(amp_raw[amp_valid] != 0).float() if enabled else amp_raw[:0],
                        pose_bonus_abs=amp_bonus[amp_valid].abs() if enabled else amp_bonus[:0],
                        task_reward_abs_pose=task_reward[amp_valid].abs() if enabled else task_reward[:0],
-                       pose_stand_raw=amp_raw[amp_valid & stand_mode] if enabled else amp_raw[:0],
-                       pose_moving_raw=amp_raw[amp_valid & ~stand_mode] if enabled else amp_raw[:0],
                        handoff_time=diag["handoff_time"].to(self.device)[trigger])
+        if not self.temporal_pose_amp:
+            samples.update(pose_stand_raw=amp_raw[amp_valid & stand_mode] if enabled else amp_raw[:0],
+                           pose_moving_raw=amp_raw[amp_valid & ~stand_mode] if enabled else amp_raw[:0])
         self.episode_teacher_steps += ~student
         self.episode_student_steps += student
         self.episode_amp_steps += amp_valid
@@ -551,8 +584,7 @@ class VelTrackPoseAMPOnPolicyRunner:
                         combined, raw, amp, length, amp_frames = ended.mean(0).cpu().tolist()
                         scalars.update({"Train/mean_reward": combined, "Train/mean_raw_reward": raw,
                                         "Train/mean_episode_length": length})
-                        # Every Student-owned frame is eligible. Disabled Pose AMP
-                        # or no Student segment means there is no bonus curve.
+                        # Only valid Student frames receive the AMP bonus.
                         if self.alg.amp is not None and amp_frames > 0:
                             scalars["Train/mean_pose_amp_reward"] = amp
                     for name in ("carry_lin_vel_tracking", "carry_yaw_vel_tracking", "carry_bilateral_contact", "carry_height_tracking",
@@ -652,6 +684,8 @@ class VelTrackPoseAMPOnPolicyRunner:
             return settings if settings.get("enabled", False) else {}
         if height_settings(checkpoint["train_cfg"]) != height_settings(self.train_cfg):
             raise ValueError("Student resume environment configuration differs: height_command")
+        if checkpoint["train_cfg"].get("environment", {}).get("temporal_pose_amp", False) != self.temporal_pose_amp:
+            raise ValueError("Student resume command sampler differs: temporal_pose_amp")
         expert = self.alg.motion_buffer.identity if self.alg.motion_buffer else None
         if (checkpoint["expert"] is None) != (expert is None):
             raise ValueError("Student resume expert identity differs")

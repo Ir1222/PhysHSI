@@ -214,6 +214,7 @@ class TaskRegistry():
         from pathlib import Path
         from legged_gym.envs.motionlib.motionlib_pose_amp import (
             PoseAMPMotionLib,
+            TemporalPoseAMPMotionLib,
             validate_carrywith_config,
         )
         from rsl_rl.runners.vel_track_pose_amp_on_policy_runner import (
@@ -254,7 +255,11 @@ class TaskRegistry():
             train_cfg.amp.expert_config = str(Path(config).resolve())
             motion_root = getattr(args, "amp_motion_root", None)
             validate_carrywith_config(config, motion_root)
-            expert = PoseAMPMotionLib(
+            temporal = getattr(train_cfg.amp, "temporal_pose_amp", False)
+            expert_class = TemporalPoseAMPMotionLib if temporal else PoseAMPMotionLib
+            expert_options = dict(carrywith_ratio=train_cfg.amp.carrywith_ratio,
+                                  hold_ratio=train_cfg.amp.hold_ratio) if temporal else {}
+            expert = expert_class(
                 config,
                 env.cfg.dataset.joint_mapping_file.format(
                     LEGGED_GYM_ROOT_DIR=LEGGED_GYM_ROOT_DIR),
@@ -264,6 +269,7 @@ class TaskRegistry():
                 env.dt,
                 env.cfg.rewards.thresh_robot2object,
                 motion_root,
+                **expert_options,
             )
         cfg = class_to_dict(train_cfg)
         cfg["environment"] = class_to_dict(env.cfg)

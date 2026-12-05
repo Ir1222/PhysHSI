@@ -55,6 +55,8 @@ def aggregate_case(case, reports):
 
 def flat_row(result):
     row = dict(case=result["case"]["name"], axis=result["case"]["axis"], command=result["case"]["value"])
+    if "command_distribution" in result["case"]:
+        row["command_distribution"] = result["case"]["command_distribution"]
     command = result["case"].get("command")
     row.update({"command_" + a: command[i] if command is not None else None for i, a in enumerate(AXES)})
     if "height" in result["case"]:
@@ -168,6 +170,14 @@ def main():
     summary = dict(manifest=manifest, aggregation="Equal weight per seed with available measurements; RMSE=sqrt(mean(seed MSE)).",
                    caveat="Failed trials retained. Missing constant-command windows have null metrics; inspect window trial counts and survival.",
                    cases=results)
+    if manifest.get("temporal_pose_amp"):
+        distributions = []
+        for name in sorted({c["command_distribution"] for c in manifest["cases"]}):
+            case = dict(name=name, axis="distribution", value=0., command=None, command_distribution=name)
+            result = aggregate_case(case, [r for r in all_reports if r["case"]["command_distribution"] == name])
+            distributions.append(result)
+        summary["command_distributions"] = distributions
+        write_csv(directory / "command_distribution_summary.csv", [flat_row(r) for r in distributions])
     (directory / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     write_csv(directory / "sweep_summary.csv", [flat_row(r) for r in results])
     write_csv(directory / "individual_trials.csv", trial_rows)

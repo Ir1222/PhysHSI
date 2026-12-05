@@ -50,7 +50,9 @@ def plot_sweep(results, grouped, manifest, directory):
             matrix = np.full((len(wz_values), len(vx_values)), np.nan)
             for y, wz in enumerate(wz_values):
                 for x, vx in enumerate(vx_values):
-                    r = lookup[height, vx, wz]
+                    r = lookup.get((height, vx, wz))
+                    if r is None:
+                        continue  # A temporal ID/OOD subset need not be Cartesian.
                     matrix[y, x] = (r["horizon_with_student"] / r["trials"] if name == "survival" else metric(r, name))
             ax = axes[row, col]
             im = ax.imshow(np.ma.masked_invalid(matrix), origin="lower", aspect="auto", cmap="viridis",
@@ -66,7 +68,9 @@ def plot_sweep(results, grouped, manifest, directory):
                  "Failure trials retained; horizon fraction also includes Teacher failures", y=1.015)
     save(fig, directory, "height_velocity_heatmaps")
 
-    if 0. not in vx_values or 0. not in wz_values:
+    if (0. not in vx_values or 0. not in wz_values or
+            any((h, vx, 0.) not in lookup for h in heights for vx in vx_values) or
+            any((h, 0., wz) not in lookup for h in heights for wz in wz_values)):
         return  # A custom grid need not contain pure-axis slices.
 
     fig, axes = plt.subplots(3, 2, figsize=(12, 10), squeeze=False)

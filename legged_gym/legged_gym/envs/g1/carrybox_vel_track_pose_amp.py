@@ -70,6 +70,9 @@ class VelTrackPoseAMP(LeggedRobot):
             **{k: getattr(self.cfg.handoff, k) for k in HandoffSettings.__dataclass_fields__}
         )
         self.handoff = HandoffState(self.num_envs, self.device, self.dt, settings)
+        if getattr(self.cfg, "temporal_pose_amp", False):
+            from legged_gym.mixed_handoff import sample_temporal_pose_commands
+            self.handoff.command_sampler = sample_temporal_pose_commands
         self.detailed_diagnostics = self.cfg.diagnostics.detailed
         if self.detailed_diagnostics:
             self.teacher_last_action = torch.zeros_like(self.actions)

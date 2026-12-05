@@ -141,3 +141,21 @@ def enable_height_command(env_cfg=None, train_cfg=None):
     if train_cfg is not None:
         train_cfg.runner.run_name = "pose_amp_v1_height_min"
         train_cfg.amp.expert_config = "{LEGGED_GYM_ROOT_DIR}/resources/config/carrybox_pose_amp_r1_expanded_height.yaml"
+
+
+def enable_temporal_pose_amp(env_cfg=None, train_cfg=None):
+    """Independent opt-in overlay; preserve native 600D environment AMP history."""
+    enable_height_command(env_cfg, train_cfg)
+    if env_cfg is not None:
+        env_cfg.temporal_pose_amp = True
+    if train_cfg is not None:
+        train_cfg.runner.run_name = "temporal_pose_amp_v2"
+        train_cfg.amp.temporal_pose_amp = True
+        train_cfg.amp.num_one_step_obs = 54
+        train_cfg.amp.window_length = 10
+        train_cfg.amp.num_obs = 540
+        train_cfg.amp.discriminator_num_obs = 540
+        train_cfg.amp.use_normalizer = False
+        train_cfg.amp.carrywith_ratio = .70
+        train_cfg.amp.hold_ratio = .30
+        train_cfg.amp.ratio_random_range = [1., 1.]

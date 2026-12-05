@@ -4,10 +4,10 @@ import torch
 
 class VelTrackPoseAMPRolloutStorage:
     def __init__(self, num_envs, num_steps, actor_obs=738, critic_obs=126,
-                 actions=29, device="cpu"):
+                 actions=29, device="cpu", amp_obs=55):
         shapes = dict(observations=actor_obs, next_observations=actor_obs,
                       critic_observations=critic_obs, next_critic_observations=critic_obs,
-                      actions=actions, mu=actions, sigma=actions, amp_observations=55)
+                      actions=actions, mu=actions, sigma=actions, amp_observations=amp_obs)
         self.data = {k: torch.zeros(num_steps, num_envs, n, device=device)
                      for k, n in shapes.items()}
         for k in ("rewards", "values", "next_values", "log_prob", "returns", "advantages"):

@@ -157,6 +157,11 @@ def update_cfg_from_args(env_cfg, cfg_train, args):
             raise ValueError("--height_command is restricted to carrybox_vel_track_pose_amp")
         from legged_gym.envs.g1.carrybox_vel_track_pose_amp_config import enable_height_command
         enable_height_command(env_cfg, cfg_train)
+    if getattr(args, "temporal_pose_amp", False):
+        if getattr(args, "task", "carrybox_vel_track_pose_amp") != "carrybox_vel_track_pose_amp":
+            raise ValueError("--temporal_pose_amp is restricted to carrybox_vel_track_pose_amp")
+        from legged_gym.envs.g1.carrybox_vel_track_pose_amp_config import enable_temporal_pose_amp
+        enable_temporal_pose_amp(env_cfg, cfg_train)
     # seed
     if env_cfg is not None:
         # num envs
@@ -219,6 +224,7 @@ def get_args():
         {"name": "--teacher_checkpoint", "type": str, "help": "Mixed handoff frozen Teacher override"},
         {"name": "--student_init_checkpoint", "type": str, "help": "Optional fresh initialization; height defaults to Teacher Actor/std, or migrates an explicit old Student"},
         {"name": "--height_command", "action": "store_true", "help": "Opt in to the pelvis height experiment; defaults to Teacher Actor/std initialization"},
+        {"name": "--temporal_pose_amp", "action": "store_true", "help": "Opt in to temporal_pose_amp_v2: task-agnostic 10-frame AMP, height and reference-matched commands"},
         {"name": "--amp_expert_config", "type": str, "help": "Pose AMP expert YAML override"},
         {"name": "--amp_motion_root", "type": str, "help": "AMP expert dataset root override"},
         {"name": "--detailed_handoff_events", "action": "store_true", "help": "Opt in to detailed mixed handoff diagnostics and event export"},

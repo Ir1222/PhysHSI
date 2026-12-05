@@ -1,4 +1,4 @@
-"""Single-frame whole-body Pose AMP projection, conditioning, and reward helpers."""
+"""Whole-body pose projection, temporal validity and shared gated AMP rewards."""
 import math
 
 import torch
@@ -7,6 +7,31 @@ import torch
 # Preserve every posture feature from the original PhysHSI 60D frame while
 # excluding only base linear and angular velocity (indices 48:54).
 KEEP_INDICES = tuple(range(48)) + tuple(range(54, 60))
+
+
+def project_temporal_pose_amp(observations):
+    """Preserve all ten chronological frames; mask root velocities per frame."""
+    if observations.shape[-1] != 600:
+        raise ValueError("Temporal Pose AMP requires ten chronological 60D frames")
+    frames = observations.reshape(*observations.shape[:-1], 10, 60)
+    return frames[..., list(KEEP_INDICES)].flatten(-2)
+
+
+class TemporalPoseValidity:
+    """Count Student post-steps across rollouts, independently for each episode."""
+    def __init__(self, num_envs, device):
+        self.frames = torch.zeros(num_envs, dtype=torch.long, device=device)
+
+    def reset(self):
+        self.frames.zero_()
+
+    def step(self, student, dones, first_student, handoff):
+        self.frames[~student | first_student] = 0
+        self.frames.add_(student.long()).clamp_(max=10)
+        valid = student & (self.frames == 10)
+        # Return terminal eligibility BEFORE resetting the next episode's count.
+        self.frames[dones | handoff] = 0
+        return valid
 
 
 def project_pose_amp(observations):
