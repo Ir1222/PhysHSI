@@ -35,6 +35,7 @@ def height_environment():
     env._init_student_carry_buffers()
     env._prepare_student_reward_function()
     env.executed_height = torch.tensor([.7, .75])
+    env.executed_target_height = torch.tensor([.7, .75])
     return env
 
 
@@ -85,6 +86,7 @@ class HeightCommandTests(unittest.TestCase):
         env.height_command.target[:] = .785
         env.height_command.resample_time[:] = 5.
         env.check_termination()  # Advances NEXT command before computing reward.
+        torch.testing.assert_close(env.extras["handoff"]["target_height"], env.executed_target_height)
         self.assertTrue((env.handoff.student_target_command[:, 1] == 0).all())
         self.assertTrue((env.handoff.student_applied_command[:, 1] == 0).all())
         torch.testing.assert_close(env.height_command.applied, env.executed_height + .001)

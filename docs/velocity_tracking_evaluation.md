@@ -1,5 +1,7 @@
 # Velocity tracking 的固定指令评估
 
+带高度指令的 Dec03 Student 请使用[速度与高度完整评估](height_tracking_evaluation.md)。旧模型的单轴评估命令继续适用。
+
 已归档的实测记录：[2026-12-02 model_8000 完整范围评估](../evaluation/velocity_tracking/2026-12-02_model8000/README.md)，包含 81 次完整回合结果、初次四项固定指令结果、图表及压缩逐帧数据。
 
 `play_vel_track_pose_amp.py` 是推理查看器，不更新权重。它先由冻结 Teacher

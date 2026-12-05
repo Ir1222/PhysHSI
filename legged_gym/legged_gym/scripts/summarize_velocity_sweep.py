@@ -13,7 +13,9 @@ AXES = ("vx", "vy", "wz")
 def aggregate_metrics(reports, key):
     valid = [r[key] for r in reports if r[key]["samples"]]
     result = dict(trials=len(valid), duration_s_total=sum(m["duration_s"] for m in valid), axes={})
-    for axis in AXES:
+    axes = AXES + (("height",) if any("height" in r.get("measurement_axes", [])
+                                    or "height" in (r[key]["axes"] or {}) for r in reports) else ())
+    for axis in axes:
         values = [m["axes"][axis] for m in valid]
         if not values:
             result["axes"][axis] = None
@@ -27,6 +29,9 @@ def aggregate_metrics(reports, key):
             mae=float(np.mean([m["mae"] for m in values])),
             rmse=float(np.sqrt(np.mean([m["rmse"] ** 2 for m in values]))),
         )
+        for name in ("target_mean", "command_mean"):
+            if all(name in m for m in values):
+                result["axes"][axis][name] = float(np.mean([m[name] for m in values]))
     return result
 
 
@@ -50,6 +55,10 @@ def aggregate_case(case, reports):
 
 def flat_row(result):
     row = dict(case=result["case"]["name"], axis=result["case"]["axis"], command=result["case"]["value"])
+    command = result["case"].get("command")
+    row.update({"command_" + a: command[i] if command is not None else None for i, a in enumerate(AXES)})
+    if "height" in result["case"]:
+        row["command_height"] = result["case"]["height"]
     for key in ("trials", "reached_student", "horizon_with_student", "teacher_failures", "teacher_timeouts", "student_failures",
                 "minimum_student_duration_s", "mean_student_duration_s"):
         row[key] = result[key]
@@ -57,9 +66,9 @@ def flat_row(result):
         value = result[window]
         row[window + "_trials"] = value["trials"]
         row[window + "_duration_s_total"] = value["duration_s_total"]
-        for axis in AXES:
-            for name in ("measured_mean", "measured_mean_seed_sd", "bias", "mae", "rmse"):
-                row[window + "_" + axis + "_" + name] = value["axes"][axis][name] if value["axes"][axis] else None
+        for axis in value["axes"]:
+            for name in ("target_mean", "command_mean", "measured_mean", "measured_mean_seed_sd", "bias", "mae", "rmse"):
+                row[window + "_" + axis + "_" + name] = value["axes"][axis].get(name) if value["axes"][axis] else None
     return row
 
 
@@ -144,7 +153,7 @@ def main():
         complete = json.loads((directory / ("seed_" + str(seed)) / "complete.json").read_text())
         if complete["manifest_sha256"] != manifest_hash or complete["cases"] != len(manifest["cases"]):
             raise ValueError("Incomplete or mismatched sweep seed: " + str(seed))
-    results, trial_rows = [], []
+    results, trial_rows, all_reports = [], [], []
     for case in manifest["cases"]:
         reports = []
         for seed in manifest["seeds"]:
@@ -152,6 +161,7 @@ def main():
             if report["seed"] != seed or report["case"] != case or report["incomplete_episodes"]:
                 raise ValueError("Mismatched or incomplete trial")
             reports.append(report)
+            all_reports.append(report)
             one = aggregate_case(case, [report])
             trial_rows.append(dict(seed=seed, **flat_row(one)))
         results.append(aggregate_case(case, reports))
@@ -161,6 +171,34 @@ def main():
     (directory / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     write_csv(directory / "sweep_summary.csv", [flat_row(r) for r in results])
     write_csv(directory / "individual_trials.csv", trial_rows)
+    if manifest.get("height_command") or manifest.get("mode") == "mixed":
+        overview = aggregate_case(dict(name="all", axis="all", value=0., command=None), all_reports)
+        overview["aggregation_note"] = "Equal weight per available trial, not training-distribution weighted; failure and missing-window counts retained."
+        (directory / "overview.json").write_text(json.dumps(overview, indent=2, allow_nan=False) + "\n")
+        grouped = []
+        if manifest.get("mode") == "mixed":
+            for seed in manifest["seeds"]:
+                grouped.append(aggregate_case(dict(name="seed_" + str(seed), axis="seed", value=seed, command=None),
+                                               [r for r in all_reports if r["seed"] == seed]))
+            write_csv(directory / "mixed_by_seed.csv", [flat_row(r) for r in grouped])
+        else:
+            for height in sorted({c["height"] for c in manifest["cases"]}):
+                grouped.append(aggregate_case(dict(name="h_{:.6f}".format(height), axis="height", value=height,
+                                                   command=None, height=height),
+                                               [r for r in all_reports if r["case"]["height"] == height]))
+            write_csv(directory / "height_summary.csv", [flat_row(r) for r in grouped])
+        print("Trials: {}; reached Student: {}; horizon: {}; Teacher failures/timeouts: {}/{}; Student failures: {}".format(
+            overview["trials"], overview["reached_student"], overview["horizon_with_student"],
+            overview["teacher_failures"], overview["teacher_timeouts"], overview["student_failures"]))
+        for window in ("all_student", "constant_command_window"):
+            print(window, "available trials:", overview[window]["trials"],
+                  "RMSE:", {a: m["rmse"] if m else None for a, m in overview[window]["axes"].items()})
+        if not args.no_plots:
+            from height_sweep_figures import plot_sweep, plot_traces
+            plot_sweep(results, grouped, manifest, directory / "figures")
+            plot_traces(manifest, directory)
+        print("Sweep report:", directory)
+        return
     zero = next(r for r in results if r["case"]["axis"] == "stand")
     for axis in AXES:
         rows = sorted([zero] + [r for r in results if r["case"]["axis"] == axis], key=lambda r: r["case"]["value"])

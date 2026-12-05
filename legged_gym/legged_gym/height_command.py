@@ -23,6 +23,16 @@ class HeightCommand:
         self.target = torch.zeros(count, device=device)
         self.applied = torch.zeros_like(self.target)
         self.resample_time = torch.zeros_like(self.target)
+        self.fixed_heights = None
+
+    def set_fixed_heights(self, heights):
+        """Per-environment inference targets; retain the normal gate and ramp."""
+        heights = self.target.new_tensor(heights)
+        low, high = self.settings.range_m
+        if (heights.shape != self.target.shape or not torch.isfinite(heights).all()
+                or not ((heights >= low) & (heights <= high)).all()):
+            raise ValueError("Fixed heights require finite [num_envs] values within range_m")
+        self.fixed_heights = heights.clone()
 
     def reset(self, ids):
         for value in (self.target, self.applied, self.resample_time):
@@ -36,8 +46,11 @@ class HeightCommand:
         due = (active & (self.resample_time <= 0)).nonzero().flatten()
         if len(due):
             low, high = self.settings.range_m
-            self.target[due] = (low + (high - low) * torch.rand(len(due), device=self.target.device)
-                                if self.settings.fixed_height is None else self.settings.fixed_height)
+            if self.fixed_heights is not None:
+                self.target[due] = self.fixed_heights[due]
+            else:
+                self.target[due] = (low + (high - low) * torch.rand(len(due), device=self.target.device)
+                                    if self.settings.fixed_height is None else self.settings.fixed_height)
             start, end = self.settings.resampling_time_s
             self.resample_time[due] = start + (end - start) * torch.rand(len(due), device=self.target.device)
         moving = active & ~switched

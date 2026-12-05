@@ -1,13 +1,17 @@
-"""Evaluate an axis-by-axis command grid, one complete episode per case/seed.
+"""Evaluate velocity/height commands, one complete episode per case/seed.
 
 Each seed runs the entire grid in isolated parallel PhysX environments. The
 Teacher, handoff, command ramp, reward and termination definitions are unchanged.
+Height checkpoints use the full vx x yaw x height grid; legacy checkpoints keep
+the original single-axis grid. Mixed mode uses the native random scheduler.
 """
 import argparse
 import csv
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
+from itertools import product
 from pathlib import Path
 import subprocess
 import sys
@@ -35,6 +39,26 @@ def cases_from_grid(grid):
     return cases
 
 
+def height_cases_from_grid(grid, height_range):
+    """Full vx x yaw x height coverage, including stand and single-axis slices."""
+    for axis, limits in (("vx", (-.6, 1.2)), ("wz", (-.7, .7)), ("height", height_range)):
+        values = grid[axis]
+        if not values or not all(math.isfinite(x) and limits[0] <= x <= limits[1] for x in values):
+            raise ValueError("Empty or out-of-training-range grid: " + axis)
+        if axis != "height" and any(0 < abs(x) < .1 for x in values):
+            raise ValueError("Nonzero velocity targets must avoid the training dead zone: " + axis)
+    if any(x != 0 for x in grid.get("vy", [])):
+        raise ValueError("Height Student requires vy=0")
+    cases = []
+    for height, vx, wz in product(*(sorted(set(grid[a])) for a in ("height", "vx", "wz"))):
+        axis = "coupled" if vx and wz else "vx" if vx else "wz" if wz else "stand"
+        cases.append(dict(name="vx_{:+.3f}_wz_{:+.3f}_h_{:.6f}".format(vx, wz, height),
+                          axis=axis, value=vx if vx else wz, command=[vx, 0., wz], height=height))
+    if len({c["name"] for c in cases}) != len(cases):
+        raise ValueError("Grid values collide at velocity 0.001 or height 0.000001 precision")
+    return cases
+
+
 def save_json(path, value):
     path = Path(path)
     temp = path.with_suffix(path.suffix + ".tmp")
@@ -48,9 +72,10 @@ def worker(manifest_path, seed):
     from isaacgym import gymutil
     import torch
     from legged_gym.envs import task_registry
-    from legged_gym.envs.g1.carrybox_vel_track_pose_amp_config import VelTrackPoseAMPCfg
+    from legged_gym.envs.g1.carrybox_vel_track_pose_amp_config import VelTrackPoseAMPCfg, enable_height_command
     from legged_gym.mixed_handoff import load_actor, STUDENT_CONTROL
-    from analyze_velocity_tracking import REQUIRED, read_samples, summarize
+    from rsl_rl.runners.vel_track_pose_amp_on_policy_runner import load_student_actor
+    from analyze_velocity_tracking import REQUIRED, HEIGHT_COLUMNS, read_samples, summarize
     from legged_gym.utils.helpers import class_to_dict
 
     manifest = json.loads(manifest_path.read_text())
@@ -67,25 +92,36 @@ def worker(manifest_path, seed):
     args.rl_device = args.sim_device = manifest["rl_device"]
     args.headless, args.play_dataset = True, False
     cfg = VelTrackPoseAMPCfg()
+    height_cfg = manifest.get("height_command")
+    if height_cfg:
+        for key, value in height_cfg.items():
+            setattr(cfg.height_command, key, value)
+        enable_height_command(env_cfg=cfg)
     cfg.diagnostics.detailed = True
     cfg.env.episode_length_s = manifest["episode_length_s"]
-    cfg.handoff.mode = "fixed"
+    cfg.handoff.mode = manifest.get("mode", "fixed")
     env, _ = task_registry.make_env("carrybox_vel_track_pose_amp", args=args, env_cfg=cfg)
     streams = []
     try:
-        env.handoff.set_fixed_commands([c["command"] for c in cases])
+        if cfg.handoff.mode == "fixed":
+            env.handoff.set_fixed_commands([c["command"] for c in cases])
+            if height_cfg:
+                env.height_command.set_fixed_heights([c["height"] for c in cases])
         teacher, _ = load_actor(manifest["teacher_checkpoint"], env.device)
-        student, _ = load_actor(manifest["student_checkpoint"], env.device)
+        student, _ = load_student_actor(manifest["student_checkpoint"], env.device)
         save_json(directory / "environment.json", dict(
             seed=seed, num_envs=env.num_envs, control_dt=env.dt,
             handoff=vars(env.handoff.settings), domain_rand=class_to_dict(cfg.domain_rand),
             box=class_to_dict(cfg.asset.box), noise=class_to_dict(cfg.noise),
+            height_command=class_to_dict(cfg.height_command), environment=class_to_dict(cfg),
             profile="full approach viewer; first complete episode per case; later resets not scored",
         ))
         fields = ["step", "env_id", "control_dt", "time_s"] + sorted(
             (REQUIRED - {"step", "env_id"}) | {"handoff_time", "handoff_trigger",
              "student/bilateral_contact", "box_height", "student/linear_tracking_error",
              "student/yaw_tracking_error"})
+        if height_cfg:
+            fields += sorted(HEIGHT_COLUMNS)
         writers = []
         for case in cases:
             stream = (directory / (case["name"] + ".csv")).open("w", newline="", encoding="utf-8")
@@ -94,8 +130,9 @@ def worker(manifest_path, seed):
             writer.writeheader()
             writers.append(writer)
             metadata = {k: v for k, v in manifest.items() if k not in ("cases", "seeds")}
-            metadata.update(seed=seed, num_envs=len(cases), control_dt=env.dt, mode="fixed",
+            metadata.update(seed=seed, num_envs=len(cases), control_dt=env.dt, mode=cfg.handoff.mode,
                             fixed_command=case["command"], case=case,
+                            fixed_height=case.get("height"),
                             handoff=dict(vars(env.handoff.settings), fixed_command=case["command"]))
             save_json(directory / (case["name"] + ".metadata.json"), metadata)
         finished = [False] * len(cases)
@@ -107,7 +144,7 @@ def worker(manifest_path, seed):
                 owned = env.handoff.phase == STUDENT_CONTROL
                 actions = torch.empty_like(env.actions)
                 if (~owned).any():
-                    actions[~owned] = teacher(obs[~owned])
+                    actions[~owned] = teacher(obs[~owned, :738])
                 if owned.any():
                     actions[owned] = student(obs[owned])
                 obs, _, _, _, info, _, _, _ = env.step(actions)
@@ -156,7 +193,10 @@ def main():
     parser.add_argument("--episode_length_s", type=float, default=60.)
     parser.add_argument("--settle_seconds", type=float, default=2.)
     parser.add_argument("--rl_device", default="cuda:0")
-    parser.add_argument("--grid_json", type=Path, help="Optional JSON object with vx, vy, wz lists")
+    parser.add_argument("--grid_json", type=Path, help="Fixed grid: vx/vy/wz for legacy; vx/wz/height for height checkpoints")
+    parser.add_argument("--mode", choices=("fixed", "mixed"), default="fixed",
+                        help="Fixed grid or native training-distribution random commands")
+    parser.add_argument("--mixed_envs", type=int, default=16, help="Independent first episodes per seed in mixed mode")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--worker_seed", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--manifest", type=Path, help=argparse.SUPPRESS)
@@ -164,18 +204,13 @@ def main():
     if args.worker_seed is not None:
         worker(args.manifest, args.worker_seed)
         return
-    import math
     if (not math.isfinite(args.episode_length_s) or args.episode_length_s <= 0
             or not math.isfinite(args.settle_seconds) or args.settle_seconds < 0):
         parser.error("Durations must be finite; episode length positive and settling delay nonnegative")
     if not args.output_dir or not args.teacher_checkpoint or not args.student_checkpoint:
         parser.error("Provide --output_dir, --teacher_checkpoint and --student_checkpoint")
-    grid = json.loads(args.grid_json.read_text()) if args.grid_json else DEFAULT_GRID
-    for axis, limits in zip(("vx", "vy", "wz"), ((-.6, 1.2), (-.5, .5), (-.7, .7))):
-        if not all(math.isfinite(x) and limits[0] <= x <= limits[1] for x in grid[axis]):
-            parser.error("Grid outside training range for " + axis)
     output = args.output_dir.resolve()
-    manifest = dict(cases=cases_from_grid(grid), seeds=sorted(set(args.seeds)),
+    manifest = dict(seeds=sorted(set(args.seeds)), mode=args.mode,
                     episode_length_s=args.episode_length_s, settle_seconds=args.settle_seconds,
                     rl_device=args.rl_device)
     for name in ("teacher_checkpoint", "student_checkpoint"):
@@ -184,10 +219,47 @@ def main():
             parser.error("Missing checkpoint: " + str(path))
         manifest[name] = str(path)
         manifest[name + "_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    # Parent process inspects weights only; simulation runs in fresh Gym-first workers.
+    from rsl_rl.runners.vel_track_pose_amp_on_policy_runner import read_checkpoint, HEIGHT_TRAINING_CONTRACT
+    checkpoint = read_checkpoint(manifest["student_checkpoint"])
+    height_cfg = None
+    if checkpoint.get("training_contract") == HEIGHT_TRAINING_CONTRACT:
+        height_cfg = dict(checkpoint["train_cfg"]["environment"]["height_command"], fixed_height=None)
+        if checkpoint["teacher"]["sha256"] != manifest["teacher_checkpoint_sha256"]:
+            parser.error("Teacher differs from the height Student's training Teacher")
+        manifest.update(height_command=height_cfg, student_training_contract=checkpoint["training_contract"])
+    if args.mode == "mixed":
+        if args.mixed_envs < 1 or args.grid_json:
+            parser.error("Mixed mode requires positive --mixed_envs and does not accept a fixed grid")
+        cases = [dict(name="mixed_{:03d}".format(i), axis="mixed", value=0., command=None,
+                      **({"height": None} if height_cfg else {})) for i in range(args.mixed_envs)]
+    elif height_cfg:
+        low, high = height_cfg["range_m"]
+        grid = (json.loads(args.grid_json.read_text()) if args.grid_json else
+                dict(vx=[0.] + DEFAULT_GRID["vx"], wz=[0.] + DEFAULT_GRID["wz"],
+                     height=[low + (high - low) * i / 4 for i in range(5)]))
+        try:
+            cases = height_cases_from_grid(grid, (low, high))
+        except (ValueError, KeyError) as exc:
+            parser.error(str(exc))
+    else:
+        grid = json.loads(args.grid_json.read_text()) if args.grid_json else DEFAULT_GRID
+        for axis, limits in zip(("vx", "vy", "wz"), ((-.6, 1.2), (-.5, .5), (-.7, .7))):
+            if not all(math.isfinite(x) and limits[0] <= x <= limits[1] for x in grid[axis]):
+                parser.error("Grid outside training range for " + axis)
+        cases = cases_from_grid(grid)
+    manifest["cases"] = cases
     # Refuse to silently resume a different model, grid, or evaluator.
     sources = [Path(__file__), Path(__file__).with_name("analyze_velocity_tracking.py"),
+               Path(__file__).with_name("summarize_velocity_sweep.py"),
+               Path(__file__).with_name("height_sweep_figures.py"),
                Path(__file__).parents[1] / "mixed_handoff.py",
-               Path(__file__).parents[1] / "envs/g1/carrybox_vel_track_pose_amp.py"]
+               Path(__file__).parents[1] / "height_command.py",
+               Path(__file__).parents[1] / "envs/g1/carrybox_vel_track_pose_amp.py",
+               Path(__file__).parents[1] / "envs/g1/carrybox_vel_track_pose_amp_config.py",
+               Path(__file__).parents[1] / "envs/g1/carrybox.py",
+               Path(__file__).parents[1] / "envs/g1/carrybox_config.py",
+               Path(__file__).parents[3] / "rsl_rl/rsl_rl/runners/vel_track_pose_amp_on_policy_runner.py"]
     manifest["source_sha256"] = {str(p.resolve()): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
     manifest_path = output / "manifest.json"
     if manifest_path.exists():

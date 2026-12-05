@@ -163,6 +163,8 @@ class VelTrackPoseAMP(LeggedRobot):
             self.executed_height = self.height_command.applied.clone()
         if self.detailed_diagnostics:
             self.executed_target = self.handoff.student_target_command.clone()
+            if self.height_command is not None:
+                self.executed_target_height = self.height_command.target.clone()
         obs, critic, *transition = super().step(actions)
         # Train and play both consume this same output. Internal history stays 738D.
         return self._student_observation(obs), self._student_observation(critic), *transition
@@ -282,6 +284,8 @@ class VelTrackPoseAMP(LeggedRobot):
                                 next_applied_height=self.height_command.applied,
                                 pelvis_ground_height=self._pelvis_ground_height())
         if self.detailed_diagnostics:
+            if self.height_command is not None:
+                measurements["target_height"] = self.executed_target_height
             torso = self.rigid_body_states[:, self.torso_index]
             delta = self.student_first_action - self.teacher_last_action
             base_linear = quat_rotate_inverse(self.root_states[:, 3:7], self.root_states[:, 7:10])

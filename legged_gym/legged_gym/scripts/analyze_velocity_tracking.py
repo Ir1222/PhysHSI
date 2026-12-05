@@ -13,6 +13,17 @@ import numpy as np
 
 
 AXES = ("vx", "vy", "wz")
+HEIGHT_COLUMNS = {"target_height", "executed_height", "pelvis_ground_height"}
+
+
+def axes_for(samples):
+    return AXES + (("height",) if samples and len(samples[0]["actual"]) == 4 else ())
+
+
+def unit_for(axis):
+    return "m" if axis == "height" else "rad/s" if axis == "wz" else "m/s"
+
+
 REQUIRED = {
     "step", "env_id", "episode_time", "student_time", "executed_phase",
     "target_command", "executed_command", "student/measured_velocity_yaw",
@@ -44,6 +55,9 @@ def read_samples(path, settle_seconds=2.0):
         missing = REQUIRED - set(reader.fieldnames or [])
         if missing:
             raise ValueError("Missing CSV columns: " + ", ".join(sorted(missing)))
+        height = bool(HEIGHT_COLUMNS & set(reader.fieldnames))
+        if height and not HEIGHT_COLUMNS <= set(reader.fieldnames):
+            raise ValueError("Height analysis requires target_height, executed_height and pelvis_ground_height")
         raw = list(reader)
     if not raw:
         raise ValueError("CSV contains no samples")
@@ -73,6 +87,11 @@ def read_samples(path, settle_seconds=2.0):
                        float(row["student/measured_yaw_rate_world"])]
         if not np.isfinite(actual).all():
             raise ValueError("Non-finite measured velocity")
+        if height:
+            h = [float(row[k]) for k in ("target_height", "executed_height", "pelvis_ground_height")]
+            if not np.isfinite(h).all():
+                raise ValueError("Non-finite height command or measurement")
+            target, applied, actual = (np.r_[v, x] for v, x in zip((target, applied, actual), h))
         phase = int(row["executed_phase"])
         if phase not in (0, 1):
             raise ValueError("Unexpected executed_phase")
@@ -109,9 +128,9 @@ def metrics(samples, dt):
     target = np.array([s["target"] for s in samples])
     error = actual - applied
     axes = {}
-    for i, name in enumerate(AXES):
+    for i, name in enumerate(axes_for(samples)):
         axes[name] = dict(
-            unit="rad/s" if name == "wz" else "m/s",
+            unit=unit_for(name),
             target_mean=float(target[:, i].mean()), command_mean=float(applied[:, i].mean()),
             measured_mean=float(actual[:, i].mean()), bias=float(error[:, i].mean()),
             mae=float(np.abs(error[:, i]).mean()), rmse=float(np.sqrt(np.mean(error[:, i] ** 2))),
@@ -160,9 +179,10 @@ def summarize(samples, dt, settle_seconds):
         warnings.append("Incomplete episodes are censored observations, not successful episodes.")
     return dict(
         control_dt=dt, settle_seconds=settle_seconds,
-        measurement="pelvis heading-frame vx/vy; world-Z angular velocity wz",
-        error="post-physics pre-reset measured velocity minus this action's applied command",
-        constant_window_definition="Student only; initial forced stand excluded; target unchanged and ramp complete for settle_seconds",
+        measurement="pelvis heading-frame vx/vy; world-Z angular velocity wz; optional pelvis ground height in m",
+        measurement_axes=list(axes_for(samples)),
+        error="post-physics pre-reset measurement minus this action's applied command",
+        constant_window_definition="Student only; initial forced stand excluded; all velocity and (if present) height targets unchanged and ramps complete for settle_seconds",
         aggregation="Per-control-step average; longer surviving episodes contribute more samples. Terminal samples included.",
         warnings=warnings,
         observed_episodes=len(episode_reports),
@@ -172,7 +192,8 @@ def summarize(samples, dt, settle_seconds):
         timeout_only_episodes=sum(e["outcome"] == "timeout" for e in episode_reports),
         incomplete_episodes=sum(e["outcome"] == "incomplete" for e in episode_reports),
         all_student=metrics(student, dt), constant_command_window=metrics(constant, dt),
-        per_command_constant_window=[dict(target_command=list(key), **metrics(rows, dt))
+        per_command_constant_window=[dict(target_command=list(key[:3]),
+                                         **({"target_height": key[3]} if len(key) == 4 else {}), **metrics(rows, dt))
                                      for key, rows in sorted(groups.items())],
         episodes=episode_reports,
     )
@@ -182,7 +203,7 @@ def write_flat_csv(samples, output):
     rows = []
     for sample in samples:
         row = {key: value for key, value in sample.items() if key not in ("target", "applied", "actual")}
-        for i, axis in enumerate(AXES):
+        for i, axis in enumerate(axes_for(samples)):
             for name in ("target", "applied", "actual"):
                 row[name + "_" + axis] = float(sample[name][i])
             row["error_" + axis] = float(sample["actual"][i] - sample["applied"][i]) if sample["student"] else ""
@@ -206,7 +227,8 @@ def write_figures(samples, output):
                          "svg.fonttype": "none"})
     for env_id in sorted({s["env_id"] for s in samples}):
         rows = [s for s in samples if s["env_id"] == env_id]
-        fig, axes = plt.subplots(3, 1, figsize=(10, 7), sharex=True)
+        names = axes_for(samples)
+        fig, axes = plt.subplots(len(names), 1, figsize=(10, 2.3 * len(names)), sharex=True)
         first = True
         for episode_id in sorted({s["episode_id"] for s in rows}):
             part = [s for s in rows if s["episode_id"] == episode_id and s["student"]]
@@ -217,7 +239,7 @@ def write_figures(samples, output):
                 for field, label, color, style in (
                     ("target", "Requested target", "#888888", ":"),
                     ("applied", "Applied command", "#0077BB", "--"),
-                    ("actual", "Measured velocity", "#EE7733", "-"),
+                    ("actual", "Measured", "#EE7733", "-"),
                 ):
                     ax.plot(time, [s[field][i] for s in part], color=color, linestyle=style,
                             linewidth=1.15, label=label if first else None)
@@ -232,7 +254,7 @@ def write_figures(samples, output):
                         start = None
             first = False
         for i, ax in enumerate(axes):
-            ax.set_ylabel(AXES[i] + (" (rad/s)" if i == 2 else " (m/s)"))
+            ax.set_ylabel(names[i] + " (" + unit_for(names[i]) + ")")
             ax.grid(alpha=.2)
             for row in rows:
                 if row["reset"]:
@@ -241,7 +263,7 @@ def write_figures(samples, output):
             axes[0].text(.5, .5, "No Student-controlled samples", ha="center", transform=axes[0].transAxes)
         else:
             axes[0].legend(loc="upper right", ncol=3, fontsize=8)
-        axes[0].set_title("Velocity tracking | env {} | Student samples only".format(env_id))
+        axes[0].set_title("Command tracking | env {} | Student samples only".format(env_id))
         axes[-1].set_xlim(0, max(rows[-1]["time_s"], .02))
         axes[-1].set_xlabel("Simulation time (s)")
         fig.text(.5, .012, "Green shade: command-stable window. Red lines: resets. Gaps: Teacher control.",
