@@ -70,14 +70,19 @@ def compute_pose_tracking_gate(linear_error, yaw_error, linear_sigma, yaw_sigma,
 
 
 def add_gated_pose_reward(task_reward, pose_raw, gate, pose_valid, dt, style_weight):
-    """Add the dt-scaled Pose AMP bonus without attenuating task reward."""
+    """Add w_s * 0.5 * pose_raw. Task reward is kept in full.
+
+    style_weight is w_s. dt and the tracking gate are not applied, so a low
+    pose score cannot be scaled away and tracking error cannot discount style.
+    """
     if (task_reward.ndim != 1 or not
             (task_reward.shape == pose_raw.shape == gate.shape == pose_valid.shape)):
         raise ValueError("Pose AMP tensors must have identical one-dimensional shapes")
     if (not math.isfinite(dt) or dt <= 0
-            or not math.isfinite(style_weight) or style_weight < 0):
-        raise ValueError("Pose AMP dt must be positive and style_weight nonnegative")
-    bonus = torch.where(pose_valid, dt * style_weight * gate * pose_raw, 0.)
+            or not math.isfinite(style_weight) or style_weight < 0
+            or not torch.isfinite(gate).all()):
+        raise ValueError("Pose AMP dt must be positive, style_weight nonnegative, and gate finite")
+    bonus = torch.where(pose_valid, style_weight * 0.5 * pose_raw, 0.)
     return task_reward + bonus, bonus
 
 
