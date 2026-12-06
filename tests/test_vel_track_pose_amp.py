@@ -52,7 +52,7 @@ def pose_configuration(enabled=True, steps=4):
         runner=dict(num_steps_per_env=steps, save_interval=10),
         amp=dict(enabled=enabled, num_obs=54, discriminator_num_obs=55,
                  num_one_step_obs=54, window_length=1,
-                 pose_style_weight=.1, pose_gate_floor=1.,
+                 pose_style_weight=2., pose_gate_floor=.5,
                  stand_linear_threshold=.05, stand_yaw_threshold=.05,
                  use_normalizer=False),
     )
@@ -146,16 +146,15 @@ class PoseAMPTests(unittest.TestCase):
                             for key, value in runner.alg.amp.state_dict().items()))
 
     def test_soft_gate_floor_and_additive_task_reward(self):
-        closed = compute_pose_tracking_gate(
-            torch.tensor([0., 100.]), torch.tensor([0., 100.]), .25, .25, 1.)
-        torch.testing.assert_close(closed, torch.tensor([1., 1.]))
+        gate = compute_pose_tracking_gate(
+            torch.tensor([0., 100.]), torch.tensor([0., 100.]), .25, .25, .5)
+        torch.testing.assert_close(gate, torch.tensor([1., .5]))
         task = torch.tensor([.12, -.03, .7])
         raw = torch.tensor([1., .5, 1.])
-        # A partial gate and dt must not change w_s * 0.5 * pose_raw.
         combined, bonus = add_gated_pose_reward(
             task, raw, torch.tensor([1., .5, 1.]),
-            torch.tensor([True, True, False]), .02, .1)
-        torch.testing.assert_close(bonus, torch.tensor([.05, .025, 0.]))
+            torch.tensor([True, True, False]), .02, 2.)
+        torch.testing.assert_close(bonus, torch.tensor([.04, .01, 0.]))
         torch.testing.assert_close(combined, task + bonus)
 
     def test_checkpoint_format_is_isolated_and_temporal_resume_rejected(self):
@@ -176,7 +175,7 @@ class PoseAMPTests(unittest.TestCase):
         play = (ROOT / "legged_gym/legged_gym/scripts/play_vel_track_pose_amp.py").read_text()
         self.assertIn('experiment_name = "vel_track_pose_amp"', config)
         self.assertIn('run_name = "pose_amp_v1"', config)
-        self.assertIn('pose_style_weight = 0.1', config)
+        self.assertIn('pose_style_weight = 2.5', config)
         self.assertIn('pose_gate_floor = 1.0', config)
         self.assertIn('"carrybox_vel_track_pose_amp"', registry)
         self.assertIn('make_env("carrybox_vel_track_pose_amp"', train)

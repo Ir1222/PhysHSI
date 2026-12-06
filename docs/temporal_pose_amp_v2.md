@@ -30,11 +30,11 @@ Policy validity 是 runner 中独立的逐环境计数，跨 `storage.clear()` /
 AMP 的 `[512, 256]` MLP、LSGAN、gradient penalty 和 reward prediction 原样复用 `amp.py`，该文件没有修改。奖励仍为：
 
 ```python
-bonus = 0.1 * 0.5 * amp_raw_reward  # w_s * 0.5 * pose_raw; valid Student windows only
-total_reward = task_reward + bonus  # task reward is not rescaled
+bonus = dt * 2.5 * amp_raw_reward  # pose_gate_floor=1, so the tracking gate is 1
+total_reward = task_reward + bonus
 ```
 
-`pose_style_weight=0.1`，`pose_gate_floor=1.0`。风格项不再乘 `dt`，跟踪误差也不再打折。没有增加 gait、foot clearance、box pose reward。
+`pose_style_weight=2.5`，`pose_gate_floor=1.0`。`dt=0.02` 时风格项等于 `0.05 * pose_raw`，任务奖励不缩放。没有增加 gait、foot clearance、box pose reward。
 
 新 sampler 的 Stand 为零速度；Forward `vx∈[0.1,1.2]`；Backward `vx∈[-0.6,-0.1]`；Forward+Turn `vx∈[0.4,1.0]`、`abs(yaw)∈[0.1,0.7]`，左右各 50%，speed/magnitude/sign 独立。所有目标 `vy=0`。原 4–6s resampling 与 `(0.8,0.6,1.2)` rate limiter 保留，ramp 不增加组合限制。Height 的范围、0.05m/s rate、4–6s interval 和独立采样代码完全未改。
 

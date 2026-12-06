@@ -124,8 +124,8 @@ class VelTrackPoseAMPCfgPPO(G1CfgPPO):
         num_one_step_obs = 54
         window_length = 1
         discriminator_num_obs = 55  # 54D pose + one Stand(1)/Moving(0) condition.
-        pose_style_weight = 0.1  # w_s in task + w_s * 0.5 * pose_raw; task is not rescaled
-        pose_gate_floor = 1.0  # tracking gate stays at 1 and does not discount style
+        pose_style_weight = 2.5  # dt * 2.5 * gate=1 = 0.05 * pose_raw
+        pose_gate_floor = 1.0
         stand_linear_threshold = 0.05
         stand_yaw_threshold = 0.05
         use_normalizer = False
