@@ -178,6 +178,14 @@ def main():
             distributions.append(result)
         summary["command_distributions"] = distributions
         write_csv(directory / "command_distribution_summary.csv", [flat_row(r) for r in distributions])
+    if manifest.get("decoupled_grasp") and manifest.get("mode") == "fixed":
+        primary = {}
+        for stationary, label in ((True, "stationary_height"), (False, "nominal_height_locomotion")):
+            cohort = [r for r in all_reports if r["case"]["command_distribution"] == "in_distribution"
+                      and (not any(r["case"]["command"])) == stationary]
+            if cohort:
+                primary[label] = aggregate_case(dict(name=label, axis="distribution", value=0., command=None), cohort)
+        summary["primary_id"] = primary
     (directory / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     write_csv(directory / "sweep_summary.csv", [flat_row(r) for r in results])
     write_csv(directory / "individual_trials.csv", trial_rows)
@@ -186,11 +194,11 @@ def main():
         overview["aggregation_note"] = "Equal weight per available trial, not training-distribution weighted; failure and missing-window counts retained."
         (directory / "overview.json").write_text(json.dumps(overview, indent=2, allow_nan=False) + "\n")
         grouped = []
-        if manifest.get("mode") == "mixed":
+        if manifest.get("mode") in ("mixed", "sequence"):
             for seed in manifest["seeds"]:
                 grouped.append(aggregate_case(dict(name="seed_" + str(seed), axis="seed", value=seed, command=None),
                                                [r for r in all_reports if r["seed"] == seed]))
-            write_csv(directory / "mixed_by_seed.csv", [flat_row(r) for r in grouped])
+            write_csv(directory / (manifest["mode"] + "_by_seed.csv"), [flat_row(r) for r in grouped])
         else:
             for height in sorted({c["height"] for c in manifest["cases"]}):
                 grouped.append(aggregate_case(dict(name="h_{:.6f}".format(height), axis="height", value=height,

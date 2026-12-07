@@ -1,0 +1,276 @@
+{
+  "base": "d6dd149",
+  "gpu": "NVIDIA GeForce RTX 4090 D",
+  "torch_version": "2.4.1+cu118",
+  "focused_tests": 74,
+  "full_suite_tests": 168,
+  "baseline_tests": 160,
+  "baseline_matched": [
+    "ERROR: test_registry_dispatch_preserves_original_runner (test_minimal_refactor.RefactorTests)",
+    "ERROR: test_native_registry_accepts_unlimited_updates_and_explicit_overrides (test_mixed_handoff_training.TrainingRegressionTests)",
+    "FAIL: test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=0)",
+    "FAIL: test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=1)",
+    "FAIL: test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=2)",
+    "FAIL: test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=3)",
+    "FAIL: test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=4)",
+    "FAIL: test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=5)",
+    "FAIL: test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=6)",
+    "FAIL: test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests)"
+  ],
+  "gpu_runs": {
+    "final_gpu": {
+      "checkpoint_sha256": "97a1c8d658837559d57b54ddb939bd6678b0a673bb03d9a5e14c85dd5cdd337c",
+      "control_steps": 12800,
+      "valid_windows": 1906,
+      "valid_terminal_windows": 36,
+      "warmup_student_steps": 433,
+      "rollout_continuations": 26,
+      "gpu_peak_mib": 5435,
+      "amp_loss_batches": 40,
+      "full_student_stress": false,
+      "passed": true
+    },
+    "validated": {
+      "checkpoint_sha256": "656d285c85e9c78e3c0154d675e8976dd448b43e0b6ce12149f0d9f457216e45",
+      "control_steps": 19200,
+      "valid_windows": 3180,
+      "valid_terminal_windows": 79,
+      "warmup_student_steps": 809,
+      "rollout_continuations": 41,
+      "gpu_peak_mib": 5361,
+      "amp_loss_batches": 60,
+      "full_student_stress": false,
+      "passed": true
+    },
+    "gpu": {
+      "checkpoint_sha256": "30a8bf5f8753b1a2f137de56119b9ac6c3357040d24fcada48198beff8c63cbb",
+      "control_steps": 19200,
+      "valid_windows": 3847,
+      "valid_terminal_windows": 64,
+      "warmup_student_steps": 652,
+      "rollout_continuations": 39,
+      "gpu_peak_mib": 5029,
+      "amp_loss_batches": 60,
+      "full_student_stress": false,
+      "passed": true
+    }
+  },
+  "contract": {
+    "actor_obs": 739,
+    "critic_obs": 127,
+    "actions": 29,
+    "history_frames": 6,
+    "amp_motion_obs": 540,
+    "amp_discriminator_obs": 540,
+    "amp_frame_features": 54,
+    "amp_history": 10,
+    "expert_source": "Task-Agnostic-Temporal-Pose-HOLD+CarryWith",
+    "version": 4,
+    "student_command": "append_applied_pelvis_ground_height_m",
+    "history_frame_features": 123,
+    "teacher_actor_obs": 738,
+    "velocity_command": "vx,vy=0,wz",
+    "experiment": "temporal_pose_amp_v3_decoupled_grasp",
+    "amp_condition": null,
+    "amp_order": "oldest_to_newest",
+    "amp_validity": "10_student_post_steps",
+    "velocity_sampling": "decoupled_student_scheduler",
+    "nominal_height_m": 0.75,
+    "grasp_template_sha256": "b313bb24812b184eee8a83b91d338e9c22e5792f560e217e19965f6b0908e97f"
+  },
+  "teacher_sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+  "strict_resume": {
+    "source": "validated/model_3.pt",
+    "resumed_iteration": 4,
+    "updates": 4,
+    "checkpoint_sha256": "0aa5b2207440c78852ca5b38f8e19cda8e539fd4322f415e75408274af222ce1"
+  },
+  "evaluation": {
+    "id_checked": {
+      "mode": "fixed",
+      "subset": "in_distribution",
+      "checkpoint_sha256": "656d285c85e9c78e3c0154d675e8976dd448b43e0b6ce12149f0d9f457216e45",
+      "episode_length_s": 20.0,
+      "seeds": [
+        1
+      ],
+      "trials": 40,
+      "reached_student": 35,
+      "horizon_with_student": 0,
+      "student_failures": 35,
+      "steady_trials": 0
+    },
+    "mixed_checked": {
+      "mode": "mixed",
+      "subset": "all",
+      "checkpoint_sha256": "656d285c85e9c78e3c0154d675e8976dd448b43e0b6ce12149f0d9f457216e45",
+      "episode_length_s": 20.0,
+      "seeds": [
+        1
+      ],
+      "trials": 12,
+      "reached_student": 12,
+      "horizon_with_student": 1,
+      "student_failures": 11,
+      "steady_trials": 1
+    },
+    "ood_checked": {
+      "mode": "fixed",
+      "subset": "ood",
+      "checkpoint_sha256": "656d285c85e9c78e3c0154d675e8976dd448b43e0b6ce12149f0d9f457216e45",
+      "episode_length_s": 18.0,
+      "seeds": [
+        1
+      ],
+      "trials": 28,
+      "reached_student": 25,
+      "horizon_with_student": 0,
+      "student_failures": 25,
+      "steady_trials": 0
+    },
+    "sequence_checked": {
+      "mode": "sequence",
+      "subset": "all",
+      "checkpoint_sha256": "30a8bf5f8753b1a2f137de56119b9ac6c3357040d24fcada48198beff8c63cbb",
+      "episode_length_s": 35.0,
+      "seeds": [
+        1
+      ],
+      "trials": 24,
+      "reached_student": 22,
+      "horizon_with_student": 1,
+      "student_failures": 21,
+      "steady_trials": 2
+    }
+  },
+  "sequence": {
+    "trials": 24,
+    "completed": 1,
+    "completed_by_env": [
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "example_env": 1,
+    "source_sha256": "e644b93a8e136aed7152616c5a464bd2a50f5e0ffb70c6297d35a7894699005d",
+    "events": [
+      {
+        "time_s": 5.739999871701002,
+        "stage": -1,
+        "mode": 0,
+        "vx": 0.0,
+        "height": 0.7559522390365601,
+        "measured_vx": 0.38478660583496094,
+        "measured_height": 0.7574877738952637
+      },
+      {
+        "time_s": 6.239999860525131,
+        "stage": 0,
+        "mode": 8,
+        "vx": 0.0,
+        "height": 0.7549522519111633,
+        "measured_vx": -0.1679760068655014,
+        "measured_height": 0.7446256279945374
+      },
+      {
+        "time_s": 6.359999857842922,
+        "stage": 0,
+        "mode": 9,
+        "vx": 0.01600000075995922,
+        "height": 0.75,
+        "measured_vx": 0.10811562091112137,
+        "measured_height": 0.7378538846969604
+      },
+      {
+        "time_s": 7.099999841302633,
+        "stage": 0,
+        "mode": 2,
+        "vx": 0.6000000238418579,
+        "height": 0.75,
+        "measured_vx": -0.05658772960305214,
+        "measured_height": 0.7409029006958008
+      },
+      {
+        "time_s": 11.479999743402004,
+        "stage": 1,
+        "mode": 7,
+        "vx": 0.5840000510215759,
+        "height": 0.75,
+        "measured_vx": 0.017337802797555923,
+        "measured_height": 0.7391129732131958
+      },
+      {
+        "time_s": 12.219999726861715,
+        "stage": 1,
+        "mode": 7,
+        "vx": 0.0,
+        "height": 0.75,
+        "measured_vx": -0.0036699187476187944,
+        "measured_height": 0.7404937148094177
+      },
+      {
+        "time_s": 12.23999972641468,
+        "stage": 1,
+        "mode": 1,
+        "vx": 0.0,
+        "height": 0.7490000128746033,
+        "measured_vx": 0.03431703522801399,
+        "measured_height": 0.7406660914421082
+      },
+      {
+        "time_s": 18.93999957665801,
+        "stage": 2,
+        "mode": 8,
+        "vx": 0.0,
+        "height": 0.6867728233337402,
+        "measured_vx": 0.006054356694221497,
+        "measured_height": 0.7400149703025818
+      },
+      {
+        "time_s": 20.239999547600746,
+        "stage": 2,
+        "mode": 9,
+        "vx": 0.01600000075995922,
+        "height": 0.75,
+        "measured_vx": 0.03619083762168884,
+        "measured_height": 0.7424776554107666
+      },
+      {
+        "time_s": 20.979999531060457,
+        "stage": 2,
+        "mode": 2,
+        "vx": 0.6000000238418579,
+        "height": 0.75,
+        "measured_vx": 0.016043486073613167,
+        "measured_height": 0.7403982281684875
+      }
+    ]
+  },
+  "viewer": {
+    "graphical": true,
+    "steps": 420,
+    "envs": 2,
+    "student_steps": 78
+  }
+}

@@ -82,6 +82,7 @@ class HandoffState:
         self.student_target_command = torch.zeros(count, 3, device=device)
         self.student_applied_command = torch.zeros_like(self.student_target_command)
         self.fixed_commands = None
+        self.external_commands = False
 
     def set_fixed_commands(self, commands):
         """Optional per-environment fixed targets for inference sweeps."""
@@ -108,6 +109,8 @@ class HandoffState:
         self.phase[switched] = STUDENT_CONTROL
         self.handoff_time[switched] = episode_time[switched]
         self.student_time[student] += self.dt
+        if self.external_commands:
+            return switched
         self.resample_time[student] -= self.dt
         # With no forced stand, schedule at the gate, for the next Actor obs.
         # The just-executed action/reward still belongs to Teacher.

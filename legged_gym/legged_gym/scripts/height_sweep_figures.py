@@ -25,7 +25,7 @@ def plot_sweep(results, grouped, manifest, directory):
     directory.mkdir(exist_ok=True)
     plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False,
                          "legend.frameon": False, "svg.fonttype": "none"})
-    if manifest.get("mode") == "mixed":
+    if manifest.get("mode") in ("mixed", "sequence"):
         names = list(grouped[0]["all_student"]["axes"])
         fig, axes = plt.subplots(1, len(names), figsize=(3 * len(names), 3.5), squeeze=False)
         for ax, name in zip(axes[0], names):
@@ -33,7 +33,7 @@ def plot_sweep(results, grouped, manifest, directory):
                    [metric(r, name, window="all_student") for r in grouped], color=COLORS[0])
             ax.set(xlabel="Seed", ylabel="RMSE (" + ("m" if name == "height" else "rad/s" if name == "wz" else "m/s") + ")",
                    title=name + " | all Student steps")
-        save(fig, directory, "mixed_tracking")
+        save(fig, directory, manifest["mode"] + "_tracking")
         return
 
     heights = sorted({r["case"]["height"] for r in results})
@@ -121,7 +121,7 @@ def plot_traces(manifest, directory):
     """Predetermined examples, independent of observed tracking or survival."""
     from analyze_velocity_tracking import read_samples, write_figures
     cases = manifest["cases"]
-    if manifest.get("mode") == "mixed":
+    if manifest.get("mode") in ("mixed", "sequence"):
         chosen = cases[:3]
     else:
         low, high = manifest["height_command"]["range_m"]

@@ -112,14 +112,15 @@ class AMP(nn.Module):
 
         return loss, expert_loss, policy_loss
 
-    def predict_reward(self, agent_obs, normalizer):
+    def predict_reward(self, agent_obs, normalizer, return_score=False):
         with torch.no_grad():
             self.eval()
             if normalizer is not None:
                 agent_obs = normalizer.normalize(agent_obs)
             d = self.amp_linear(self.trunk((agent_obs)))
             self.train()
-            return torch.clamp(1 - 0.25 * torch.square(d - 1), min=0)
+            reward = torch.clamp(1 - 0.25 * torch.square(d - 1), min=0)
+            return (reward, d) if return_score else reward
 
     def combine_reward(self, amp_reward, task_reward, stage=None):
         if stage is not None:

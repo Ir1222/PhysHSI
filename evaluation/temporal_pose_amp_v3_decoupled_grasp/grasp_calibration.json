@@ -1,0 +1,26 @@
+{
+  "source": "evaluation/carry_reference_round1/template_rollout_with_mass.states.npz",
+  "sha256": "fb718b8c5d4934524a12a4aad300fe1433c7cc5f8d2c4050dc64f356b68cf40f",
+  "cohort": "Student, both instantaneous contacts, no reset",
+  "frames": 662,
+  "left_error_m": {
+    "p05": 0.0,
+    "p50": 0.0,
+    "p95": 0.0,
+    "mean": 0.00018124836788047105
+  },
+  "right_error_m": {
+    "p05": 0.0,
+    "p50": 0.0,
+    "p95": 0.0,
+    "mean": 0.0
+  },
+  "reward": {
+    "p05": 1.0,
+    "p50": 1.0,
+    "p95": 1.0,
+    "mean": 0.9979699850082397
+  },
+  "wrong_side_fraction": 0.0,
+  "swapped_max_reward": 0.0
+}

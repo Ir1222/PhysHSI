@@ -7,6 +7,8 @@ import time
 
 import torch
 
+from legged_gym.soft_grasp import TEMPLATE_SHA256
+from legged_gym.decoupled_command import NOMINAL_HEIGHT
 from legged_gym.mixed_handoff import STUDENT_CONTROL, load_actor
 from rsl_rl.algorithms.mixed_handoff_ppo import MixedHandoffPPO
 from rsl_rl.modules import ActorCritic, AMP
@@ -31,8 +33,13 @@ TEMPORAL_TRAINING_CONTRACT = dict(HEIGHT_TRAINING_CONTRACT, version=3,
     velocity_sampling="stand30_forward25_backward20_forward_turn25")
 
 
+DECOUPLED_TRAINING_CONTRACT = dict(TEMPORAL_TRAINING_CONTRACT, version=4,
+    experiment="temporal_pose_amp_v3_decoupled_grasp", velocity_sampling="decoupled_student_scheduler",
+    nominal_height_m=NOMINAL_HEIGHT, grasp_template_sha256=TEMPLATE_SHA256)
+
+
 def is_height_checkpoint(checkpoint):
-    return checkpoint.get("training_contract") in (HEIGHT_TRAINING_CONTRACT, TEMPORAL_TRAINING_CONTRACT)
+    return checkpoint.get("training_contract") in (HEIGHT_TRAINING_CONTRACT, TEMPORAL_TRAINING_CONTRACT, DECOUPLED_TRAINING_CONTRACT)
 
 
 def read_checkpoint(path):
@@ -124,6 +131,7 @@ class VelTrackPoseAMPOnPolicyRunner:
         self.env, self.train_cfg = env, train_cfg
         self.device, self.log_dir = torch.device(device), Path(log_dir) if log_dir else None
         self.cfg, amp_cfg = train_cfg["runner"], train_cfg["amp"]
+        self.mode_metrics = None
         self.temporal_pose_amp = amp_cfg.get("temporal_pose_amp", False)
         # Retain runtime semantics that static network dimensions cannot check.
         self.environment_signature = dict(dof_names=list(getattr(env, "dof_names", [])),
@@ -170,6 +178,12 @@ class VelTrackPoseAMPOnPolicyRunner:
             if amp_cfg["use_normalizer"] or list(amp_cfg["ratio_random_range"]) != [1., 1.]:
                 raise ValueError("Temporal Pose AMP v2 uses no normalizer or temporal augmentation")
             self.training_contract = dict(TEMPORAL_TRAINING_CONTRACT)
+            if train_cfg["environment"].get("decoupled_grasp", False):
+                from legged_gym.decoupled_metrics import CommandModeMetrics
+                self.mode_metrics = CommandModeMetrics()
+                self.training_contract = dict(DECOUPLED_TRAINING_CONTRACT)
+                if self.teacher_identity["sha256"] != "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f":
+                    raise ValueError("Decoupled grasp requires the original frozen model_17000")
         ac = ActorCritic(self.training_contract["actor_obs"], self.training_contract["critic_obs"],
                          6, 29, **train_cfg["policy"]).to(device)
         self.student_init = None
@@ -281,7 +295,12 @@ class VelTrackPoseAMPOnPolicyRunner:
             self.train_cfg["amp"]["pose_gate_floor"])
         amp_raw = torch.zeros_like(task_reward)
         enabled = self.alg.amp is not None
-        if enabled and amp_valid.any():
+        if self.mode_metrics is not None:
+            amp_score = torch.zeros_like(amp_raw)
+            if enabled and amp_valid.any():
+                raw, score = self.alg.amp.predict_reward(amp_obs[amp_valid], None, return_score=True)
+                amp_raw[amp_valid], amp_score[amp_valid] = raw.flatten(), score.flatten()
+        elif enabled and amp_valid.any():
             amp_raw[amp_valid] = self.alg.amp.predict_reward(
                 amp_obs[amp_valid], self.alg.amp_normalizer).squeeze(-1)
         reward, amp_bonus = add_gated_pose_reward(task_reward, amp_raw, gate, amp_valid,
@@ -312,6 +331,8 @@ class VelTrackPoseAMPOnPolicyRunner:
         if not self.temporal_pose_amp:
             samples.update(pose_stand_raw=amp_raw[amp_valid & stand_mode] if enabled else amp_raw[:0],
                            pose_moving_raw=amp_raw[amp_valid & ~stand_mode] if enabled else amp_raw[:0])
+        if self.mode_metrics is not None:
+            self.mode_metrics.add(diag, student, amp_valid & enabled, amp_score, amp_raw, amp_bonus)
         self.episode_teacher_steps += ~student
         self.episode_student_steps += student
         self.episode_amp_steps += amp_valid
@@ -521,6 +542,8 @@ class VelTrackPoseAMPOnPolicyRunner:
                     metrics["performance/" + k] = total / number
                     if "reward" in k:
                         metrics["performance/" + k + "_std"] = max(0., square / number - (total / number)**2)**.5
+                if self.mode_metrics is not None:
+                    metrics["executed_command_modes"] = self.mode_metrics.finish()
                 pose_task = metrics.get("performance/task_reward_abs_pose")
                 metrics["pose_amp_bonus_to_task_reward"] = (
                     metrics.get("performance/pose_bonus_abs", 0.) / max(pose_task, 1e-12)
@@ -587,7 +610,7 @@ class VelTrackPoseAMPOnPolicyRunner:
                         # Only valid Student frames receive the AMP bonus.
                         if self.alg.amp is not None and amp_frames > 0:
                             scalars["Train/mean_pose_amp_reward"] = amp
-                    for name in ("carry_lin_vel_tracking", "carry_yaw_vel_tracking", "carry_bilateral_contact", "carry_height_tracking",
+                    for name in ("carry_lin_vel_tracking", "carry_yaw_vel_tracking", "carry_bilateral_contact", "carry_height_tracking", "carry_soft_grasp",
                                  "lin_vel_z", "ang_vel_xy", "orientation", "dof_acc", "action_rate", "torques",
                                  "dof_vel", "dof_pos_limits", "dof_vel_limits", "torque_limits"):
                         key = "student/mean_step_reward/" + name

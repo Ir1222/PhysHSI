@@ -1,9 +1,9 @@
 """Evaluate velocity/height commands, one complete episode per case/seed.
 
-Each seed runs the entire grid in isolated parallel PhysX environments. The
-Teacher, handoff, command ramp, reward and termination definitions are unchanged.
-Height checkpoints use the full vx x yaw x height grid; legacy checkpoints keep
-the original single-axis grid. Mixed mode uses the native random scheduler.
+Each seed runs independent first episodes in parallel PhysX environments.
+Decoupled checkpoints default to stationary height and nominal-height locomotion.
+The original height grid is available with --command_subset all. Mixed mode
+uses the training scheduler. Sequence mode exercises its ordered transitions.
 """
 import argparse
 import csv
@@ -24,10 +24,13 @@ DEFAULT_GRID = {
 }
 
 
-def temporal_command_distribution(command):
+def temporal_command_distribution(command, height=None, nominal_height=None):
     """Classify steady targets only; ramps are deliberately unrestricted."""
     vx, vy, yaw = command
     eps = 1e-7
+    if (nominal_height is not None and any(command) and
+            not math.isclose(height, nominal_height, abs_tol=eps)):
+        return "ood"
     if abs(vy) > eps:
         return "ood"
     straight = abs(yaw) <= eps and (abs(vx) <= eps or
@@ -110,10 +113,17 @@ def worker(manifest_path, seed):
         for key, value in height_cfg.items():
             setattr(cfg.height_command, key, value)
         enable_height_command(env_cfg=cfg)
+    decoupled = manifest.get("decoupled_grasp", False)
+    if decoupled:
+        from legged_gym.envs.g1.carrybox_vel_track_pose_amp_config import enable_decoupled_grasp
+        enable_decoupled_grasp(env_cfg=cfg)
     cfg.diagnostics.detailed = True
     cfg.env.episode_length_s = manifest["episode_length_s"]
-    cfg.handoff.mode = manifest.get("mode", "fixed")
+    sequence = manifest.get("mode") == "sequence"
+    cfg.handoff.mode = "mixed" if sequence else manifest.get("mode", "fixed")
     env, _ = task_registry.make_env("carrybox_vel_track_pose_amp", args=args, env_cfg=cfg)
+    if sequence:
+        env.scheduler.enable_evaluation_sequence()
     streams = []
     try:
         if cfg.handoff.mode == "fixed":
@@ -135,6 +145,28 @@ def worker(manifest_path, seed):
              "student/yaw_tracking_error"})
         if height_cfg:
             fields += sorted(HEIGHT_COLUMNS)
+        if decoupled:
+            from legged_gym.decoupled_metrics import CommandModeMetrics
+            from rsl_rl.modules import AMP
+            from rsl_rl.modules.masked_pose_amp import TemporalPoseValidity, project_temporal_pose_amp
+            from rsl_rl.runners.vel_track_pose_amp_on_policy_runner import read_checkpoint
+            checkpoint = read_checkpoint(manifest["student_checkpoint"])
+            amp = None
+            if checkpoint["amp_state_dict"] is not None:
+                amp = AMP(540, 0., device=env.device).to(env.device)
+                amp.load_state_dict(checkpoint["amp_state_dict"])
+            style = checkpoint["train_cfg"]["amp"]["pose_style_weight"]
+            validity = TemporalPoseValidity(env.num_envs, env.device)
+            metrics = CommandModeMetrics()
+            scoring = torch.ones(env.num_envs, dtype=torch.bool, device=env.device)
+            fields += ["command_mode", "target_mode", "next_transition_seconds", "grasp_error", "wrong_side",
+                       "amp_valid", "amp_score", "amp_raw", "amp_bonus"]
+        if sequence:
+            fields.append("sequence_stage")
+            completed_sequence = torch.zeros_like(scoring)
+            previous_student = torch.zeros_like(scoring)
+            previous_velocity = torch.zeros_like(env.handoff.student_applied_command)
+            previous_height = torch.zeros_like(env.height_command.applied)
         writers = []
         for case in cases:
             stream = (directory / (case["name"] + ".csv")).open("w", newline="", encoding="utf-8")
@@ -143,7 +175,7 @@ def worker(manifest_path, seed):
             writer.writeheader()
             writers.append(writer)
             metadata = {k: v for k, v in manifest.items() if k not in ("cases", "seeds")}
-            metadata.update(seed=seed, num_envs=len(cases), control_dt=env.dt, mode=cfg.handoff.mode,
+            metadata.update(seed=seed, num_envs=len(cases), control_dt=env.dt, mode=manifest["mode"],
                             fixed_command=case["command"], case=case,
                             fixed_height=case.get("height"),
                             handoff=dict(vars(env.handoff.settings), fixed_command=case["command"]))
@@ -160,7 +192,32 @@ def worker(manifest_path, seed):
                     actions[~owned] = teacher(obs[~owned, :738])
                 if owned.any():
                     actions[owned] = student(obs[owned])
-                obs, _, _, _, info, _, _, _ = env.step(actions)
+                obs, _, _, done, info, _, _, amp_state = env.step(actions)
+                if decoupled:
+                    diag = info["handoff"]
+                    valid = validity.step(owned, done.bool(), diag["first_student_step"], diag["handoff_trigger"])
+                    raw = torch.zeros_like(diag["executed_height"])
+                    score = torch.zeros_like(raw)
+                    if amp is None:
+                        valid.zero_()
+                    else:
+                        rewards, logits = amp.predict_reward(project_temporal_pose_amp(amp_state[valid]), None,
+                                                             return_score=True)
+                        raw[valid], score[valid] = rewards.flatten(), logits.flatten()
+                    bonus = env.dt * style * raw
+                    diag.update(amp_valid=valid, amp_score=score, amp_raw=raw, amp_bonus=bonus)
+                    metrics.add(diag, scoring & owned, valid, score, raw, bonus)
+                    if sequence:
+                        velocity, height = diag["executed_command"], diag["executed_height"]
+                        nominal = checkpoint["training_contract"]["nominal_height_m"]
+                        moving = velocity.ne(0).any(-1)
+                        adjusting = previous_student & (height != previous_height)
+                        overlap = adjusting & (moving | previous_velocity.ne(0).any(-1))
+                        if (scoring & owned & (overlap | (moving & (height != nominal)))).any():
+                            raise RuntimeError("Overlapping velocity/height transitions in sequence evaluation")
+                        completed_sequence |= scoring & owned & (diag["sequence_stage"] == 2) & (velocity[:, 0] == .6)
+                        previous_student, previous_height, previous_velocity = owned, height, velocity
+                    scoring &= ~done.bool()
                 values = {k: info["handoff"][k].cpu().tolist() for k in fields
                           if k not in ("step", "env_id", "control_dt", "time_s")}
                 for i, case in enumerate(cases):
@@ -182,6 +239,12 @@ def worker(manifest_path, seed):
         if env.viewer:
             env.gym.destroy_viewer(env.viewer)
         env.gym.destroy_sim(env.sim)
+    if decoupled:
+        save_json(directory / "executed_command_modes.json", metrics.finish())
+    if sequence:
+        save_json(directory / "sequence_completion.json",
+                  dict(trials=len(cases), completed=int(completed_sequence.sum()),
+                       completed_by_env=completed_sequence.tolist()))
     reports = []
     for case in cases:
         path = directory / (case["name"] + ".csv")
@@ -207,10 +270,10 @@ def main():
     parser.add_argument("--settle_seconds", type=float, default=2.)
     parser.add_argument("--rl_device", default="cuda:0")
     parser.add_argument("--grid_json", type=Path, help="Fixed grid: vx/vy/wz for legacy; vx/wz/height for height checkpoints")
-    parser.add_argument("--mode", choices=("fixed", "mixed"), default="fixed",
-                        help="Fixed grid or native training-distribution random commands")
+    parser.add_argument("--mode", choices=("fixed", "mixed", "sequence"), default="fixed",
+                        help="Fixed grid, native random commands, or a decoupled forward/lower/forward sequence")
     parser.add_argument("--mixed_envs", type=int, default=16, help="Independent first episodes per seed in mixed mode")
-    parser.add_argument("--command_subset", choices=("all", "in_distribution", "ood"), default="all",
+    parser.add_argument("--command_subset", choices=("all", "in_distribution", "ood"), default=None,
                         help="Temporal checkpoints: retain the legacy grid, or select its in-distribution/OOD targets")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--worker_seed", type=int, help=argparse.SUPPRESS)
@@ -236,10 +299,15 @@ def main():
         manifest[name + "_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
     # Parent process inspects weights only; simulation runs in fresh Gym-first workers.
     from rsl_rl.runners.vel_track_pose_amp_on_policy_runner import (read_checkpoint, is_height_checkpoint,
-                                                                 TEMPORAL_TRAINING_CONTRACT)
+                                                                 TEMPORAL_TRAINING_CONTRACT, DECOUPLED_TRAINING_CONTRACT)
     checkpoint = read_checkpoint(manifest["student_checkpoint"])
     height_cfg = None
-    temporal = checkpoint.get("training_contract") == TEMPORAL_TRAINING_CONTRACT
+    decoupled = checkpoint.get("training_contract") == DECOUPLED_TRAINING_CONTRACT
+    temporal = decoupled or checkpoint.get("training_contract") == TEMPORAL_TRAINING_CONTRACT
+    if args.command_subset is None:
+        args.command_subset = "in_distribution" if decoupled and args.mode == "fixed" else "all"
+    if decoupled:
+        manifest["decoupled_grasp"] = True
     if temporal:
         manifest.update(temporal_pose_amp=True, command_subset=args.command_subset)
     if args.command_subset != "all" and (not temporal or args.mode != "fixed"):
@@ -249,16 +317,20 @@ def main():
         if checkpoint["teacher"]["sha256"] != manifest["teacher_checkpoint_sha256"]:
             parser.error("Teacher differs from the height Student's training Teacher")
         manifest.update(height_command=height_cfg, student_training_contract=checkpoint["training_contract"])
-    if args.mode == "mixed":
+    if args.mode == "sequence" and not decoupled:
+        parser.error("Sequence requires a decoupled grasp checkpoint")
+    if args.mode in ("mixed", "sequence"):
         if args.mixed_envs < 1 or args.grid_json:
             parser.error("Mixed mode requires positive --mixed_envs and does not accept a fixed grid")
-        cases = [dict(name="mixed_{:03d}".format(i), axis="mixed", value=0., command=None,
+        cases = [dict(name="{}_{:03d}".format(args.mode, i), axis=args.mode, value=0., command=None,
                       **({"height": None} if height_cfg else {})) for i in range(args.mixed_envs)]
     elif height_cfg:
         low, high = height_cfg["range_m"]
         grid = (json.loads(args.grid_json.read_text()) if args.grid_json else
                 dict(vx=[0.] + DEFAULT_GRID["vx"], wz=[0.] + DEFAULT_GRID["wz"],
                      height=[low + (high - low) * i / 4 for i in range(5)]))
+        if decoupled and args.command_subset == "in_distribution" and not args.grid_json:
+            grid["height"].append(DECOUPLED_TRAINING_CONTRACT["nominal_height_m"])
         try:
             cases = height_cases_from_grid(grid, (low, high))
         except (ValueError, KeyError) as exc:
@@ -271,8 +343,13 @@ def main():
         cases = cases_from_grid(grid)
     if temporal:
         for case in cases:
-            case["command_distribution"] = (temporal_command_distribution(case["command"])
-                if args.mode == "fixed" else "mixed_training_distribution")
+            if args.mode == "fixed":
+                nominal = DECOUPLED_TRAINING_CONTRACT["nominal_height_m"] if decoupled else None
+                case["command_distribution"] = temporal_command_distribution(case["command"], case["height"], nominal)
+            elif args.mode == "sequence":
+                case["command_distribution"] = "scripted_sequence"
+            else:
+                case["command_distribution"] = "mixed_training_distribution"
         if args.command_subset != "all":
             cases = [c for c in cases if c["command_distribution"] == args.command_subset]
         if not cases:
@@ -289,6 +366,9 @@ def main():
                Path(__file__).parents[1] / "envs/g1/carrybox.py",
                Path(__file__).parents[1] / "envs/g1/carrybox_config.py",
                Path(__file__).parents[3] / "rsl_rl/rsl_rl/runners/vel_track_pose_amp_on_policy_runner.py"]
+    if decoupled:
+        sources += [Path(__file__).parents[1] / name for name in
+                    ("decoupled_command.py", "decoupled_metrics.py", "soft_grasp.py")]
     manifest["source_sha256"] = {str(p.resolve()): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
     manifest_path = output / "manifest.json"
     if manifest_path.exists():

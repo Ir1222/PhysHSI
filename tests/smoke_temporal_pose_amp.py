@@ -27,7 +27,7 @@ def main():
     if stress:
         sys.argv.remove('--stress_full_student')
     args = get_args()
-    if not args.temporal_pose_amp or not args.log_dir:
+    if not (args.temporal_pose_amp or args.temporal_pose_amp_v3_decoupled_grasp) or not args.log_dir:
         raise ValueError('Smoke assertions require --temporal_pose_amp and --log_dir')
     report = dict(control_steps=0, valid_windows=0, valid_terminal_windows=0,
                   warmup_student_steps=0, rollout_continuations=0, gpu_peak_mib=0,
@@ -76,6 +76,25 @@ def main():
         samples = original_collect(runner)
         data = runner.storage.data
         owned, done, valid = (data[k][i] for k in ('student_valid', 'dones', 'amp_valid'))
+        if args.temporal_pose_amp_v3_decoupled_grasp:
+            env = runner.env
+            diag = env.extras["handoff"]
+            executed = torch.cat((diag["executed_command"], diag["executed_height"][:, None]), -1)
+            for key in ("observations", "critic_observations"):
+                torch.testing.assert_close(data[key][i, owned, -4:], executed[owned])
+            ended = owned & done
+            torch.testing.assert_close(data["next_critic_observations"][i, ended, -4:], executed[ended])
+            assert not env.height_command.applied[done].any()
+            assert not env.handoff.student_applied_command[done].any()
+            from legged_gym.decoupled_command import HOLD, HEIGHT, RESTORE
+            height_mode = torch.zeros_like(owned)
+            for mode in (HOLD, HEIGHT, RESTORE):
+                height_mode |= diag["command_mode"] == mode
+            expected_height = torch.where(owned & height_mode & executed[:, :3].eq(0).all(-1),
+                torch.exp(-(diag["pelvis_ground_height"] - executed[:, 3]).square()
+                          / env.cfg.student_rewards.carry_height_sigma), 0.)
+            if "student_reward_raw/carry_height_tracking" in diag:
+                torch.testing.assert_close(diag["student_reward_raw/carry_height_tracking"], expected_height)
         history, frames = runner._audit_history, runner._audit_frames
         frames[~owned] = 0
         history[~owned] = 0

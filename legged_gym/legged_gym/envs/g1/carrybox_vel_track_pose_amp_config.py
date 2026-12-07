@@ -159,3 +159,19 @@ def enable_temporal_pose_amp(env_cfg=None, train_cfg=None):
         train_cfg.amp.carrywith_ratio = .70
         train_cfg.amp.hold_ratio = .30
         train_cfg.amp.ratio_random_range = [1., 1.]
+
+
+def enable_decoupled_grasp(env_cfg=None, train_cfg=None):
+    enable_temporal_pose_amp(env_cfg, train_cfg)
+    if env_cfg is not None:
+        env_cfg.decoupled_grasp = True
+        env_cfg.height_command.reward_scale = 1.5
+        scales = env_cfg.student_rewards.scales
+        scales.carry_height_tracking = env_cfg.height_command.reward_scale
+        scales.carry_lin_vel_tracking = 3.
+        scales.carry_yaw_vel_tracking = 4.
+        scales.carry_bilateral_contact = 1.
+        scales.carry_soft_grasp = 1.
+    if train_cfg is not None:
+        train_cfg.runner.run_name = "temporal_pose_amp_v3_decoupled_grasp"
+        train_cfg.amp.expert_config = "{LEGGED_GYM_ROOT_DIR}/resources/config/temporal_pose_amp_v3_decoupled_grasp.yaml"

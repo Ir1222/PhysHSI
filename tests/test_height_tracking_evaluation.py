@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "legged_gym"))
 sys.path.insert(0, str(ROOT / "legged_gym/legged_gym/scripts"))
 from legged_gym.height_command import HeightCommand
-from sweep_velocity_tracking import DEFAULT_GRID, height_cases_from_grid
+from sweep_velocity_tracking import DEFAULT_GRID, height_cases_from_grid, temporal_command_distribution
 from summarize_velocity_sweep import aggregate_metrics
 import test_velocity_tracking_analysis as analysis_tests
 from test_velocity_tracking_analysis import ANALYSIS, row
@@ -31,6 +31,20 @@ class HeightSweepTests(unittest.TestCase):
         self.assertEqual(sum(c["axis"] == "stand" for c in cases), 5)
         self.assertEqual(sum(c["axis"] == "coupled" for c in cases), 400)
         self.assertTrue(all(c["command"][1] == 0 for c in cases))
+
+    def test_decoupled_id_grid_excludes_low_locomotion(self):
+        low, high = .68577286, .78577286
+        grid = dict(vx=[0.] + DEFAULT_GRID["vx"], wz=[0.] + DEFAULT_GRID["wz"],
+                    height=[low + (high - low) * i / 4 for i in range(5)])
+        def id_cases():
+            return [c for c in height_cases_from_grid(grid, (low, high)) if
+                    temporal_command_distribution(c["command"], c["height"], .75) == "in_distribution"]
+        self.assertEqual(len(id_cases()), 5)
+        grid["height"].append(.75)
+        cases = id_cases()
+        self.assertEqual(len(cases), 40)
+        self.assertTrue(all(c["height"] == .75 or not any(c["command"]) for c in cases))
+        self.assertEqual(sum(not any(c["command"]) for c in cases), 6)
 
     def test_invalid_height_lateral_deadzone_and_precision_rejected(self):
         grid = dict(vx=[0., .3], wz=[0., .7], height=[.68, .78])

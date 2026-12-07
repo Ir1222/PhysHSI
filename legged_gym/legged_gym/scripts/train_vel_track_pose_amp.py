@@ -12,7 +12,7 @@ from legged_gym import LEGGED_GYM_ROOT_DIR
 from legged_gym.envs import *
 from legged_gym.envs.g1.carrybox_vel_track_pose_amp_config import (
     VelTrackPoseAMPCfg, VelTrackPoseAMPTrainingCfg, VelTrackPoseAMPCfgPPO, enable_height_command,
-    enable_temporal_pose_amp)
+    enable_temporal_pose_amp, enable_decoupled_grasp)
 from legged_gym.envs.motionlib.motionlib_pose_amp import validate_carrywith_config
 from legged_gym.utils import task_registry, class_to_dict
 
@@ -23,6 +23,7 @@ def get_args():
     parser.add_argument("--student_init_checkpoint", help="Optional fresh initialization; height defaults to Teacher Actor/std, or migrates an explicit old Student")
     parser.add_argument("--amp_expert_config")
     parser.add_argument("--height_command", action="store_true")
+    parser.add_argument("--temporal_pose_amp_v3_decoupled_grasp", action="store_true")
     parser.add_argument("--temporal_pose_amp", action="store_true")
     parser.add_argument("--run_name")
     parser.add_argument("--amp_motion_root", help="Dataset root containing carryWith/ and hold_synthetic/, or a flat expert directory")
@@ -124,6 +125,8 @@ def train(args):
         enable_temporal_pose_amp(env_cfg, train_cfg)
         if args.student_init_checkpoint:
             raise ValueError("Temporal Pose AMP must initialize from Teacher only")
+    if args.temporal_pose_amp_v3_decoupled_grasp:
+        enable_decoupled_grasp(env_cfg, train_cfg)
     configure_environment(env_cfg, args)
     print(json.dumps(dict(event="effective_training_environment", env=class_to_dict(env_cfg.env),
                           box=class_to_dict(env_cfg.asset.box), pickup_rsi=class_to_dict(env_cfg.pickup_rsi),

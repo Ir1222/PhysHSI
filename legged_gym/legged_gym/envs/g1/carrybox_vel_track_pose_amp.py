@@ -14,6 +14,8 @@ from legged_gym.utils.helpers import class_to_dict
 from legged_gym.utils.torch_utils import calc_heading_quat
 
 class VelTrackPoseAMP(LeggedRobot):
+    scheduler = None
+
     def reset(self):
         # BaseTask.reset performs one zero-action physics step to refresh obs.
         # In training it cannot count as an actual frozen-Teacher action.
@@ -102,6 +104,12 @@ class VelTrackPoseAMP(LeggedRobot):
             self.height_command = HeightCommand(self.num_envs, self.device, self.dt, self.cfg.height_command)
             if not math.isfinite(self.cfg.student_rewards.carry_height_sigma) or self.cfg.student_rewards.carry_height_sigma <= 0:
                 raise ValueError("carry_height_sigma must be positive and finite")
+        if getattr(self.cfg, "decoupled_grasp", False):
+            from legged_gym.decoupled_command import StudentCommandScheduler
+            from legged_gym.soft_grasp import SoftGraspRegion
+            self.handoff.external_commands = True
+            self.scheduler = StudentCommandScheduler(self.handoff, self.height_command)
+            self.grasp_region = SoftGraspRegion(self.device)
         self._init_student_carry_buffers()
 
     def _init_student_carry_buffers(self):
@@ -160,6 +168,11 @@ class VelTrackPoseAMP(LeggedRobot):
             value[env_ids] = 0
 
     def step(self, actions):
+        if self.scheduler is not None:
+            self.executed_mode = self.scheduler.executed_mode.clone()
+            self.executed_target_mode = self.scheduler.mode.clone()
+            if self.scheduler.sequence_stage is not None:
+                self.executed_sequence_stage = self.scheduler.sequence_stage.clone()
         self.executed_phase = self.handoff.phase.clone()
         self.executed_command = self.commands[:, :3].clone()
         if self.height_command is not None:
@@ -259,7 +272,11 @@ class VelTrackPoseAMP(LeggedRobot):
             self.reset_buf | getattr(self, "_initializing_training_observations", False),
             self.episode_length_buf * self.dt,
         )
-        if self.height_command is not None:
+        if self.scheduler is not None:
+            self.scheduler.advance(switched, student, self.reset_buf, self._pelvis_ground_height())
+            self.grasp_score, grasp_error, wrong_side = self.grasp_region.measure(
+                self.rigid_body_states[:, self.gate_palm_indices], self.box_states, self._box_size)
+        elif self.height_command is not None:
             # Restrict only this opt-in experiment, after the unchanged sampler/ramp.
             state.student_target_command[:, 1] = 0
             state.student_applied_command[:, 1] = 0
@@ -281,6 +298,12 @@ class VelTrackPoseAMP(LeggedRobot):
             hand_force=forces,
             hand_surface_distance=surface_distance,
         )
+        if self.scheduler is not None:
+            if self.scheduler.sequence_stage is not None:
+                measurements["sequence_stage"] = self.executed_sequence_stage
+            measurements.update(command_mode=self.executed_mode, target_mode=self.executed_target_mode,
+                                grasp_error=grasp_error, wrong_side=wrong_side,
+                                next_transition_seconds=self.scheduler.transition_time)
         if self.height_command is not None:
             measurements.update(executed_height=self.executed_height,
                                 next_target_height=self.height_command.target,
@@ -415,6 +438,8 @@ class VelTrackPoseAMP(LeggedRobot):
         if len(env_ids) and hasattr(self, "handoff"):
             self._reset_student_carry_buffers(env_ids)
             self.handoff.reset(env_ids)
+            if self.scheduler is not None:
+                self.scheduler.reset(env_ids)
             if self.height_command is not None:
                 self.height_command.reset(env_ids)
             if self.detailed_diagnostics:
@@ -494,10 +519,17 @@ class VelTrackPoseAMP(LeggedRobot):
     def _reward_carry_bilateral_contact(self):
         return self.hand_contact_filt.all(-1).float()
 
+    def _reward_carry_soft_grasp(self):
+        return self.grasp_score
+
     def _reward_carry_height_tracking(self):
         # No dt here: the existing Student reward preparation scales exactly once.
-        return torch.exp(-(self._pelvis_ground_height() - self.executed_height).square()
-                         / self.cfg.student_rewards.carry_height_sigma)
+        reward = torch.exp(-(self._pelvis_ground_height() - self.executed_height).square()
+                           / self.cfg.student_rewards.carry_height_sigma)
+        if self.scheduler is not None:
+            from legged_gym.decoupled_command import height_tracking_active
+            reward *= height_tracking_active(self.executed_mode, self.executed_command)
+        return reward
 
     def _reward_student_lin_vel_z(self):
         return quat_rotate_inverse(
