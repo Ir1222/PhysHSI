@@ -1,7 +1,7 @@
 """Evaluate velocity/height commands, one complete episode per case/seed.
 
 Each seed runs independent first episodes in parallel PhysX environments.
-Decoupled checkpoints default to stationary height and nominal-height locomotion.
+Decoupled checkpoints use the locomotion height semantics recorded at training.
 The original height grid is available with --command_subset all. Mixed mode
 uses the training scheduler. Sequence mode exercises its ordered transitions.
 """
@@ -74,6 +74,17 @@ def height_cases_from_grid(grid, height_range):
     return cases
 
 
+def stationary_height_cases(cases):
+    """A moving velocity is a single trial regardless of the height grid."""
+    unique = {}
+    for case in cases:
+        if any(case["command"]):
+            name = case["name"].rsplit("_h_", 1)[0]
+            case = dict(case, name=name, height=None)
+        unique[case["name"]] = case
+    return list(unique.values())
+
+
 def save_json(path, value):
     path = Path(path)
     temp = path.with_suffix(path.suffix + ".tmp")
@@ -90,7 +101,7 @@ def worker(manifest_path, seed):
     from legged_gym.envs.g1.carrybox_vel_track_pose_amp_config import VelTrackPoseAMPCfg, enable_height_command
     from legged_gym.mixed_handoff import load_actor, STUDENT_CONTROL
     from rsl_rl.runners.vel_track_pose_amp_on_policy_runner import load_student_actor
-    from analyze_velocity_tracking import REQUIRED, HEIGHT_COLUMNS, read_samples, summarize
+    from analyze_velocity_tracking import REQUIRED, HEIGHT_COLUMNS, metrics as tracking_metrics, read_samples, summarize
     from legged_gym.utils.helpers import class_to_dict
 
     manifest = json.loads(manifest_path.read_text())
@@ -114,9 +125,10 @@ def worker(manifest_path, seed):
             setattr(cfg.height_command, key, value)
         enable_height_command(env_cfg=cfg)
     decoupled = manifest.get("decoupled_grasp", False)
+    stationary_only = manifest.get("stationary_height_only", False)
     if decoupled:
         from legged_gym.envs.g1.carrybox_vel_track_pose_amp_config import enable_decoupled_grasp
-        enable_decoupled_grasp(env_cfg=cfg)
+        enable_decoupled_grasp(env_cfg=cfg, stationary_height_only=stationary_only)
     cfg.diagnostics.detailed = True
     cfg.env.episode_length_s = manifest["episode_length_s"]
     sequence = manifest.get("mode") == "sequence"
@@ -129,7 +141,9 @@ def worker(manifest_path, seed):
         if cfg.handoff.mode == "fixed":
             env.handoff.set_fixed_commands([c["command"] for c in cases])
             if height_cfg:
-                env.height_command.set_fixed_heights([c["height"] for c in cases])
+                # The fixed-height table is dense. The scheduler ignores moving rows.
+                env.height_command.set_fixed_heights([c["height"] if c["height"] is not None else height_cfg["range_m"][0]
+                                                      for c in cases])
         teacher, _ = load_actor(manifest["teacher_checkpoint"], env.device)
         student, _ = load_student_actor(manifest["student_checkpoint"], env.device)
         save_json(directory / "environment.json", dict(
@@ -145,6 +159,8 @@ def worker(manifest_path, seed):
              "student/yaw_tracking_error"})
         if height_cfg:
             fields += sorted(HEIGHT_COLUMNS)
+        if stationary_only:
+            fields.append("height_command_active")
         if decoupled:
             from legged_gym.decoupled_metrics import CommandModeMetrics
             from rsl_rl.modules import AMP
@@ -209,11 +225,15 @@ def worker(manifest_path, seed):
                     metrics.add(diag, scoring & owned, valid, score, raw, bonus)
                     if sequence:
                         velocity, height = diag["executed_command"], diag["executed_height"]
-                        nominal = checkpoint["training_contract"]["nominal_height_m"]
                         moving = velocity.ne(0).any(-1)
-                        adjusting = previous_student & (height != previous_height)
-                        overlap = adjusting & (moving | previous_velocity.ne(0).any(-1))
-                        if (scoring & owned & (overlap | (moving & (height != nominal)))).any():
+                        if stationary_only:
+                            invalid = moving & ((height != 0) | diag["height_command_active"])
+                        else:
+                            nominal = checkpoint["training_contract"]["nominal_height_m"]
+                            adjusting = previous_student & (height != previous_height)
+                            invalid = ((adjusting & (moving | previous_velocity.ne(0).any(-1)))
+                                       | (moving & (height != nominal)))
+                        if (scoring & owned & invalid).any():
                             raise RuntimeError("Overlapping velocity/height transitions in sequence evaluation")
                         completed_sequence |= scoring & owned & (diag["sequence_stage"] == 2) & (velocity[:, 0] == .6)
                         previous_student, previous_height, previous_velocity = owned, height, velocity
@@ -250,6 +270,9 @@ def worker(manifest_path, seed):
         path = directory / (case["name"] + ".csv")
         samples, dt = read_samples(path, manifest["settle_seconds"])
         report = summarize(samples, dt, manifest["settle_seconds"])
+        if stationary_only and manifest["mode"] == "fixed" and any(case["command"]):
+            locomotion = [s for s in samples if s["student"] and not s["height_command_active"]]
+            report["velocity_only_student"] = tracking_metrics(locomotion, dt)
         report.update(case=case, seed=seed, source_csv=str(path.resolve()),
                       source_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
         if report["observed_episodes"] != 1 or report["incomplete_episodes"]:
@@ -299,10 +322,14 @@ def main():
         manifest[name + "_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
     # Parent process inspects weights only; simulation runs in fresh Gym-first workers.
     from rsl_rl.runners.vel_track_pose_amp_on_policy_runner import (read_checkpoint, is_height_checkpoint,
-                                                                 TEMPORAL_TRAINING_CONTRACT, DECOUPLED_TRAINING_CONTRACT)
+        TEMPORAL_TRAINING_CONTRACT, DECOUPLED_CONTRACTS, DECOUPLED_TRAINING_CONTRACT, STATIONARY_HEIGHT_CONTRACT)
     checkpoint = read_checkpoint(manifest["student_checkpoint"])
     height_cfg = None
-    decoupled = checkpoint.get("training_contract") == DECOUPLED_TRAINING_CONTRACT
+    contract = checkpoint.get("training_contract")
+    decoupled = contract in DECOUPLED_CONTRACTS
+    stationary_only = contract == STATIONARY_HEIGHT_CONTRACT
+    if stationary_only:
+        manifest["stationary_height_only"] = True
     temporal = decoupled or checkpoint.get("training_contract") == TEMPORAL_TRAINING_CONTRACT
     if args.command_subset is None:
         args.command_subset = "in_distribution" if decoupled and args.mode == "fixed" else "all"
@@ -333,6 +360,8 @@ def main():
             grid["height"].append(DECOUPLED_TRAINING_CONTRACT["nominal_height_m"])
         try:
             cases = height_cases_from_grid(grid, (low, high))
+            if stationary_only:
+                cases = stationary_height_cases(cases)
         except (ValueError, KeyError) as exc:
             parser.error(str(exc))
     else:
@@ -344,7 +373,7 @@ def main():
     if temporal:
         for case in cases:
             if args.mode == "fixed":
-                nominal = DECOUPLED_TRAINING_CONTRACT["nominal_height_m"] if decoupled else None
+                nominal = contract.get("nominal_height_m") if decoupled else None
                 case["command_distribution"] = temporal_command_distribution(case["command"], case["height"], nominal)
             elif args.mode == "sequence":
                 case["command_distribution"] = "scripted_sequence"

@@ -16,7 +16,7 @@ from legged_gym.utils import task_registry
 from legged_gym.mixed_handoff import load_actor, STUDENT_CONTROL
 from rsl_rl.runners.vel_track_pose_amp_on_policy_runner import (
     read_checkpoint, load_student_actor, is_height_checkpoint, TEMPORAL_TRAINING_CONTRACT,
-    DECOUPLED_TRAINING_CONTRACT)
+    DECOUPLED_CONTRACTS, STATIONARY_HEIGHT_CONTRACT)
 
 
 def get_args():
@@ -75,9 +75,9 @@ def play(args):
         enable_height_command(env_cfg=cfg)
         if args.fixed_command[1] != 0:
             raise ValueError("Height experiment requires fixed_command vy=0")
-        if checkpoint.get("training_contract") == DECOUPLED_TRAINING_CONTRACT:
+        if checkpoint.get("training_contract") in DECOUPLED_CONTRACTS:
             from legged_gym.envs.g1.carrybox_vel_track_pose_amp_config import enable_decoupled_grasp
-            enable_decoupled_grasp(env_cfg=cfg)
+            enable_decoupled_grasp(env_cfg=cfg, stationary_height_only=checkpoint["training_contract"] == STATIONARY_HEIGHT_CONTRACT)
         else:
             cfg.temporal_pose_amp = checkpoint.get("training_contract") == TEMPORAL_TRAINING_CONTRACT
     elif args.fixed_height is not None:

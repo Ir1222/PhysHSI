@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "legged_gym"))
 sys.path.insert(0, str(ROOT / "legged_gym/legged_gym/scripts"))
 from legged_gym.height_command import HeightCommand
-from sweep_velocity_tracking import DEFAULT_GRID, height_cases_from_grid, temporal_command_distribution
+from sweep_velocity_tracking import DEFAULT_GRID, height_cases_from_grid, temporal_command_distribution, stationary_height_cases
 from summarize_velocity_sweep import aggregate_metrics
 import test_velocity_tracking_analysis as analysis_tests
 from test_velocity_tracking_analysis import ANALYSIS, row
@@ -53,6 +53,14 @@ class HeightSweepTests(unittest.TestCase):
                          dict(height=[.73, .73000001])):
             with self.assertRaises(ValueError):
                 height_cases_from_grid(dict(grid, **override), (.68, .78))
+
+    def test_velocity_only_grid_scores_each_velocity_once(self):
+        grid = dict(vx=[0., .6], wz=[-.4, 0., .4], height=[.69, .72])
+        cases = stationary_height_cases(height_cases_from_grid(grid, (.68, .78)))
+        valid = [c for c in cases if temporal_command_distribution(c["command"]) == "in_distribution"]
+        self.assertEqual(len(valid), 5)
+        self.assertEqual([c["height"] for c in valid if not any(c["command"])], [.69, .72])
+        self.assertEqual([c["height"] for c in valid if any(c["command"])], [None] * 3)
 
     def test_fixed_heights_keep_gate_initialization_ramp_and_reset(self):
         h = HeightCommand(3, "cpu", .02, settings())
@@ -97,6 +105,16 @@ class HeightSweepTests(unittest.TestCase):
 
 class HeightAnalysisTests(unittest.TestCase):
     read = analysis_tests.TrackingAnalysisTests.read
+
+    def test_inactive_height_excluded_from_error_and_velocity_scored(self):
+        samples, dt = self.read([
+            row(0, target_height=.72, executed_height=.72, pelvis_ground_height=.71, height_command_active=True),
+            row(1, target_height=0., executed_height=0., pelvis_ground_height=.8, height_command_active=False),
+        ])
+        m = ANALYSIS.metrics(samples, dt)
+        self.assertEqual(m["samples"], 2)
+        self.assertAlmostEqual(m["axes"]["height"]["rmse"], .01)
+        self.assertIsNone(ANALYSIS.metrics(samples[1:], dt)["axes"]["height"])
 
     def test_joint_window_waits_for_height_ramp_and_restarts_on_height_change(self):
         rows = [row(i, target_height=.73, executed_height=.73 if i else .72,

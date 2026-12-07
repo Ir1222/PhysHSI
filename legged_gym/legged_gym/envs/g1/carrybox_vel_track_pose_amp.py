@@ -105,10 +105,11 @@ class VelTrackPoseAMP(LeggedRobot):
             if not math.isfinite(self.cfg.student_rewards.carry_height_sigma) or self.cfg.student_rewards.carry_height_sigma <= 0:
                 raise ValueError("carry_height_sigma must be positive and finite")
         if getattr(self.cfg, "decoupled_grasp", False):
-            from legged_gym.decoupled_command import StudentCommandScheduler
+            from legged_gym.decoupled_command import StudentCommandScheduler, StationaryHeightCommandScheduler
             from legged_gym.soft_grasp import SoftGraspRegion
             self.handoff.external_commands = True
-            self.scheduler = StudentCommandScheduler(self.handoff, self.height_command)
+            scheduler = StationaryHeightCommandScheduler if self.cfg.stationary_height_only else StudentCommandScheduler
+            self.scheduler = scheduler(self.handoff, self.height_command)
             self.grasp_region = SoftGraspRegion(self.device)
             self.grasp_half_turn = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
         self._init_student_carry_buffers()
@@ -304,6 +305,8 @@ class VelTrackPoseAMP(LeggedRobot):
             hand_surface_distance=surface_distance,
         )
         if self.scheduler is not None:
+            if getattr(self.cfg, "stationary_height_only", False):
+                measurements["height_command_active"] = student & (self.executed_height != 0.)
             if self.scheduler.sequence_stage is not None:
                 measurements["sequence_stage"] = self.executed_sequence_stage
             measurements.update(command_mode=self.executed_mode, target_mode=self.executed_target_mode,

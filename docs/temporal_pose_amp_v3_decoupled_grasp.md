@@ -1,14 +1,14 @@
 # temporal_pose_amp_v3_decoupled_grasp
 
-基于 `pose_amp_vel@d6dd149`。训练入口使用 `--temporal_pose_amp_v3_decoupled_grasp`，viewer 与 sweep 根据 checkpoint contract 自动选择环境。Student 从原始 model_17000 的 Actor/std 起步，新增的高度输入列置零。Critic、540D discriminator 与 optimizer 全新初始化。新实验有独立的 version 4 contract，保存和恢复沿用现有 strict resume。
+基于 `pose_amp_vel@d6dd149`。训练入口使用 `--temporal_pose_amp_v3_decoupled_grasp`，viewer 与 sweep 根据 checkpoint contract 自动选择环境。Student 从原始 model_17000 的 Actor/std 起步，新增高度输入列的权重初始化为零。Critic、540D discriminator 与 optimizer 全新初始化。新训练使用 version 5 contract。恢复 version 4 checkpoint 时沿用其行走高度和过渡规则。要训练新版，请从 Teacher 开新 run。
 
 ## 指令与奖励
 
-每个环境独立抽取目标。Hold、静止调高、前进、慢前进、后退、前进左转、前进右转的抽样概率依次为 15%、15%、15%、10%、20%、12.5%、12.5%。稳态速度范围按实验定义，所有模式的 vy 为零。Hold 沿用当前目标高度，调高在原始 0.685773–0.785773 m 范围内均匀抽样，运动高度固定为 0.75 m。首次交接的 applied height 取实际 pelvis 高度。
+每个环境独立抽取目标。Hold、静止调高、前进、慢前进、后退、前进左转、前进右转的抽样概率依次为 15%、15%、15%、10%、20%、12.5%、12.5%。所有模式的 vy 为零。调高在 0.685773–0.785773 m 范围内均匀抽样。静止期间 Hold 沿用当前目标；从行走进入 Hold 时，取停车时的实测骨盆高度作为起点，将目标限制在上述范围。所有运动模式、起步和刹车期间，Actor 和 Critic 高度槽位为 0，表示没有高度指令。静止任务才传入以米为单位的有效高度。AMP 仍观察身体姿态和实测高度。
 
-速度与高度均达到目标后，调度器累计 4–6 s 的稳态时间。减速过程中保持高度；需要改变高度时，必须有一个已执行的零速指令；恢复到目标高度后才开始加速。速度变化率上限为 (0.8, 0.6, 1.2)，高度变化率为 0.05 m/s。调度器按当前指令与新目标计算减速、调高和加速所需的步数。超时上限取 8 s 与上述总时长加 3 个控制步的较大值，以涵盖交接时实测骨盆高度超出目标采样范围的情况。超时诊断包含环境、模式、已用时间、上限以及当前和目标指令。这里的到达条件依据 rate-limited command；机器人实际响应单独计入 tracking error。
+有效指令到达目标后，调度器累计 4–6 s 的稳态时间。转入静止调高时，先把速度指令降到零，从当时实测的骨盆高度开始限速调节。转入行走时立即撤销高度指令，按速度 limiter 起步。速度变化率上限为 (0.8, 0.6, 1.2)，有效高度指令变化率上限为 0.05 m/s。过渡超时保留至少 8 s，并覆盖所需的限速步数和 3 个额外控制步。超时诊断包含环境、模式、已用时间、上限以及当前和目标指令。
 
-姿态奖励沿用 10×54D task-agnostic AMP，style weight 为 2.5，gate floor 为 1。Student 的线速度、yaw、高度、双手接触、软抓握奖励系数依次为 3、4、1.5、1、1。高度奖励只在 Hold、静止调高或恢复高度且执行零速时启用。所有 task reward 沿用原有 dt 缩放、tracking sigma 和正则项。
+姿态奖励沿用 10×54D task-agnostic AMP，style weight 为 2.5，gate floor 为 1。Student 的线速度、yaw、高度、双手接触、软抓握奖励系数依次为 3、4、1.5、1、1。新版只在零速 Hold 和静止调高时计入高度奖励和高度 tracking 误差。所有 task reward 沿用原有 dt 缩放、tracking sigma 和正则项。
 
 `T_box_palms` 把模板左右橡胶手碰撞网格的接触点质心标定到掌部局部坐标。每一步利用实际掌姿态、自由箱体位姿和该环境的完整箱体尺寸恢复接触代理点。模板左、右手分别对应箱体 −Y、+Y 面。切向中心随半尺寸缩放，允许各切向半尺寸 30% 的滑动，抓握区止于面边缘。法向宽容带为 12 mm。超出区域后，用双手距离平方和及 35 mm 衰减尺度计算有界指数奖励。穿过中心平面的手使双手奖励为零；接近中心平面时连续衰减。
 
@@ -93,8 +93,8 @@ done
 
 正式训练入口 `train_vel_track_pose_amp.py` 和原生 `train.py --task carrybox_vel_track_pose_amp` 均支持同名 flag。恢复自身 checkpoint 时用 `--resume --resume_path PATH`。图形 viewer 保留原完整 Approach；fixed 模式可指定 `--fixed_command VX 0 YAW --fixed_height H`。
 
-新版 fixed 主评估每 seed 有 **40** 个组合，含 6 个静止高度、34 个标称高度的合法运动组合。自定义 `--grid_json` 按提供的值筛选；运动 ID 格点需包含高度 0.75。显式 `--command_subset all` 使用原 495 个组合，`--command_subset ood` 可单跑兼容网格的分布外部分。汇总中的 `primary_id` 按静止高度与标称高度运动分别统计，只纳入 ID 试次。mixed 使用训练分布；sequence 使用相同 limiter 和 dwell，依次要求前进、停车降高、回到标称高度、再次前进。
+新版 fixed 主评估每 seed 有 **40** 个组合，含 6 个静止高度、34 个只给速度的运动组合。自定义 `--grid_json` 中每个运动速度仅评估一次，manifest 的运动高度为 null。`--command_subset all` 和 `ood` 可评估额外速度组合。旧 version 4 checkpoint 仍可用 `--command_subset all` 复查原 495 个组合。新版 `primary_id` 包含 `stationary_height` 和 `velocity_only_locomotion`。mixed 使用训练分布；sequence 依次执行前进、停车降高和再次前进。
 
 训练的 `training_metrics.jsonl.executed_command_modes` 和评估的 `seed_*/executed_command_modes.json` 按已执行模式汇总。包括线速度、高度、yaw RMSE、零 yaw RMSE、正负 yaw 的指令及响应、接触比例、两手误差及错侧率、多原因终止计数。AMP score 和 raw reward 只统计有效窗口，AMP bonus 以所有 Student 步为分母，包含 warmup 的零奖励。CSV 中 command_mode 与 target_mode 使用 `decoupled_command.MODE_NAMES` 的下标。sequence 另存第一次完整回合的序列完成数和逐步阶段。
 
-本次使用短程 checkpoint 验证执行时序、网络与优化器、原生 strict resume、图形 viewer 及评估入口。单 seed 的 40 个 fixed ID 试次中，35 个进入 Student，均在稳态统计窗口前结束；12 个 mixed 试次中有 1 个到达时限。连续切换验证使用单独的三轮 smoke checkpoint，24 个试次中有 1 个在同一回合到达最后一段标称高度前进。跟踪质量和自由箱体抓握稳定性的改善仍需正式训练后的多 seed 对照。[验证记录](../evaluation/temporal_pose_amp_v3_decoupled_grasp/validation.json)
+历史 version 4 短程 checkpoint 的单 seed 验证中，40 个 fixed ID 试次有 35 个进入 Student，均在稳态统计窗口前结束；12 个 mixed 试次中有 1 个到达时限。连续切换验证使用单独的三轮 smoke checkpoint，24 个试次中有 1 个到达最后一段标称高度前进。[version 4 验证记录](../evaluation/temporal_pose_amp_v3_decoupled_grasp/validation.json)

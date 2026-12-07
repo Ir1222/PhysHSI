@@ -161,10 +161,11 @@ def enable_temporal_pose_amp(env_cfg=None, train_cfg=None):
         train_cfg.amp.ratio_random_range = [1., 1.]
 
 
-def enable_decoupled_grasp(env_cfg=None, train_cfg=None):
+def enable_decoupled_grasp(env_cfg=None, train_cfg=None, stationary_height_only=True):
     enable_temporal_pose_amp(env_cfg, train_cfg)
     if env_cfg is not None:
         env_cfg.decoupled_grasp = True
+        env_cfg.stationary_height_only = stationary_height_only
         env_cfg.height_command.reward_scale = 1.5
         scales = env_cfg.student_rewards.scales
         scales.carry_height_tracking = env_cfg.height_command.reward_scale

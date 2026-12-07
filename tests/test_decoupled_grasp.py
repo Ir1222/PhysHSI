@@ -8,7 +8,7 @@ import yaml
 
 from legged_gym.decoupled_command import (
     StudentCommandScheduler, NOMINAL_HEIGHT, HOLD, HEIGHT, FORWARD, SLOW, BACKWARD,
-    LEFT, RIGHT, BRAKE, RESTORE)
+    LEFT, RIGHT, BRAKE, RESTORE, RAMP, StationaryHeightCommandScheduler, height_tracking_active)
 from legged_gym.height_command import HeightCommand
 from legged_gym.mixed_handoff import HandoffSettings, HandoffState
 from legged_gym.soft_grasp import SoftGraspRegion, rotate
@@ -16,15 +16,93 @@ from legged_gym.soft_grasp import SoftGraspRegion, rotate
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def scheduler(n=1, device="cpu"):
+def scheduler(n=1, device="cpu", cls=StudentCommandScheduler):
     h = HeightCommand(n, device, .02, SimpleNamespace(range_m=(.68577286, .78577286),
                       fixed_height=None, resampling_time_s=(4, 6), rate_m_s=.05))
     state = HandoffState(n, device, .02, HandoffSettings(student_initial_stand_duration_s=0.))
     state.external_commands = True
-    return StudentCommandScheduler(state, h)
+    return cls(state, h)
 
 
 class DecoupledCommandTests(unittest.TestCase):
+    def test_velocity_only_starts_without_restore_and_height_reanchors_at_stop(self):
+        s = scheduler(3, cls=StationaryHeightCommandScheduler)
+        yes = torch.ones(3, dtype=torch.bool)
+        no = ~yes
+        s.state.settings.mode = "fixed"
+        s.state.set_fixed_commands([[.8, 0., -.65], [.8, 0., .65], [-.4, 0., 0.]])
+        s.height.set_fixed_heights([.69, .70, .71])
+        pelvis = torch.tensor([.3732, 1.1268, .74])
+        s.advance(yes, no, no, pelvis)
+        self.assertTrue((s.executed_mode == RAMP).all())
+        for _ in range(54):
+            self.assertFalse(s.height.target.any() or s.height.applied.any())
+            self.assertFalse(height_tracking_active(s.executed_mode, s.state.student_applied_command).any())
+            s.advance(no, yes, no, pelvis)
+        self.assertEqual(s.executed_mode.tolist(), [RIGHT, LEFT, BACKWARD])
+        s.dwell.zero_()
+        s.state.set_fixed_commands([[0., 0., 0.]] * 3)
+        for _ in range(55):
+            previously_active = s.height.applied != 0
+            previous_height = s.height.applied.clone()
+            pelvis = torch.tensor([.752, .758, .77])
+            s.advance(no, yes, no, pelvis)
+            moving = s.state.student_applied_command.ne(0).any(-1)
+            self.assertFalse(s.height.applied[moving].any())
+            self.assertTrue((s.executed_mode[moving] == BRAKE).all())
+            entered = ~moving & ~previously_active
+            torch.testing.assert_close(s.height.applied[entered], pelvis[entered])
+            self.assertTrue(((s.height.applied - previous_height).abs()[previously_active] <= .001001).all())
+        self.assertTrue((s.executed_mode == HEIGHT).all())
+        self.assertTrue((s.height.applied < pelvis).all())
+        terminal_height = s.height.applied.clone()
+        done = torch.tensor([True, False, False])
+        s.dwell.zero_()
+        s.state.set_fixed_commands([[.6, 0., 0.]] * 3)
+        s.advance(no, yes, done, pelvis)
+        self.assertEqual(s.height.applied[0], terminal_height[0])
+        self.assertTrue((s.state.student_applied_command[~done, 0] > 0).all())
+        self.assertFalse(s.height.applied[~done].any())
+        s.reset(done)
+        s.state.reset(done)
+        s.height.reset(done)
+        self.assertFalse(s.height.applied.any())
+
+    def test_hold_after_walk_uses_height_at_stop(self):
+        s = scheduler(cls=StationaryHeightCommandScheduler)
+        yes = torch.tensor([True])
+        s.state.settings.mode = "fixed"
+        s.state.settings.fixed_command = (.5, 0., 0.)
+        s.advance(yes, ~yes, ~yes, torch.tensor([.71]))
+        s.state.settings.fixed_command = (0., 0., 0.)
+        s.dwell.zero_()
+        s.advance(~yes, yes, ~yes, torch.tensor([.762]))
+        self.assertEqual(s.executed_mode.item(), HOLD)
+        torch.testing.assert_close(s.height.applied, torch.tensor([.762]))
+        torch.testing.assert_close(s.height.target, s.height.applied)
+
+    def test_velocity_only_sequence_leaves_low_hold_immediately(self):
+        s = scheduler(cls=StationaryHeightCommandScheduler)
+        s.enable_evaluation_sequence()
+        yes = torch.tensor([True])
+        pelvis = torch.tensor([.76])
+        s.advance(yes, ~yes, ~yes, pelvis)
+        observed = set()
+        for _ in range(850):
+            stage = s.sequence_stage.item()
+            h = s.height.applied.item()
+            s.advance(~yes, yes, ~yes, pelvis)
+            observed.add(s.executed_mode.item())
+            if stage == 1 and s.sequence_stage.item() == 2:
+                self.assertAlmostEqual(h, s.height.settings.range_m[0], places=6)
+                self.assertEqual(s.height.applied.item(), 0.)
+                self.assertAlmostEqual(s.state.student_applied_command[0, 0].item(), .016, places=6)
+                break
+        else:
+            self.fail("The scripted sequence never left the low hold")
+        self.assertTrue({FORWARD, BRAKE, HEIGHT, RAMP}.issubset(observed))
+        self.assertNotIn(RESTORE, observed)
+
     def test_mixed_targets(self):
         torch.manual_seed(19)
         s = scheduler(50000)

@@ -90,6 +90,12 @@ def main():
             height_mode = torch.zeros_like(owned)
             for mode in (HOLD, HEIGHT, RESTORE):
                 height_mode |= diag["command_mode"] == mode
+            if env.cfg.stationary_height_only:
+                active = owned & height_mode & executed[:, :3].eq(0).all(-1)
+                torch.testing.assert_close(diag["height_command_active"], active)
+                assert not executed[owned & ~active, 3].any()
+                assert (executed[active, 3] > 0).all()
+                report["velocity_only_steps"] = report.get("velocity_only_steps", 0) + int((owned & ~active).sum())
             expected_height = torch.where(owned & height_mode & executed[:, :3].eq(0).all(-1),
                 torch.exp(-(diag["pelvis_ground_height"] - executed[:, 3]).square()
                           / env.cfg.student_rewards.carry_height_sigma), 0.)
@@ -143,6 +149,8 @@ def main():
         assert report['valid_windows'] > 0 and report['amp_loss_batches'] > 0
         assert report['valid_terminal_windows'] > 0
         assert report['rollout_continuations'] > 0
+        if "velocity_only_steps" in report:
+            assert report["velocity_only_steps"] > 0
         report['passed'] = True
     finally:
         stop.set()

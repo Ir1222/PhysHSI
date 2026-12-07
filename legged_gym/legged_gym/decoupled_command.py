@@ -13,6 +13,8 @@ def height_tracking_active(mode, velocity):
 
 class StudentCommandScheduler:
     """Own both targets and applied commands. Time in transition never consumes dwell."""
+    locomotion_height = NOMINAL_HEIGHT
+
     def __init__(self, handoff, height):
         self.state, self.height = handoff, height
         self.mode = torch.zeros_like(handoff.phase)
@@ -49,7 +51,7 @@ class StudentCommandScheduler:
             mode = torch.where(lower, HEIGHT, FORWARD)
             velocity = torch.zeros_like(state.student_target_command[ids])
             velocity[:, 0] = torch.where(lower, 0., .6)
-            target = torch.where(lower, height.settings.range_m[0], NOMINAL_HEIGHT)
+            target = torch.where(lower, height.settings.range_m[0], self.locomotion_height)
         elif state.settings.mode == "mixed":
             mode = torch.multinomial(self.probabilities, n, replacement=True)
             vx = self.vx_low[mode] + torch.rand(n, device=device) * (self.vx_high - self.vx_low)[mode]
@@ -57,7 +59,7 @@ class StudentCommandScheduler:
             velocity = torch.stack((vx, torch.zeros_like(vx), yaw), -1)
             low, high = height.settings.range_m
             target = torch.where(mode == HEIGHT, low + (high-low) * torch.rand(n, device=device),
-                                 torch.where(mode == HOLD, height.target[ids], NOMINAL_HEIGHT))
+                                 torch.where(mode == HOLD, height.target[ids], self.locomotion_height))
         else:
             velocity = torch.zeros_like(state.student_target_command[ids])
             if state.settings.mode == "fixed":
@@ -72,23 +74,27 @@ class StudentCommandScheduler:
             mode[vx >= .4] = FORWARD
             mode[yaw > 0] = LEFT
             mode[yaw < 0] = RIGHT
-            target = torch.where(mode == HOLD, height.target[ids], NOMINAL_HEIGHT)
+            moving = velocity.ne(0).any(-1)
+            target = torch.where(moving, self.locomotion_height, height.target[ids])
             if height.fixed_heights is not None or height.settings.fixed_height is not None:
                 target[:] = (height.fixed_heights[ids] if height.fixed_heights is not None
                              else height.settings.fixed_height)
                 target = torch.where((target - NOMINAL_HEIGHT).abs() <= 1e-7, NOMINAL_HEIGHT, target)
                 mode[mode == HOLD] = HEIGHT
-            moving = velocity.ne(0).any(-1)
+                if self.locomotion_height == 0.:
+                    target[moving] = 0.
             valid_speed = ((vx >= -.6) & (vx <= -.1)) | ((vx >= .1) & (vx <= 1.2))
             valid_turn = (vx >= .4) & (vx <= 1.) & (yaw.abs() >= .1) & (yaw.abs() <= .7)
-            mode[moving & ((target != NOMINAL_HEIGHT) | ~torch.where(yaw == 0, valid_speed, valid_turn))] = OOD
+            mode[moving & ((target != self.locomotion_height) | ~torch.where(yaw == 0, valid_speed, valid_turn))] = OOD
         self.mode[ids] = mode
         state.student_target_command[ids] = velocity
         height.target[ids] = target
         self.dwell[ids] = 4 + 2 * torch.rand(n, device=device)
         self.transition_time[ids] = 0
-        # At handoff applied height is the measured pelvis height, which may
-        # be outside the training target range. Budget all three ordered ramps.
+        self._budget_transition(ids, velocity, target)
+
+    def _budget_transition(self, ids, velocity, target):
+        state, height = self.state, self.height
         applied = state.student_applied_command[ids]
         height_delta = (target - height.applied[ids]).abs()
         start_velocity = torch.where(height_delta[:, None] > 0, 0., applied)
@@ -112,6 +118,20 @@ class StudentCommandScheduler:
         due = (active & (self.dwell <= 0)).nonzero().flatten()
         if len(due):
             self._select(due)
+        reached, mode = self._apply(active, switched, pelvis)
+        self.executed_mode[active] = mode[active]
+        self.transition_time = torch.where(active & ~reached, self.transition_time + state.dt, 0.)
+        self.timeout = self.transition_time > self.transition_limit_s
+        if self.timeout.any():
+            ids = self.timeout.nonzero().flatten()
+            raise RuntimeError("Student transition timeout: env={}, mode={}, elapsed_s={}, limit_s={}, "
+                               "velocity={}, target_velocity={}, height={}, target_height={}".format(
+                ids.tolist(), self.mode[ids].tolist(), self.transition_time[ids].tolist(),
+                self.transition_limit_s[ids].tolist(), state.student_applied_command[ids].tolist(),
+                state.student_target_command[ids].tolist(), height.applied[ids].tolist(), height.target[ids].tolist()))
+
+    def _apply(self, active, switched, pelvis):
+        state, height = self.state, self.height
         # Finish braking before changing height, finish height ramp before accelerating.
         v, target = state.student_applied_command, state.student_target_command
         height_change = height.applied != height.target
@@ -128,13 +148,39 @@ class StudentCommandScheduler:
         mode[~reached & ~height_change] = RAMP
         mode[(height_change | target.eq(0).all(-1)) & moving & ~reached] = BRAKE
         mode[height_change & ~moving & (self.mode >= FORWARD)] = RESTORE
-        self.executed_mode[active] = mode[active]
-        self.transition_time = torch.where(active & ~reached, self.transition_time + state.dt, 0.)
-        self.timeout = self.transition_time > self.transition_limit_s
-        if self.timeout.any():
-            ids = self.timeout.nonzero().flatten()
-            raise RuntimeError("Student transition timeout: env={}, mode={}, elapsed_s={}, limit_s={}, "
-                               "velocity={}, target_velocity={}, height={}, target_height={}".format(
-                ids.tolist(), self.mode[ids].tolist(), self.transition_time[ids].tolist(),
-                self.transition_limit_s[ids].tolist(), v[ids].tolist(), target[ids].tolist(),
-                height.applied[ids].tolist(), height.target[ids].tolist()))
+        return reached, mode
+
+
+class StationaryHeightCommandScheduler(StudentCommandScheduler):
+    """Zero in the appended observation means height control is inactive."""
+    locomotion_height = 0.
+
+    def _budget_transition(self, ids, velocity, target):
+        state, height = self.state, self.height
+        velocity_ticks = ((velocity - state.student_applied_command[ids]).abs() / self.velocity_step).amax(-1).ceil()
+        # After braking, budget the height ramp from the pelvis measured at the stop.
+        known = (target > 0) & (height.applied[ids] > 0)
+        height_ticks = ((target - height.applied[ids]).abs() / (height.settings.rate_m_s * state.dt)).ceil()
+        limit = ((velocity_ticks + torch.where(known, height_ticks, 0.) + 3) * state.dt).clamp_min(8.)
+        self.transition_limit_s[ids] = torch.where(torch.isfinite(limit), limit, 8.)
+
+    def _apply(self, active, switched, pelvis):
+        state, height = self.state, self.height
+        v, target = state.student_applied_command, state.student_target_command
+        v[active] += (target - v).clamp(-self.velocity_step, self.velocity_step)[active]
+        at_velocity = (v == target).all(-1)
+        stationary = (self.mode == HOLD) | (self.mode == HEIGHT)
+        enabled = stationary & at_velocity
+        height.applied[active & ~enabled] = 0.
+        anchor = active & enabled & (height.applied == 0)
+        height.applied[anchor] = pelvis[anchor]
+        hold = anchor & (self.mode == HOLD)
+        height.target[hold] = pelvis[hold].clamp(*height.settings.range_m)
+        step = height.settings.rate_m_s * state.dt
+        remaining_ticks = ((height.target - height.applied).abs() / step).ceil()
+        limit = (self.transition_time + (remaining_ticks + 3) * state.dt).clamp_min(8.)
+        self.transition_limit_s[anchor] = torch.where(torch.isfinite(limit), limit, 8.)[anchor]
+        adjust = active & enabled & ~anchor & ~switched
+        height.applied[adjust] += (height.target - height.applied).clamp(-step, step)[adjust]
+        mode = torch.where(at_velocity, self.mode, torch.where(stationary, BRAKE, RAMP))
+        return at_velocity & (~stationary | (height.applied == height.target)), mode

@@ -36,7 +36,7 @@ def plot_sweep(results, grouped, manifest, directory):
         save(fig, directory, manifest["mode"] + "_tracking")
         return
 
-    heights = sorted({r["case"]["height"] for r in results})
+    heights = sorted({r["case"]["height"] for r in results}, key=lambda h: -1. if h is None else h)
     vx_values = sorted({r["case"]["command"][0] for r in results})
     wz_values = sorted({r["case"]["command"][2] for r in results})
     lookup = {(r["case"]["height"], *r["case"]["command"][::2]): r for r in results}
@@ -62,13 +62,13 @@ def plot_sweep(results, grouped, manifest, directory):
             ax.set_yticks(range(len(wz_values)))
             ax.set_yticklabels(["{:g}".format(x) for x in wz_values])
             ax.set(xlabel="vx command (m/s)", ylabel="Yaw command (rad/s)",
-                   title="h={:.4f} m | {}".format(height, label))
+                   title=("Velocity only" if height is None else "h={:.4f} m".format(height)) + " | " + label)
             fig.colorbar(im, ax=ax, shrink=.8)
     fig.suptitle("Fixed-command grid | joint command-stable window | blank = no usable window\n"
                  "Failure trials retained; horizon fraction also includes Teacher failures", y=1.015)
     save(fig, directory, "height_velocity_heatmaps")
 
-    if (0. not in vx_values or 0. not in wz_values or
+    if (None in heights or 0. not in vx_values or 0. not in wz_values or
             any((h, vx, 0.) not in lookup for h in heights for vx in vx_values) or
             any((h, 0., wz) not in lookup for h in heights for wz in wz_values)):
         return  # A custom grid need not contain pure-axis slices.
@@ -128,7 +128,7 @@ def plot_traces(manifest, directory):
         mid = (low + high) / 2
         requested = [(0., 0., low), (0., 0., mid), (0., 0., high), (.3, 0., mid), (0., .3, mid)]
         chosen = [min(cases, key=lambda c: abs(c["command"][0] - vx) + abs(c["command"][2] - wz)
-                      + abs(c["height"] - h)) for vx, wz, h in requested]
+                      + (abs(c["height"] - h) if c["height"] is not None else 0.)) for vx, wz, h in requested]
     for name in dict.fromkeys(c["name"] for c in chosen):
         samples, _ = read_samples(directory / ("seed_" + str(manifest["seeds"][0])) / (name + ".csv"),
                                   manifest["settle_seconds"])

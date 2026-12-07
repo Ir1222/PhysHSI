@@ -170,7 +170,12 @@ def update_cfg_from_args(env_cfg, cfg_train, args):
         if getattr(args, "task", "carrybox_vel_track_pose_amp") != "carrybox_vel_track_pose_amp":
             raise ValueError("Decoupled grasp requires carrybox_vel_track_pose_amp")
         from legged_gym.envs.g1.carrybox_vel_track_pose_amp_config import enable_decoupled_grasp
-        enable_decoupled_grasp(env_cfg, cfg_train)
+        stationary_only = True
+        if env_cfg is not None and getattr(args, "resume", False) and getattr(args, "resume_path", None):
+            from rsl_rl.runners.vel_track_pose_amp_on_policy_runner import read_checkpoint, DECOUPLED_TRAINING_CONTRACT
+            path = args.resume_path.format(LEGGED_GYM_ROOT_DIR=LEGGED_GYM_ROOT_DIR)
+            stationary_only = read_checkpoint(path).get("training_contract") != DECOUPLED_TRAINING_CONTRACT
+        enable_decoupled_grasp(env_cfg, cfg_train, stationary_height_only=stationary_only)
     # seed
     if env_cfg is not None:
         # num envs

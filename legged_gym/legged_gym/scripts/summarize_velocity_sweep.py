@@ -16,7 +16,7 @@ def aggregate_metrics(reports, key):
     axes = AXES + (("height",) if any("height" in r.get("measurement_axes", [])
                                     or "height" in (r[key]["axes"] or {}) for r in reports) else ())
     for axis in axes:
-        values = [m["axes"][axis] for m in valid]
+        values = [m["axes"][axis] for m in valid if m["axes"].get(axis)]
         if not values:
             result["axes"][axis] = None
             continue
@@ -180,10 +180,14 @@ def main():
         write_csv(directory / "command_distribution_summary.csv", [flat_row(r) for r in distributions])
     if manifest.get("decoupled_grasp") and manifest.get("mode") == "fixed":
         primary = {}
-        for stationary, label in ((True, "stationary_height"), (False, "nominal_height_locomotion")):
+        moving_label = "velocity_only_locomotion" if manifest.get("stationary_height_only") else "nominal_height_locomotion"
+        for stationary, label in ((True, "stationary_height"), (False, moving_label)):
             cohort = [r for r in all_reports if r["case"]["command_distribution"] == "in_distribution"
                       and (not any(r["case"]["command"])) == stationary]
             if cohort:
+                if manifest.get("stationary_height_only") and not stationary:
+                    # A full-Approach trial can end during the initial forced hold.
+                    cohort = [dict(r, all_student=r["velocity_only_student"]) for r in cohort]
                 primary[label] = aggregate_case(dict(name=label, axis="distribution", value=0., command=None), cohort)
         summary["primary_id"] = primary
     (directory / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
@@ -200,11 +204,12 @@ def main():
                                                [r for r in all_reports if r["seed"] == seed]))
             write_csv(directory / (manifest["mode"] + "_by_seed.csv"), [flat_row(r) for r in grouped])
         else:
-            for height in sorted({c["height"] for c in manifest["cases"]}):
+            for height in sorted({c["height"] for c in manifest["cases"] if c["height"] is not None}):
                 grouped.append(aggregate_case(dict(name="h_{:.6f}".format(height), axis="height", value=height,
                                                    command=None, height=height),
                                                [r for r in all_reports if r["case"]["height"] == height]))
-            write_csv(directory / "height_summary.csv", [flat_row(r) for r in grouped])
+            if grouped:
+                write_csv(directory / "height_summary.csv", [flat_row(r) for r in grouped])
         print("Trials: {}; reached Student: {}; horizon: {}; Teacher failures/timeouts: {}/{}; Student failures: {}".format(
             overview["trials"], overview["reached_student"], overview["horizon_with_student"],
             overview["teacher_failures"], overview["teacher_timeouts"], overview["student_failures"]))

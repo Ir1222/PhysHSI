@@ -111,6 +111,7 @@ def read_samples(path, settle_seconds=2.0):
             episode_time_s=float(row["episode_time"]), student_time_s=float(row["student_time"]),
             student=phase == 1, constant_window=bool(constant_window),
             target=target, applied=applied, actual=actual,
+            height_command_active=boolean(row["height_command_active"]) if "height_command_active" in row else height,
             reset=boolean(row["robot_reset"]), failure=boolean(row["failure"]),
             timeout=boolean(row["timeout"]), termination_reason=int(row["student/termination_reason"]),
             bilateral_contact=boolean(row["student/bilateral_contact"]) if "student/bilateral_contact" in row else None,
@@ -129,12 +130,16 @@ def metrics(samples, dt):
     error = actual - applied
     axes = {}
     for i, name in enumerate(axes_for(samples)):
+        use = [s["height_command_active"] for s in samples] if name == "height" else slice(None)
+        if name == "height" and not any(use):
+            axes[name] = None
+            continue
         axes[name] = dict(
             unit=unit_for(name),
-            target_mean=float(target[:, i].mean()), command_mean=float(applied[:, i].mean()),
-            measured_mean=float(actual[:, i].mean()), bias=float(error[:, i].mean()),
-            mae=float(np.abs(error[:, i]).mean()), rmse=float(np.sqrt(np.mean(error[:, i] ** 2))),
-            p95_abs_error=float(np.percentile(np.abs(error[:, i]), 95)),
+            target_mean=float(target[use, i].mean()), command_mean=float(applied[use, i].mean()),
+            measured_mean=float(actual[use, i].mean()), bias=float(error[use, i].mean()),
+            mae=float(np.abs(error[use, i]).mean()), rmse=float(np.sqrt(np.mean(error[use, i] ** 2))),
+            p95_abs_error=float(np.percentile(np.abs(error[use, i]), 95)),
         )
     contacts = [s["bilateral_contact"] for s in samples if s["bilateral_contact"] is not None]
     return dict(
@@ -193,7 +198,8 @@ def summarize(samples, dt, settle_seconds):
         incomplete_episodes=sum(e["outcome"] == "incomplete" for e in episode_reports),
         all_student=metrics(student, dt), constant_command_window=metrics(constant, dt),
         per_command_constant_window=[dict(target_command=list(key[:3]),
-                                         **({"target_height": key[3]} if len(key) == 4 else {}), **metrics(rows, dt))
+                                         **({"target_height": key[3] if rows[0]["height_command_active"] else None}
+                                            if len(key) == 4 else {}), **metrics(rows, dt))
                                      for key, rows in sorted(groups.items())],
         episodes=episode_reports,
     )
@@ -207,6 +213,8 @@ def write_flat_csv(samples, output):
             for name in ("target", "applied", "actual"):
                 row[name + "_" + axis] = float(sample[name][i])
             row["error_" + axis] = float(sample["actual"][i] - sample["applied"][i]) if sample["student"] else ""
+            if axis == "height" and not sample["height_command_active"]:
+                row["target_height"] = row["applied_height"] = row["error_height"] = ""
         row["actual_planar_speed"] = float(np.linalg.norm(sample["actual"][:2]))
         row["applied_planar_speed"] = float(np.linalg.norm(sample["applied"][:2]))
         rows.append(row)
@@ -241,7 +249,8 @@ def write_figures(samples, output):
                     ("applied", "Applied command", "#0077BB", "--"),
                     ("actual", "Measured", "#EE7733", "-"),
                 ):
-                    ax.plot(time, [s[field][i] for s in part], color=color, linestyle=style,
+                    ax.plot(time, [s[field][i] if names[i] != "height" or field == "actual" or s["height_command_active"]
+                                   else np.nan for s in part], color=color, linestyle=style,
                             linewidth=1.15, label=label if first else None)
                 # axvspan leaves the physical y-axis limits unchanged.
                 start = None

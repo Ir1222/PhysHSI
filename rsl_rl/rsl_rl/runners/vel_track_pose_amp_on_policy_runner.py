@@ -37,9 +37,14 @@ DECOUPLED_TRAINING_CONTRACT = dict(TEMPORAL_TRAINING_CONTRACT, version=4,
     experiment="temporal_pose_amp_v3_decoupled_grasp", velocity_sampling="decoupled_student_scheduler",
     nominal_height_m=NOMINAL_HEIGHT, grasp_template_sha256=TEMPLATE_SHA256)
 
+STATIONARY_HEIGHT_CONTRACT = dict(TEMPORAL_TRAINING_CONTRACT, version=5,
+    experiment="temporal_pose_amp_v3_decoupled_grasp", velocity_sampling="decoupled_student_scheduler",
+    student_command="stationary_pelvis_ground_height_m_zero_when_inactive", grasp_template_sha256=TEMPLATE_SHA256)
+DECOUPLED_CONTRACTS = (DECOUPLED_TRAINING_CONTRACT, STATIONARY_HEIGHT_CONTRACT)
+
 
 def is_height_checkpoint(checkpoint):
-    return checkpoint.get("training_contract") in (HEIGHT_TRAINING_CONTRACT, TEMPORAL_TRAINING_CONTRACT, DECOUPLED_TRAINING_CONTRACT)
+    return checkpoint.get("training_contract") in (HEIGHT_TRAINING_CONTRACT, TEMPORAL_TRAINING_CONTRACT, *DECOUPLED_CONTRACTS)
 
 
 def read_checkpoint(path):
@@ -181,7 +186,8 @@ class VelTrackPoseAMPOnPolicyRunner:
             if train_cfg["environment"].get("decoupled_grasp", False):
                 from legged_gym.decoupled_metrics import CommandModeMetrics
                 self.mode_metrics = CommandModeMetrics()
-                self.training_contract = dict(DECOUPLED_TRAINING_CONTRACT)
+                self.training_contract = dict(STATIONARY_HEIGHT_CONTRACT if env.cfg.stationary_height_only
+                                              else DECOUPLED_TRAINING_CONTRACT)
                 if self.teacher_identity["sha256"] != "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f":
                     raise ValueError("Decoupled grasp requires the original frozen model_17000")
         ac = ActorCritic(self.training_contract["actor_obs"], self.training_contract["critic_obs"],

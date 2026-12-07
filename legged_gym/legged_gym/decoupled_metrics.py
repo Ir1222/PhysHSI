@@ -27,6 +27,11 @@ class CommandModeMetrics:
             "amp_score": score * valid, "amp_raw": raw * valid, "amp_bonus": bonus, "bilateral_contact": diag["student/bilateral_contact"],
         }
         denominators = {"amp_raw": "amp_valid_steps", "amp_score": "amp_valid_steps"}
+        if "height_command_active" in diag:
+            active = diag["height_command_active"]
+            metrics["height_tracking_steps"] = active
+            metrics["pelvis_height_rmse"] *= active
+            denominators["pelvis_height_rmse"] = "height_tracking_steps"
         for name, mask in (("zero", yaw == 0), ("positive", yaw > 0), ("negative", yaw < 0)):
             prefix = "yaw_" + name
             count = prefix + "_steps"
