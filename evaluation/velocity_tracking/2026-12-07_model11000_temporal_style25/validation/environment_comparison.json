@@ -1,0 +1,48 @@
+{
+  "fixed": {
+    "seed_1": [
+      {
+        "path": "environment.temporal_pose_amp",
+        "old": null,
+        "new": true
+      }
+    ],
+    "seed_2": [
+      {
+        "path": "environment.temporal_pose_amp",
+        "old": null,
+        "new": true
+      }
+    ],
+    "seed_3": [
+      {
+        "path": "environment.temporal_pose_amp",
+        "old": null,
+        "new": true
+      }
+    ]
+  },
+  "mixed": {
+    "seed_1": [
+      {
+        "path": "environment.temporal_pose_amp",
+        "old": null,
+        "new": true
+      }
+    ],
+    "seed_2": [
+      {
+        "path": "environment.temporal_pose_amp",
+        "old": null,
+        "new": true
+      }
+    ],
+    "seed_3": [
+      {
+        "path": "environment.temporal_pose_amp",
+        "old": null,
+        "new": true
+      }
+    ]
+  }
+}

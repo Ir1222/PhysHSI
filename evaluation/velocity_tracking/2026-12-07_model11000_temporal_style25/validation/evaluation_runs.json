@@ -1,0 +1,38 @@
+[
+  {
+    "mode": "fixed",
+    "exit_code": 0,
+    "manifest_sha256": "445622d6cbc2feca2f0b508b6919bbc3ea4c068f0fb6fdff3df6dcb57ba4a972",
+    "completed_seeds": [
+      1,
+      2,
+      3
+    ],
+    "trials": 1485,
+    "reached_student": 1241,
+    "horizon_with_student": 805,
+    "teacher_failures": 69,
+    "teacher_timeouts": 175,
+    "student_failures": 436,
+    "inference_only": true,
+    "summary": "experiments/temporal_style25_model11000_eval/fixed/overview.json"
+  },
+  {
+    "mode": "mixed",
+    "exit_code": 0,
+    "manifest_sha256": "77754900db4d72d24d660f2cd6379ad94a3e43fb0615d6ecc674acc9cbe15d3d",
+    "completed_seeds": [
+      1,
+      2,
+      3
+    ],
+    "trials": 48,
+    "reached_student": 43,
+    "horizon_with_student": 22,
+    "teacher_failures": 0,
+    "teacher_timeouts": 5,
+    "student_failures": 21,
+    "inference_only": true,
+    "summary": "experiments/temporal_style25_model11000_eval/mixed/overview.json"
+  }
+]

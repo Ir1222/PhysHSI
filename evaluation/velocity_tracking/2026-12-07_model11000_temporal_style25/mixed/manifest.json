@@ -1,0 +1,197 @@
+{
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "mode": "mixed",
+  "episode_length_s": 60.0,
+  "settle_seconds": 2.0,
+  "rl_device": "cuda:0",
+  "teacher_checkpoint": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/minimal_carrybox/Oct25_19-58-13_loco_pickup_hold_resume/model_17000.pt",
+  "teacher_checkpoint_sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+  "student_checkpoint": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/vel_track_pose_amp/temporal_pose_amp_v2_style25/model_11000.pt",
+  "student_checkpoint_sha256": "8fb2d2415ff1384758b4f66598609334e9e80257eb13cba92eb2940032cbd636",
+  "temporal_pose_amp": true,
+  "command_subset": "all",
+  "height_command": {
+    "enabled": true,
+    "fixed_height": null,
+    "range_m": [
+      0.6857728600502014,
+      0.7857728600502014
+    ],
+    "rate_m_s": 0.05,
+    "resampling_time_s": [
+      4.0,
+      6.0
+    ],
+    "reward_scale": 1.0,
+    "reward_sigma": 0.0025
+  },
+  "student_training_contract": {
+    "actor_obs": 739,
+    "critic_obs": 127,
+    "actions": 29,
+    "history_frames": 6,
+    "amp_motion_obs": 540,
+    "amp_discriminator_obs": 540,
+    "amp_frame_features": 54,
+    "amp_history": 10,
+    "expert_source": "Task-Agnostic-Temporal-Pose-HOLD+CarryWith",
+    "version": 3,
+    "student_command": "append_applied_pelvis_ground_height_m",
+    "history_frame_features": 123,
+    "teacher_actor_obs": 738,
+    "velocity_command": "vx,vy=0,wz",
+    "experiment": "temporal_pose_amp_v2",
+    "amp_condition": null,
+    "amp_order": "oldest_to_newest",
+    "amp_validity": "10_student_post_steps",
+    "velocity_sampling": "stand30_forward25_backward20_forward_turn25"
+  },
+  "cases": [
+    {
+      "name": "mixed_000",
+      "axis": "mixed",
+      "value": 0.0,
+      "command": null,
+      "height": null,
+      "command_distribution": "mixed_training_distribution"
+    },
+    {
+      "name": "mixed_001",
+      "axis": "mixed",
+      "value": 0.0,
+      "command": null,
+      "height": null,
+      "command_distribution": "mixed_training_distribution"
+    },
+    {
+      "name": "mixed_002",
+      "axis": "mixed",
+      "value": 0.0,
+      "command": null,
+      "height": null,
+      "command_distribution": "mixed_training_distribution"
+    },
+    {
+      "name": "mixed_003",
+      "axis": "mixed",
+      "value": 0.0,
+      "command": null,
+      "height": null,
+      "command_distribution": "mixed_training_distribution"
+    },
+    {
+      "name": "mixed_004",
+      "axis": "mixed",
+      "value": 0.0,
+      "command": null,
+      "height": null,
+      "command_distribution": "mixed_training_distribution"
+    },
+    {
+      "name": "mixed_005",
+      "axis": "mixed",
+      "value": 0.0,
+      "command": null,
+      "height": null,
+      "command_distribution": "mixed_training_distribution"
+    },
+    {
+      "name": "mixed_006",
+      "axis": "mixed",
+      "value": 0.0,
+      "command": null,
+      "height": null,
+      "command_distribution": "mixed_training_distribution"
+    },
+    {
+      "name": "mixed_007",
+      "axis": "mixed",
+      "value": 0.0,
+      "command": null,
+      "height": null,
+      "command_distribution": "mixed_training_distribution"
+    },
+    {
+      "name": "mixed_008",
+      "axis": "mixed",
+      "value": 0.0,
+      "command": null,
+      "height": null,
+      "command_distribution": "mixed_training_distribution"
+    },
+    {
+      "name": "mixed_009",
+      "axis": "mixed",
+      "value": 0.0,
+      "command": null,
+      "height": null,
+      "command_distribution": "mixed_training_distribution"
+    },
+    {
+      "name": "mixed_010",
+      "axis": "mixed",
+      "value": 0.0,
+      "command": null,
+      "height": null,
+      "command_distribution": "mixed_training_distribution"
+    },
+    {
+      "name": "mixed_011",
+      "axis": "mixed",
+      "value": 0.0,
+      "command": null,
+      "height": null,
+      "command_distribution": "mixed_training_distribution"
+    },
+    {
+      "name": "mixed_012",
+      "axis": "mixed",
+      "value": 0.0,
+      "command": null,
+      "height": null,
+      "command_distribution": "mixed_training_distribution"
+    },
+    {
+      "name": "mixed_013",
+      "axis": "mixed",
+      "value": 0.0,
+      "command": null,
+      "height": null,
+      "command_distribution": "mixed_training_distribution"
+    },
+    {
+      "name": "mixed_014",
+      "axis": "mixed",
+      "value": 0.0,
+      "command": null,
+      "height": null,
+      "command_distribution": "mixed_training_distribution"
+    },
+    {
+      "name": "mixed_015",
+      "axis": "mixed",
+      "value": 0.0,
+      "command": null,
+      "height": null,
+      "command_distribution": "mixed_training_distribution"
+    }
+  ],
+  "source_sha256": {
+    "/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/scripts/sweep_velocity_tracking.py": "98abb5931986940e4a88de98f7e5bb99d62761318884ff00a101e1df43a72af8",
+    "/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/scripts/analyze_velocity_tracking.py": "9556e46abe2a72f262e82e332b802be0a92a0ee5a7e57b36c82d3f4cccfbe03a",
+    "/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/scripts/summarize_velocity_sweep.py": "fdc2601f496a71599180e70739f4fc58688770ea4af1f0dabac47a8dfb5a0db7",
+    "/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/scripts/height_sweep_figures.py": "e93778c6b5b9638268d62d444b08f4434c5393ded2f88cb20773c8e72444561f",
+    "/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/mixed_handoff.py": "1a5d1c8d17a34fa9c82dd55b8e0e5f035aee81cdd021d45edd788bc861bf245b",
+    "/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/height_command.py": "0a307b466cd1414cf132a20277b6cf1cdf1dd2b2a57a258f2ed113484fc5bccb",
+    "/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/envs/g1/carrybox_vel_track_pose_amp.py": "ca0669c19972ceb9c9f94508778490b94d86065c54c7cdc7771bfdf48b175a40",
+    "/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/envs/g1/carrybox_vel_track_pose_amp_config.py": "15a85c40ff53a3b4a138a71463824607e5d5408038fdf944f17894760d9334cf",
+    "/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/envs/g1/carrybox.py": "e9500aabcab87f4f039b53f63a1d4d76dc61a8b5776201283092ad910b71af81",
+    "/home/han/pyx/PhysHSI-carrybox/legged_gym/legged_gym/envs/g1/carrybox_config.py": "492d990267da41e750cc06c3e5d4bd3a03cfbc88a311d26b2b654117ed2d3cca",
+    "/home/han/pyx/PhysHSI-carrybox/rsl_rl/rsl_rl/runners/vel_track_pose_amp_on_policy_runner.py": "49de6ca59b9b658ebab08ac5079e6e3af23e4216116164ec316b306c0fb77d5b"
+  },
+  "created_utc": "2026-12-07T03:58:26.039516+00:00"
+}

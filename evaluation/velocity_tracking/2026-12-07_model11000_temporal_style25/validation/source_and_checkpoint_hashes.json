@@ -1,0 +1,14 @@
+[
+  {
+    "mode": "fixed",
+    "source_files": 11,
+    "checkpoints": 2,
+    "status": "passed"
+  },
+  {
+    "mode": "mixed",
+    "source_files": 11,
+    "checkpoints": 2,
+    "status": "passed"
+  }
+]

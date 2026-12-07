@@ -1,0 +1,16 @@
+raw_seed1_group0.tar.gz 20.46 MiB
+raw_seed1_group1.tar.gz 21.33 MiB
+raw_seed1_group2.tar.gz 21.79 MiB
+raw_seed1_group3.tar.gz 18.7 MiB
+raw_seed1_group4.tar.gz 20.22 MiB
+raw_seed2_group0.tar.gz 19.29 MiB
+raw_seed2_group1.tar.gz 20.04 MiB
+raw_seed2_group2.tar.gz 17.44 MiB
+raw_seed2_group3.tar.gz 17.41 MiB
+raw_seed2_group4.tar.gz 21.34 MiB
+raw_seed3_group0.tar.gz 20.17 MiB
+raw_seed3_group1.tar.gz 18.46 MiB
+raw_seed3_group2.tar.gz 19.42 MiB
+raw_seed3_group3.tar.gz 19.19 MiB
+raw_seed3_group4.tar.gz 19.82 MiB
+seed_metadata.tar.gz 0.01 MiB

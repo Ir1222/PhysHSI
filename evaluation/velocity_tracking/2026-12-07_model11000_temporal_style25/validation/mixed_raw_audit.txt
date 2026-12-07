@@ -1,0 +1,37 @@
+Verified seed 1
+Verified seed 2
+Verified seed 3
+{
+  "trials": 48,
+  "rows": 90971,
+  "student_rows": 62789,
+  "constant_rows": 14649,
+  "first_height_initializations": 43,
+  "measured_axes": [
+    "vx",
+    "vy",
+    "wz",
+    "height"
+  ],
+  "maximum_applied_change_per_second": [
+    0.800001639127768,
+    0.0,
+    1.2000009685754993,
+    0.049999357387409155
+  ],
+  "minimum_target": [
+    -0.5872491002082825,
+    0.0,
+    -0.6972530484199524,
+    0.6858296394348145
+  ],
+  "maximum_target": [
+    1.1481503248214722,
+    0.0,
+    0.6790946125984192,
+    0.7852122783660889
+  ],
+  "temporal_mixed_target_rows": 62789,
+  "status": "passed",
+  "manifest_sha256": "77754900db4d72d24d660f2cd6379ad94a3e43fb0615d6ecc674acc9cbe15d3d"
+}

@@ -1,0 +1,193 @@
+{
+  "evaluation_code_commit": "864d65c23ca02e49a032ae29fe7ff88f2859660a",
+  "host_platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.17",
+  "software": {
+    "python": "3.8.20 (default, Oct  3 2024, 15:24:27) \n[GCC 11.2.0]",
+    "numpy": "1.23.5",
+    "torch": "2.4.1+cu118",
+    "torch_cuda": "11.8"
+  },
+  "gpu": "NVIDIA GeForce RTX 4090 D, 580.196.07, 24564 MiB",
+  "checkpoint": "legged_gym/logs/vel_track_pose_amp/temporal_pose_amp_v2_style25/model_11000.pt",
+  "student_checkpoint_sha256": "8fb2d2415ff1384758b4f66598609334e9e80257eb13cba92eb2940032cbd636",
+  "teacher_checkpoint_sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+  "collection_iteration": 11000,
+  "optimizer_updates": 11000,
+  "optimizer_steps": 220000,
+  "training_contract": {
+    "actor_obs": 739,
+    "critic_obs": 127,
+    "actions": 29,
+    "history_frames": 6,
+    "amp_motion_obs": 540,
+    "amp_discriminator_obs": 540,
+    "amp_frame_features": 54,
+    "amp_history": 10,
+    "expert_source": "Task-Agnostic-Temporal-Pose-HOLD+CarryWith",
+    "version": 3,
+    "student_command": "append_applied_pelvis_ground_height_m",
+    "history_frame_features": 123,
+    "teacher_actor_obs": 738,
+    "velocity_command": "vx,vy=0,wz",
+    "experiment": "temporal_pose_amp_v2",
+    "amp_condition": null,
+    "amp_order": "oldest_to_newest",
+    "amp_validity": "10_student_post_steps",
+    "velocity_sampling": "stand30_forward25_backward20_forward_turn25"
+  },
+  "training_amp": {
+    "carrywith_ratio": 0.7,
+    "discriminator_num_obs": 540,
+    "enabled": true,
+    "expert_config": "/home/han/pyx/PhysHSI-carrybox/legged_gym/resources/config/carrybox_pose_amp_r1_expanded_height.yaml",
+    "hold_ratio": 0.3,
+    "num_obs": 540,
+    "num_one_step_obs": 54,
+    "pose_gate_floor": 1.0,
+    "pose_style_weight": 2.5,
+    "ratio_random_range": [
+      1.0,
+      1.0
+    ],
+    "stand_linear_threshold": 0.05,
+    "stand_yaw_threshold": 0.05,
+    "temporal_pose_amp": true,
+    "use_normalizer": false,
+    "window_length": 10
+  },
+  "training_runner": {
+    "algorithm_class_name": "MixedHandoffPPO",
+    "checkpoint": -1,
+    "collect_only": false,
+    "detailed_handoff_events": false,
+    "experiment_name": "vel_track_pose_amp",
+    "load_run": -1,
+    "logger": "tensorboard",
+    "max_iterations": 20000,
+    "max_optimizer_updates": null,
+    "num_steps_per_env": 100,
+    "policy_class_name": "ActorCritic",
+    "resume": false,
+    "resume_path": null,
+    "run_name": "temporal_pose_amp_v2_style25",
+    "save_interval": 500,
+    "student_init_checkpoint": null,
+    "teacher_checkpoint": "legged_gym/logs/minimal_carrybox/Oct25_19-58-13_loco_pickup_hold_resume/model_17000.pt",
+    "terminal_log_interval": 100,
+    "use_muon_optim": false,
+    "wandb_entity": "YOUR_ENTITY_NAME",
+    "wandb_project": "amp_carrybox"
+  },
+  "student_initialization": {
+    "path": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/minimal_carrybox/Oct25_19-58-13_loco_pickup_hold_resume/model_17000.pt",
+    "sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+    "action_std": "checkpoint model_state_dict.std",
+    "source_type": "teacher",
+    "migration": "teacher_actor_append_zero_height_v1",
+    "critic": "random",
+    "amp": "random",
+    "optimizer": "fresh"
+  },
+  "training_height_command": {
+    "enabled": true,
+    "fixed_height": null,
+    "range_m": [
+      0.6857728600502014,
+      0.7857728600502014
+    ],
+    "rate_m_s": 0.05,
+    "resampling_time_s": [
+      4.0,
+      6.0
+    ],
+    "reward_scale": 1.0,
+    "reward_sigma": 0.0025
+  },
+  "training_handoff": {
+    "contact_force": 1.0,
+    "fixed_command": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hand_box_margin": 0.08,
+    "height": 0.72,
+    "min_clearance": 0.01,
+    "mode": "mixed",
+    "rates": [
+      0.8,
+      0.6,
+      1.2
+    ],
+    "stable_duration_s": 0.1,
+    "student_initial_stand_duration_s": 0.0
+  },
+  "checkpoint_selection": "Highest saved iteration present at evaluation start; model_11000.pt; no training process active.",
+  "model_parameters_finite": true,
+  "started_utc": "2026-12-07T03:54:24.320616+00:00",
+  "focused_tests": {
+    "count": 32,
+    "status": "passed",
+    "modules": [
+      "test_height_tracking_evaluation",
+      "test_velocity_sweep",
+      "test_velocity_tracking_analysis",
+      "test_temporal_pose_amp"
+    ]
+  },
+  "evaluation_mode": "deterministic inference; full-approach Teacher/handoff; first complete episode per case/seed",
+  "fixed_grid": {
+    "vx": [
+      -0.6,
+      -0.4,
+      -0.2,
+      -0.1,
+      0,
+      0.1,
+      0.3,
+      0.6,
+      0.8,
+      1.0,
+      1.2
+    ],
+    "yaw": [
+      -0.7,
+      -0.5,
+      -0.3,
+      -0.1,
+      0,
+      0.1,
+      0.3,
+      0.5,
+      0.7
+    ],
+    "height_count": 5,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "trials": 1485
+  },
+  "mixed": {
+    "environments_per_seed": 16,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "trials": 48,
+    "command_sampling": {
+      "stand": 0.3,
+      "forward": 0.25,
+      "backward": 0.2,
+      "forward_turn": 0.25
+    }
+  },
+  "episode_length_s": 60,
+  "settle_seconds": 2,
+  "processes": "Fixed and mixed evaluation workers overlapped on the same GPU; no training process was run.",
+  "baseline": "evaluation/velocity_tracking/2026-12-05_model20000_height",
+  "completed_utc": "2026-12-07T04:09:02.635599+00:00",
+  "runtime_source_and_checkpoint_hashes_match": true
+}

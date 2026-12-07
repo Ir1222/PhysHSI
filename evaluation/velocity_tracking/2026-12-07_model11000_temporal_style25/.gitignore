@@ -1,0 +1,5 @@
+# Raw rollout archives stay on this host, with SHA-256 recorded in raw_archives.json.
+fixed/*.tar.gz
+mixed/*.tar.gz
+fixed/seed_*/
+mixed/seed_*/
