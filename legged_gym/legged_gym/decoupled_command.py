@@ -19,6 +19,7 @@ class StudentCommandScheduler:
         self.executed_mode = self.mode.clone()  # mode associated with current observation
         self.dwell = torch.zeros_like(height.applied)
         self.transition_time = self.dwell.clone()
+        self.transition_limit_s = torch.full_like(self.dwell, 8.)
         self.timeout = torch.zeros_like(self.mode, dtype=torch.bool)
         self.sequence_stage = None  # Allocated only for the scripted evaluation.
         self.probabilities = self.dwell.new_tensor([.15, .15, .15, .10, .20, .125, .125])
@@ -30,6 +31,7 @@ class StudentCommandScheduler:
         self.sequence_stage = torch.full_like(self.mode, -1)
 
     def reset(self, ids):
+        self.transition_limit_s[ids] = 8.
         if self.sequence_stage is not None:
             self.sequence_stage[ids] = -1
         for value in (self.mode, self.executed_mode, self.dwell, self.transition_time, self.timeout):
@@ -85,6 +87,17 @@ class StudentCommandScheduler:
         height.target[ids] = target
         self.dwell[ids] = 4 + 2 * torch.rand(n, device=device)
         self.transition_time[ids] = 0
+        # At handoff applied height is the measured pelvis height, which may
+        # be outside the training target range. Budget all three ordered ramps.
+        applied = state.student_applied_command[ids]
+        height_delta = (target - height.applied[ids]).abs()
+        start_velocity = torch.where(height_delta[:, None] > 0, 0., applied)
+        brake = ((applied - start_velocity).abs() / self.velocity_step).amax(-1).ceil()
+        adjust = (height_delta / (height.settings.rate_m_s * state.dt)).ceil()
+        accelerate = ((velocity - start_velocity).abs() / self.velocity_step).amax(-1).ceil()
+        # Three ticks cover the initial handoff tick and floating-point rounding.
+        limit = ((brake + adjust + accelerate + 3) * state.dt).clamp_min(8.)
+        self.transition_limit_s[ids] = torch.where(torch.isfinite(limit), limit, 8.)
 
     def advance(self, switched, student, done, pelvis):
         state, height = self.state, self.height
@@ -117,10 +130,11 @@ class StudentCommandScheduler:
         mode[height_change & ~moving & (self.mode >= FORWARD)] = RESTORE
         self.executed_mode[active] = mode[active]
         self.transition_time = torch.where(active & ~reached, self.transition_time + state.dt, 0.)
-        # A normal mixed transition takes < 5s. Fail visibly on a broken limiter
-        # rather than resampling forever or silently bypassing the sequencing.
-        self.timeout = self.transition_time > 8.
+        self.timeout = self.transition_time > self.transition_limit_s
         if self.timeout.any():
             ids = self.timeout.nonzero().flatten()
-            raise RuntimeError("Student transition exceeded 8s: env={}, mode={}, velocity={}, height={}".format(
-                ids.tolist(), self.mode[ids].tolist(), v[ids].tolist(), height.applied[ids].tolist()))
+            raise RuntimeError("Student transition timeout: env={}, mode={}, elapsed_s={}, limit_s={}, "
+                               "velocity={}, target_velocity={}, height={}, target_height={}".format(
+                ids.tolist(), self.mode[ids].tolist(), self.transition_time[ids].tolist(),
+                self.transition_limit_s[ids].tolist(), v[ids].tolist(), target[ids].tolist(),
+                height.applied[ids].tolist(), height.target[ids].tolist()))

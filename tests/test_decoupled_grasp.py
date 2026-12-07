@@ -117,8 +117,33 @@ class DecoupledCommandTests(unittest.TestCase):
         s.height.target.fill_(.75)
         s.dwell.fill_(5)
         s.transition_time.fill_(8)
-        with self.assertRaisesRegex(RuntimeError, r"exceeded 8s: env=\[0\]"):
+        with self.assertRaisesRegex(RuntimeError, r"timeout: env=\[0\].*limit_s=\[8.0\].*target_height"):
             s.advance(torch.tensor([False]), torch.tensor([True]), torch.tensor([False]), s.height.applied)
+
+    def test_right_turn_after_long_handoff_height_recovery(self):
+        s = scheduler(3)
+        s.state.settings.mode = "fixed"
+        s.state.settings.fixed_command = (.8, 0., -.65)
+        pelvis = torch.tensor([.3732, 1.1268, .75])
+        yes = torch.ones(3, dtype=torch.bool)
+        no = ~yes
+        s.advance(yes, no, no, pelvis)
+        initial_dwell = s.dwell.clone()
+        self.assertEqual(s.transition_limit_s[2], 8.)
+        for tick in range(400):
+            s.advance(no, yes, no, pelvis)
+            moving = s.state.student_applied_command[:, 0] != 0
+            self.assertTrue((s.height.applied[moving] == .75).all())
+        expected = torch.tensor([.368, 0., -.552]).expand(2, -1)
+        torch.testing.assert_close(s.state.student_applied_command[:2], expected)
+        torch.testing.assert_close(s.dwell[:2], initial_dwell[:2])
+        self.assertTrue((s.transition_time[:2] > 8.).all())
+        self.assertFalse(s.timeout.any())
+        for _ in range(30):
+            s.advance(no, yes, no, pelvis)
+        torch.testing.assert_close(s.state.student_applied_command, s.state.student_target_command)
+        self.assertFalse(s.transition_time.any())
+        self.assertTrue((s.dwell < initial_dwell).all())
 
 
 class GraspTests(unittest.TestCase):
