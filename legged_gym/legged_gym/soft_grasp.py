@@ -34,12 +34,28 @@ class SoftGraspRegion:
         self.proxy = (palms[:, :3, :3].transpose(1, 2) @ (center - palms[:, :3, 3]).unsqueeze(-1)).squeeze(-1)
         self.center = center / half
         self.center[:, 1] = half.new_tensor([-1., 1.])
+        self.template_axes = half.new_tensor(data["T_pelvis_box"])[:3, :3]
+        self.unit_y = half.new_tensor([0., 1., 0.])
 
-    def measure(self, palms, box, size):
+    def handoff_half_turn(self, pelvis_quat, box_quat):
+        """Match the box's Y face to the template using the pelvis at handoff."""
+        box_y = rotate(box_quat, self.unit_y)
+        inverse = torch.cat((-pelvis_quat[:, :3], pelvis_quat[:, 3:]), dim=-1)
+        x, y, z = (rotate(inverse, box_y) @ self.template_axes).unbind(-1)
+        # At an edge-on handoff, use the dominant remaining template axis.
+        # Both choices reverse under the box-local half turn.
+        fallback = torch.where(x.abs() >= z.abs(), x, z)
+        return torch.where(y.abs() > 1e-5, y, fallback) < 0
+
+    def measure(self, palms, box, size, half_turn=None):
         world = palms[..., :3] + rotate(palms[..., 3:7], self.proxy)
         q = box[:, None, 3:7].expand(-1, 2, -1)
         inverse = torch.cat((-q[..., :3], q[..., 3:]), dim=-1)
         local = rotate(inverse, world - box[:, None, :3])
+        if half_turn is not None:
+            # Express the proxy in the latched template frame. A local Z half
+            # turn reverses both tangential X and face-normal Y, preserving Z.
+            local[..., :2] = torch.where(half_turn[:, None, None], -local[..., :2], local[..., :2])
         half = size[:, None] * .5
         center = self.center * half
         # A 30%-half-extent tangential band accommodates sliding. Clip at edges

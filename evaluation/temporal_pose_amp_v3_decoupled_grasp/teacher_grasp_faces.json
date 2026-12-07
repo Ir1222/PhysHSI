@@ -1,0 +1,39 @@
+{
+  "checkpoint": "legged_gym/logs/minimal_carrybox/Oct25_19-58-13_loco_pickup_hold_resume/model_17000.pt",
+  "sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+  "seed": 1,
+  "num_envs": 64,
+  "max_steps": 300,
+  "group_by_local_z_reset_flip": {
+    "False": {
+      "initial_envs": 40,
+      "handoffs": 19,
+      "latched_half_turns": 18,
+      "fixed_reward": 0.0,
+      "latched_reward": 0.12802021205425262,
+      "fixed_wrong_fraction_lr": [
+        1.0,
+        0.9473684430122375
+      ],
+      "latched_wrong_fraction_lr": [
+        0.05263157933950424,
+        0.10526315867900848
+      ]
+    },
+    "True": {
+      "initial_envs": 24,
+      "handoffs": 12,
+      "latched_half_turns": 0,
+      "fixed_reward": 0.19758695363998413,
+      "latched_reward": 0.19758695363998413,
+      "fixed_wrong_fraction_lr": [
+        0.0,
+        0.0
+      ],
+      "latched_wrong_fraction_lr": [
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

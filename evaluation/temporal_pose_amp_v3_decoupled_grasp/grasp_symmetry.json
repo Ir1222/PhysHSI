@@ -1,0 +1,57 @@
+{
+  "source": "evaluation/carry_reference_round1/template_rollout_with_mass.states.npz",
+  "sha256": "fb718b8c5d4934524a12a4aad300fe1433c7cc5f8d2c4050dc64f356b68cf40f",
+  "handoff_frame": 330,
+  "frames": 662,
+  "original": {
+    "half_turn_at_handoff": false,
+    "fixed": {
+      "mean_reward": 0.9979700446128845,
+      "wrong_fraction_lr": [
+        0.0,
+        0.0
+      ],
+      "mean_region_error_m_lr": [
+        0.00018124836788047105,
+        0.0
+      ]
+    },
+    "locked": {
+      "mean_reward": 0.9979700446128845,
+      "wrong_fraction_lr": [
+        0.0,
+        0.0
+      ],
+      "mean_region_error_m_lr": [
+        0.00018124836788047105,
+        0.0
+      ]
+    }
+  },
+  "local_z_180": {
+    "half_turn_at_handoff": true,
+    "fixed": {
+      "mean_reward": 0.0,
+      "wrong_fraction_lr": [
+        1.0,
+        1.0
+      ],
+      "mean_region_error_m_lr": [
+        0.26962247490882874,
+        0.3299623131752014
+      ]
+    },
+    "locked": {
+      "mean_reward": 0.9979700446128845,
+      "wrong_fraction_lr": [
+        0.0,
+        0.0
+      ],
+      "mean_region_error_m_lr": [
+        0.00018124861526302993,
+        0.0
+      ]
+    }
+  },
+  "max_paired_reward_difference": 9.5367431640625e-07
+}

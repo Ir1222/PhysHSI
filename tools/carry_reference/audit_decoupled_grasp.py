@@ -1,4 +1,5 @@
 """Recompute v3 expert-window and grasp calibration evidence before training."""
+import argparse
 import csv
 import hashlib
 import json
@@ -59,13 +60,14 @@ def audit_windows():
                 mixture={k: summary(v) for k, v in zip(columns, np.concatenate(mixture).T)})
 
 
-def audit_grasp():
+def audit_grasp(symmetry=False):
     t = json.loads((ROOT / "evaluation/carry_reference_round1/grasp_template.json").read_text())
     path = ROOT / t["source"]
     assert hashlib.sha256(path.read_bytes()).hexdigest() == t["source_sha256"]
     data = np.load(path)
     with path.with_suffix("").with_suffix(".csv").open() as stream:
-        selected = [int(r["step"]) + 1 for r in csv.DictReader(stream)
+        rows = list(csv.DictReader(stream))
+        selected = [int(r["step"]) + 1 for r in rows
                     if r["executed_phase"] == "1" and r["robot_reset"] == "False"
                     and all(json.loads(r["hand_contact"]))]
     # Identify recorded body indices from the known source frame, then hold
@@ -80,6 +82,36 @@ def audit_grasp():
         ids.append(error.argmin())
     body, box, size = (torch.tensor(data[k][selected, 0]) for k in ("body", "box", "box_size"))
     region = SoftGraspRegion("cpu")
+    if symmetry:
+        gates = [int(r["step"]) + 1 for r in rows if r["handoff_trigger"] == "True"]
+        assert len(gates) == 1 and gates[0] < min(selected) and len(selected) == 662
+        gate = gates[0]
+        pelvis = torch.tensor(data["root"][gate, :, 3:7])
+        gate_box = torch.tensor(data["box"][gate, :, 3:7])
+        report = dict(source=t["source"], sha256=t["source_sha256"], handoff_frame=gate, frames=len(selected))
+        original = None
+        for label in ("original", "local_z_180"):
+            pose = box.clone()
+            handoff_quat = gate_box.clone()
+            if label == "local_z_180":
+                z180 = Rotation.from_quat([0, 0, 1, 0])
+                for quat in (pose[:, 3:7], handoff_quat):
+                    quat[:] = torch.from_numpy((Rotation.from_quat(quat) * z180).as_quat())
+            choice = region.handoff_half_turn(pelvis, handoff_quat)
+            fixed = region.measure(body[:, ids], pose, size)
+            locked = region.measure(body[:, ids], pose, size, choice.expand(len(pose)))
+            def metrics(result):
+                reward, error, wrong = result
+                return dict(mean_reward=reward.mean().item(), wrong_fraction_lr=wrong.float().mean(0).tolist(),
+                            mean_region_error_m_lr=error.mean(0).tolist())
+            report[label] = dict(half_turn_at_handoff=choice.item(), fixed=metrics(fixed), locked=metrics(locked))
+            if original is None:
+                original = locked
+            else:
+                for before, after in zip(original, locked):
+                    torch.testing.assert_close(before, after, atol=2e-5, rtol=0)
+                report["max_paired_reward_difference"] = (original[0] - locked[0]).abs().max().item()
+        return report
     reward, error, wrong = region.measure(body[:, ids], box, size)
     swapped, _, _ = region.measure(body[:, ids[::-1]], box, size)
     assert len(selected) > 50 and reward.median() > .9 and swapped.max() == 0
@@ -90,7 +122,12 @@ def audit_grasp():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--grasp-symmetry", action="store_true")
+    args = parser.parse_args()
     destination = ROOT / "evaluation" / NAME
     destination.mkdir(exist_ok=True)
-    for filename, report in (("expert_windows", audit_windows()), ("grasp_calibration", audit_grasp())):
+    reports = ([("grasp_symmetry", audit_grasp(symmetry=True))] if args.grasp_symmetry else
+               [("expert_windows", audit_windows()), ("grasp_calibration", audit_grasp())])
+    for filename, report in reports:
         (destination / (filename + ".json")).write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")

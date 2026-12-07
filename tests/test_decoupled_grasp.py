@@ -122,6 +122,73 @@ class DecoupledCommandTests(unittest.TestCase):
 
 
 class GraspTests(unittest.TestCase):
+    def test_latched_frame_with_tilt_random_size_and_wrong_faces(self):
+        from scipy.spatial.transform import Rotation
+        region = SoftGraspRegion("cpu")
+        rng = torch.Generator().manual_seed(11)
+        count = 48
+        size = torch.tensor([.21, .21, .15]) + torch.rand(count, 3, generator=rng) * torch.tensor([.18, .18, .20])
+        box = torch.randn(count, 7, generator=rng)
+        box[:, 3:7] = torch.nn.functional.normalize(box[:, 3:7])
+        rot = Rotation.from_quat(box[:, 3:7])
+        pelvis = torch.tensor((rot * Rotation.from_matrix(region.template_axes).inv()).as_quat()).float()
+        palms = torch.randn(count, 2, 7, generator=rng)
+        palms[..., 3:7] = torch.nn.functional.normalize(palms[..., 3:7], dim=-1)
+        q = box[:, None, 3:7].expand(-1, 2, -1)
+        centers = region.center * size[:, None] / 2
+
+        for flip in (False, True):
+            pose = box.clone()
+            if flip:
+                pose[:, 3:7] = torch.tensor((rot * Rotation.from_quat([0, 0, 1, 0])).as_quat()).float()
+            latch = region.handoff_half_turn(pelvis, pose[:, 3:7])
+            self.assertTrue((latch == flip).all())
+            for left_wrong, right_wrong, gap in ((False, False, 0), (False, False, .047),
+                                                 (True, False, 0), (True, True, 0)):
+                points = centers.clone()
+                points[:, 0, 1] -= gap
+                if left_wrong:
+                    points[:, 0, 1] *= -1
+                if right_wrong:
+                    points[:, 1, 1] *= -1
+                palms[..., :3] = box[:, None, :3] + rotate(q, points) - rotate(palms[..., 3:7], region.proxy)
+                reward, error, wrong = region.measure(palms, pose, size, latch)
+                self.assertTrue((wrong == torch.tensor([left_wrong, right_wrong])).all())
+                if left_wrong or right_wrong:
+                    self.assertFalse(reward.any())
+                else:
+                    torch.testing.assert_close(error[:, 0], torch.full_like(reward, max(0., gap - .012)))
+                    torch.testing.assert_close(reward, torch.full_like(reward, 0.36787944 if gap else 1.),
+                                               rtol=0, atol=3e-5)
+
+    def test_handoff_latches_until_individual_reset(self):
+        from unittest.mock import patch
+        from test_height_command import height_environment
+        env = height_environment()
+        env.handoff.external_commands = True
+        env.handoff.settings.stable_duration_s = env.dt
+        env.scheduler = StudentCommandScheduler(env.handoff, env.height_command)
+        env.grasp_region = SoftGraspRegion("cpu")
+        env.grasp_half_turn = torch.zeros(2, dtype=torch.bool)
+        env.executed_mode = env.executed_target_mode = env.scheduler.mode.clone()
+        env.check_termination()
+        self.assertTrue(env.extras["handoff"]["handoff_trigger"].all())
+        self.assertTrue(env.grasp_half_turn.all())
+        env.executed_phase.copy_(env.handoff.phase)
+        env.box_states[:, 3:7] = torch.tensor([0., 0., 1., 0.])
+        env.check_termination()
+        self.assertTrue(env.grasp_half_turn.all())
+        snapshot = env.extras["handoff"]["grasp_half_turn"]
+        env.extras["episode"] = {}
+        with patch.object(type(env).__mro__[1], "reset_idx"):
+            env.reset_idx(torch.tensor([0]))
+        self.assertEqual(env.grasp_half_turn.tolist(), [False, True])
+        self.assertTrue(snapshot.all())
+        env.executed_phase.copy_(env.handoff.phase)
+        env.check_termination()
+        self.assertEqual(env.extras["handoff"]["handoff_trigger"].tolist(), [True, False])
+        self.assertEqual(env.grasp_half_turn.tolist(), [False, True])
+
     def test_geometry_uses_scaled_rotated_box_and_both_palms(self):
         region = SoftGraspRegion("cpu")
         box = torch.tensor([[1., 2., 3., .5, .5, .5, .5]])

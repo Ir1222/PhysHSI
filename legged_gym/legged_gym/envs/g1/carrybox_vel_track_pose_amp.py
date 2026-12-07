@@ -110,6 +110,7 @@ class VelTrackPoseAMP(LeggedRobot):
             self.handoff.external_commands = True
             self.scheduler = StudentCommandScheduler(self.handoff, self.height_command)
             self.grasp_region = SoftGraspRegion(self.device)
+            self.grasp_half_turn = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
         self._init_student_carry_buffers()
 
     def _init_student_carry_buffers(self):
@@ -274,8 +275,12 @@ class VelTrackPoseAMP(LeggedRobot):
         )
         if self.scheduler is not None:
             self.scheduler.advance(switched, student, self.reset_buf, self._pelvis_ground_height())
+            ids = switched.nonzero().flatten()
+            self.grasp_half_turn[ids] = self.grasp_region.handoff_half_turn(
+                self.rigid_body_states[ids, self.student_body_indices["pelvis"], 3:7], self.box_states[ids, 3:7])
             self.grasp_score, grasp_error, wrong_side = self.grasp_region.measure(
-                self.rigid_body_states[:, self.gate_palm_indices], self.box_states, self._box_size)
+                self.rigid_body_states[:, self.gate_palm_indices], self.box_states, self._box_size,
+                self.grasp_half_turn)
         elif self.height_command is not None:
             # Restrict only this opt-in experiment, after the unchanged sampler/ramp.
             state.student_target_command[:, 1] = 0
@@ -302,7 +307,7 @@ class VelTrackPoseAMP(LeggedRobot):
             if self.scheduler.sequence_stage is not None:
                 measurements["sequence_stage"] = self.executed_sequence_stage
             measurements.update(command_mode=self.executed_mode, target_mode=self.executed_target_mode,
-                                grasp_error=grasp_error, wrong_side=wrong_side,
+                                grasp_error=grasp_error, wrong_side=wrong_side, grasp_half_turn=self.grasp_half_turn,
                                 next_transition_seconds=self.scheduler.transition_time)
         if self.height_command is not None:
             measurements.update(executed_height=self.executed_height,
@@ -440,6 +445,7 @@ class VelTrackPoseAMP(LeggedRobot):
             self.handoff.reset(env_ids)
             if self.scheduler is not None:
                 self.scheduler.reset(env_ids)
+                self.grasp_half_turn[env_ids] = False
             if self.height_command is not None:
                 self.height_command.reset(env_ids)
             if self.detailed_diagnostics:

@@ -14,6 +14,20 @@
 
 在旧自由箱体 rollout 中，662 个已交接、双手瞬时接触且没有 reset 的帧，平均软抓握奖励为 0.998，双手区域误差的 P95 均为零。左右掌对调后，最高奖励为零。此校准来自一次成功站立抓握，覆盖的箱体姿态有限。按模板指定的侧面计分，训练与评估都记录两手的错误侧面比例。[抓握校准结果](../evaluation/temporal_pose_amp_v3_decoupled_grasp/grasp_calibration.json)
 
+### 局部 Z 轴半转的表面对称性
+
+从 `22baba4` 复验时，仅将记录中的箱体四元数右乘局部 Z 轴 180° 旋转，相同的 662 帧物理抓握全部被旧逻辑判为双手错侧。修复后，每个环境仅在 Teacher 打开 handoff 时，将箱体 +Y 面法向投影到骨盆坐标系，与 `T_pelvis_box` 给出的模板方向比较。选中半转时，评分用的局部 X、Y 坐标同时反号，Z 保留。这个选择只在该环境 reset 后重新确定。锁定后，原始和半转数据的平均奖励均为 0.997970，左右手错侧率均为零，逐帧奖励最大差为 9.54×10⁻⁷。[配对审计](../evaluation/temporal_pose_amp_v3_decoupled_grasp/grasp_symmetry.json)
+
+冻结的 `model_17000.pt` 在 64 个 PickUp RSI 环境、seed 1 的首回合中完成了 31 次双手接触交接。按实际 reset 半转标志分组，未半转组完成 19 次交接，其中 18 次需要对齐模板；已半转组完成 12 次交接，均可直接使用模板。两组合计，旧逻辑判定左手错侧 19 次、右手 18 次，修复后分别为 1 次和 2 次。这是 handoff 瞬间的检测。[Teacher 实测](../evaluation/temporal_pose_amp_v3_decoupled_grasp/teacher_grasp_faces.json)
+
+复验命令如下，使用下文定义的 `teacher` 路径。
+
+```bash
+python tools/carry_reference/audit_decoupled_grasp.py --grasp-symmetry
+python tools/carry_reference/check_teacher_grasp_faces.py --teacher_checkpoint "$teacher" --num_envs 64 --seed 1 --headless
+PYTHONPATH=tests python -m unittest test_decoupled_grasp.GraspTests
+```
+
 ## Expert 概率与窗口
 
 下表为抽中各 clip 的全局概率。先按 CarryWith/HOLD 分配 70%/30%，组内按 YAML 权重归一化。沿用原仓库对三个 legacy CarryWith 的 5:2:5 比例。分类依据整段主要行为；同一转弯或启停 clip 内也有直行和低速窗口。
