@@ -9,6 +9,15 @@ def append_height(observations, applied_height):
     return torch.cat((observations, applied_height[:, None]), dim=-1)
 
 
+def height_features(applied, measured, bounds):
+    low, high = bounds
+    center, scale = (low + high) / 2, (high - low) / 2
+    active = applied != 0
+    return torch.stack((active.to(applied.dtype),
+                        torch.where(active, (applied-center)/scale, 0.),
+                        torch.where(active, (applied-measured)/scale, 0.)), dim=-1)
+
+
 class HeightCommand:
     def __init__(self, count, device, dt, settings):
         low, high = settings.range_m

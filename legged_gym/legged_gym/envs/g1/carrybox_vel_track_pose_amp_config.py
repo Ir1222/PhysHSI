@@ -166,6 +166,12 @@ def enable_command_aware(env_cfg=None, train_cfg=None):
     enable_decoupled_grasp(env_cfg, train_cfg)
     if env_cfg is not None:
         env_cfg.command_aware = True
+        env_cfg.height_command.reward_scale = 3.
+        env_cfg.student_rewards.scales.carry_height_tracking = 3.
+        env_cfg.student_rewards.scales.carry_yaw_error = -1.
+        env_cfg.student_rewards.yaw_huber_error_scale = .25
+        env_cfg.student_rewards.zero_yaw_threshold = .05
+        env_cfg.student_rewards.zero_yaw_multiplier = 2.
     if train_cfg is not None:
         name = "temporal_pose_amp_v4_command_aware"
         train_cfg.runner.run_name = name

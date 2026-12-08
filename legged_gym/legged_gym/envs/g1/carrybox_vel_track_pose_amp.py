@@ -124,6 +124,11 @@ class VelTrackPoseAMP(LeggedRobot):
             self.scheduler = scheduler(self.handoff, self.height_command)
             self.grasp_region = SoftGraspRegion(self.device)
             self.grasp_half_turn = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
+        if getattr(self.cfg, "command_aware", False):
+            from legged_gym.pelvis_height import SoleHeightEstimator
+            asset = self.cfg.asset.file.format(LEGGED_GYM_ROOT_DIR=LEGGED_GYM_ROOT_DIR)
+            self.height_estimator = SoleHeightEstimator(asset, self.dof_names, self.device)
+            self.estimated_height = self.height_estimator(self.dof_pos, self.projected_gravity)
         self._init_student_carry_buffers()
 
     def _init_student_carry_buffers(self):
@@ -191,7 +196,7 @@ class VelTrackPoseAMP(LeggedRobot):
         self.executed_command = self.commands[:, :3].clone()
         if self.height_command is not None:
             self.executed_height = self.height_command.applied.clone()
-        if self.detailed_diagnostics:
+        if self.detailed_diagnostics or getattr(self.cfg, "command_aware", False):
             self.executed_target = self.handoff.student_target_command.clone()
             if self.height_command is not None:
                 self.executed_target_height = self.height_command.target.clone()
@@ -203,6 +208,14 @@ class VelTrackPoseAMP(LeggedRobot):
         if self.height_command is None:
             return observations
         height = self.height_command.applied
+        if getattr(self.cfg, "command_aware", False):
+            from legged_gym.height_command import height_features
+            actor = observations.shape[-1] == 738
+            measured = self.estimated_height if actor else self._pelvis_ground_height()
+            if env_ids is not None:
+                height, measured = self.executed_height[env_ids], measured[env_ids]
+            features = height_features(height, measured, self.cfg.height_command.range_m)
+            return torch.cat((observations, features), -1)
         return append_height(observations, height if env_ids is None else height[env_ids])
 
     def get_observations(self):
@@ -324,6 +337,14 @@ class VelTrackPoseAMP(LeggedRobot):
             measurements.update(command_mode=self.executed_mode, target_mode=self.executed_target_mode,
                                 grasp_error=grasp_error, wrong_side=wrong_side, grasp_half_turn=self.grasp_half_turn,
                                 next_transition_seconds=self.scheduler.transition_time)
+        if getattr(self.cfg, "command_aware", False):
+            self.estimated_height = self.height_estimator(self.dof_pos, self.projected_gravity)
+            pelvis = self.rigid_body_states[:, self.student_body_indices["pelvis"]]
+            measurements.update(estimated_pelvis_height=self.estimated_height,
+                                pelvis_heading=2*torch.atan2(calc_heading_quat(pelvis[:,3:7])[:,2],
+                                                           calc_heading_quat(pelvis[:,3:7])[:,3]),
+                                pelvis_xy=pelvis[:,:2], target_command=self.executed_target,
+                                target_height=self.executed_target_height)
         if self.height_command is not None:
             measurements.update(executed_height=self.executed_height,
                                 next_target_height=self.height_command.target,
@@ -397,7 +418,7 @@ class VelTrackPoseAMP(LeggedRobot):
             if name.startswith("carry_"):
                 task_total += contribution
             self.student_episode_sums[name] += contribution
-            if self.detailed_diagnostics:
+            if self.detailed_diagnostics or getattr(self.cfg, "command_aware", False):
                 diagnostics["student_reward_raw/" + name] = raw.detach().clone()
                 diagnostics["student_reward_weighted/" + name] = contribution.detach().clone()
         if self.detailed_diagnostics:
@@ -531,6 +552,12 @@ class VelTrackPoseAMP(LeggedRobot):
         return torch.exp(
             -self.student_linear_tracking_error / self.cfg.student_rewards.carry_lin_vel_sigma
         )
+
+    def _reward_carry_yaw_error(self):
+        from legged_gym.command_aware import yaw_huber
+        cfg = self.cfg.student_rewards
+        return yaw_huber(self.executed_command[:,2], self.student_carry_metrics["measured_yaw_rate_world"],
+                         cfg.yaw_huber_error_scale, cfg.zero_yaw_threshold, cfg.zero_yaw_multiplier)
 
     def _reward_carry_yaw_vel_tracking(self):
         return torch.exp(

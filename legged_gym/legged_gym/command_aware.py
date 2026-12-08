@@ -7,6 +7,12 @@ HEIGHTS = ("LOW", "MID", "HIGH")
 POOLS = ("STATIC_LOW", "STATIC_MID", "STATIC_HIGH", *BEHAVIORS[1:])
 
 
+def yaw_huber(command, measured, scale, threshold, multiplier):
+    error = (measured - command) / scale
+    penalty = torch.nn.functional.smooth_l1_loss(error, torch.zeros_like(error), reduction="none")
+    return penalty * torch.where(command.abs() < threshold, multiplier, 1.)
+
+
 def condition_table(device):
     table = torch.zeros(8, 9, device=device)
     table[:3, 0] = 1
