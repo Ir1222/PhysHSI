@@ -152,7 +152,8 @@ def get_load_path(root, load_run=-1, checkpoint=-1):
 
 
 def update_cfg_from_args(env_cfg, cfg_train, args):
-    if getattr(args, "temporal_pose_amp_v3_decoupled_grasp", False):
+    v4 = getattr(args, "temporal_pose_amp_v4_command_aware", False)
+    if v4 or getattr(args, "temporal_pose_amp_v3_decoupled_grasp", False):
         # The native registry reuses config instances within a process.
         from copy import deepcopy
         env_cfg, cfg_train = deepcopy(env_cfg), deepcopy(cfg_train)
@@ -176,6 +177,13 @@ def update_cfg_from_args(env_cfg, cfg_train, args):
             path = args.resume_path.format(LEGGED_GYM_ROOT_DIR=LEGGED_GYM_ROOT_DIR)
             stationary_only = read_checkpoint(path).get("training_contract") != DECOUPLED_TRAINING_CONTRACT
         enable_decoupled_grasp(env_cfg, cfg_train, stationary_height_only=stationary_only)
+    if v4:
+        if getattr(args, "task", "carrybox_vel_track_pose_amp") != "carrybox_vel_track_pose_amp":
+            raise ValueError("Command-aware AMP requires carrybox_vel_track_pose_amp")
+        if any(getattr(args, flag, False) for flag in ("height_command", "temporal_pose_amp", "temporal_pose_amp_v3_decoupled_grasp")):
+            raise ValueError("Select a single experiment flag with command-aware AMP")
+        from legged_gym.envs.g1.carrybox_vel_track_pose_amp_config import enable_command_aware
+        enable_command_aware(env_cfg, cfg_train)
     # seed
     if env_cfg is not None:
         # num envs
@@ -238,6 +246,7 @@ def get_args():
         {"name": "--teacher_checkpoint", "type": str, "help": "Mixed handoff frozen Teacher override"},
         {"name": "--student_init_checkpoint", "type": str, "help": "Optional fresh initialization; height defaults to Teacher Actor/std, or migrates an explicit old Student"},
         {"name": "--height_command", "action": "store_true", "help": "Opt in to the pelvis height experiment; defaults to Teacher Actor/std initialization"},
+        {"name": "--temporal_pose_amp_v4_command_aware", "action": "store_true", "help": "Matched conditional temporal carry AMP"},
         {"name": "--temporal_pose_amp_v3_decoupled_grasp", "action": "store_true", "help": "Decoupled Student commands and box-frame grasp region"},
         {"name": "--temporal_pose_amp", "action": "store_true", "help": "Opt in to temporal_pose_amp_v2: task-agnostic 10-frame AMP, height and reference-matched commands"},
         {"name": "--amp_expert_config", "type": str, "help": "Pose AMP expert YAML override"},

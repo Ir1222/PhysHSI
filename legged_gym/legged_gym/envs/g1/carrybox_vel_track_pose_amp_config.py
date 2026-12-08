@@ -162,6 +162,18 @@ def enable_temporal_pose_amp(env_cfg=None, train_cfg=None):
         train_cfg.amp.ratio_random_range = [1., 1.]
 
 
+def enable_command_aware(env_cfg=None, train_cfg=None):
+    enable_decoupled_grasp(env_cfg, train_cfg)
+    if env_cfg is not None:
+        env_cfg.command_aware = True
+    if train_cfg is not None:
+        name = "temporal_pose_amp_v4_command_aware"
+        train_cfg.runner.run_name = name
+        train_cfg.amp.expert_config = "{LEGGED_GYM_ROOT_DIR}/resources/config/" + name + ".yaml"
+        train_cfg.amp.command_aware = True
+        train_cfg.amp.discriminator_num_obs = 549
+
+
 def enable_decoupled_grasp(env_cfg=None, train_cfg=None, stationary_height_only=True):
     enable_temporal_pose_amp(env_cfg, train_cfg)
     if env_cfg is not None:

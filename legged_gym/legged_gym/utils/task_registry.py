@@ -214,7 +214,7 @@ class TaskRegistry():
         from pathlib import Path
         from legged_gym.envs.motionlib.motionlib_pose_amp import (
             PoseAMPMotionLib,
-            TemporalPoseAMPMotionLib,
+            TemporalPoseAMPMotionLib, CommandAwareMotionLib,
             validate_carrywith_config,
         )
         from rsl_rl.runners.vel_track_pose_amp_on_policy_runner import (
@@ -259,6 +259,8 @@ class TaskRegistry():
             expert_class = TemporalPoseAMPMotionLib if temporal else PoseAMPMotionLib
             expert_options = dict(carrywith_ratio=train_cfg.amp.carrywith_ratio,
                                   hold_ratio=train_cfg.amp.hold_ratio) if temporal else {}
+            if getattr(train_cfg.amp, "command_aware", False):
+                expert_class, expert_options = CommandAwareMotionLib, {}
             expert = expert_class(
                 config,
                 env.cfg.dataset.joint_mapping_file.format(

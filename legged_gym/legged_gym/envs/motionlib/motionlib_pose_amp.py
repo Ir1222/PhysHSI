@@ -13,6 +13,74 @@ from rsl_rl.modules.masked_pose_amp import (condition_pose_observation, project_
                                           project_temporal_pose_amp)
 
 
+class CommandAwareMotionLib:
+    """Content-addressed FK frames and clip-local windows indexed at source FPS."""
+    def __init__(self, motion_file, mapping_file, dof_names, fps, device, control_dt,
+                 thresh_robot2object, motion_root=None):
+        import numpy as np
+        from legged_gym.command_aware import BEHAVIORS, HEIGHTS, POOLS, condition_table
+        path, entries, self.files = validate_carrywith_config(motion_file, motion_root)
+        settings = yaml.safe_load(path.read_text())["v4"]
+        manifest_path = path.parent / settings["manifest"]
+        manifest = json.loads(manifest_path.read_text())
+        bank = manifest_path.parent / manifest["bank"]
+        def digest(p):
+            return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+        sources = [entry for group in entries.values() for entry in group]
+        if (digest(path) != manifest["config_sha256"] or digest(bank) != manifest["bank_sha256"]
+                or digest(mapping_file) != manifest["mapping_sha256"]
+                or [e["sha256"] for e in sources] != [e["sha256"] for e in manifest["sources"]]
+                or [line.split()[1] for line in Path(mapping_file).read_text().splitlines()] != list(dof_names)
+                or list(POOLS) != manifest["pools"] or list(BEHAVIORS) != settings["behaviors"]
+                or list(HEIGHTS) != settings["heights"] or settings != manifest["conditions"]
+                or fps != 60 or not math.isclose(control_dt, .02) or thresh_robot2object < .5):
+            raise ValueError("V4 reference manifest, mapping or temporal contract differs")
+        self.settings = settings
+        self.table = condition_table(device)
+        self.spacing = torch.arange(10, device=device) * (fps * control_dt)
+        with np.load(bank, allow_pickle=False) as data:
+            frames, index, weights, clips = (data[k] for k in ("frames","index","probability","clips"))
+        if frames.shape[1:] != (54,) or not np.isfinite(frames).all():
+            raise ValueError("Invalid V4 FK frames")
+        for source, mirror, offset, length in clips:
+            starts = index[(index[:, 0] == source) & (index[:, 1] == mirror), 2]
+            if not np.array_equal(starts, np.arange(offset, offset + length - 11)):
+                raise ValueError("V4 window index crosses clip boundaries")
+        self.frames = torch.as_tensor(frames, device=device)
+        # Draw one uniform GPU variate per policy sample. Disjoint unit CDF
+        # intervals preserve the requested pool without a host loop over labels.
+        starts, cdfs = [], []
+        for pool, name in enumerate(POOLS):
+            mask = index[:,3] == pool
+            mass = weights[mask]
+            if not len(mass) or not np.all(mass > 0) or not np.isclose(mass.sum(), 1):
+                raise ValueError("Missing or invalid expert coverage for " + name)
+            cdf = np.cumsum(mass) / mass.sum()
+            cdf[-1] = 1.
+            cdfs.extend(pool + cdf)
+            starts.extend(index[mask,2])
+        self.starts = torch.tensor(starts, device=device, dtype=torch.long)
+        self.cdf = torch.tensor(cdfs, device=device, dtype=torch.float64)
+        self.identity = dict(source="Command-conditioned temporal carry poses", config=str(path),
+                             manifest_sha256=digest(manifest_path), **manifest)
+
+    def get_expert_obs(self, batch_size, behavior_condition, height_condition):
+        condition = torch.cat((behavior_condition, height_condition), dim=1)
+        if condition.shape != (batch_size, 9):
+            raise ValueError("V4 requires a condition for every policy window")
+        behavior = behavior_condition.argmax(-1)
+        pool = torch.where(behavior == 0, height_condition.argmax(-1), behavior + 2)
+        if not torch.equal(condition, self.table[pool]):
+            raise ValueError("Invalid policy behavior/height condition")
+        uniform = torch.rand(batch_size, device=pool.device, dtype=self.cdf.dtype)
+        row = torch.searchsorted(self.cdf, pool + uniform, right=True)
+        start = self.starts[row, None]
+        lower = self.spacing.long()
+        pose = torch.lerp(self.frames[start + lower], self.frames[start + lower + 1],
+                          (self.spacing - lower)[:, None])
+        return torch.cat((pose.flatten(1), condition), dim=1)
+
+
 class PoseAMPMotionLib(MotionLib):
     """Sample independent valid reference poses with the original preprocessing."""
     def __init__(self, motion_file, mapping_file, dof_names, fps, device,

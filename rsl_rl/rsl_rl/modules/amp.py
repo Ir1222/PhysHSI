@@ -28,7 +28,7 @@ class AMP(nn.Module):
                         activation='relu',
                         init_noise_std=1.0,
                         device='cuda:0',
-                        **kwargs):
+                        condition_dim=0, **kwargs):
         if kwargs:
             print("AMP.__init__ got unexpected arguments, which will be ignored: " + str([key for key in kwargs.keys()]))
         super(AMP, self).__init__()
@@ -60,6 +60,7 @@ class AMP(nn.Module):
         print(f"AMP Discriminator MLP: {self.trunk}")
         self.device = device
         self.amp_coef = amp_coef
+        self.motion_dim = num_obs - condition_dim
         
     def compute_grad_pen(self, expert_state, policy_state, lambda_=5):
         # alpha = torch.rand(expert_state.size(0), 1)
@@ -85,7 +86,9 @@ class AMP(nn.Module):
         disc_demo_logit = self.amp_linear(disc_demo_logit)
         disc_demo_grad = torch.autograd.grad(disc_demo_logit, expert_state, grad_outputs=torch.ones_like(disc_demo_logit),
                                              create_graph=True, retain_graph=True, only_inputs=True)
-        disc_demo_grad = disc_demo_grad[0]
+        # Partial derivative with the categorical label fixed. Legacy models
+        # regularize their entire input as before.
+        disc_demo_grad = disc_demo_grad[0][:, :self.motion_dim]
         disc_demo_grad = torch.sum(torch.square(disc_demo_grad), dim=-1)
         disc_grad_penalty = torch.mean(disc_demo_grad)
         grad_pen = disc_grad_penalty * lambda_

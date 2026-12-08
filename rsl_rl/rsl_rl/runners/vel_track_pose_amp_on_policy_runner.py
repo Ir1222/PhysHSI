@@ -40,7 +40,14 @@ DECOUPLED_TRAINING_CONTRACT = dict(TEMPORAL_TRAINING_CONTRACT, version=4,
 STATIONARY_HEIGHT_CONTRACT = dict(TEMPORAL_TRAINING_CONTRACT, version=5,
     experiment="temporal_pose_amp_v3_decoupled_grasp", velocity_sampling="decoupled_student_scheduler",
     student_command="stationary_pelvis_ground_height_m_zero_when_inactive", grasp_template_sha256=TEMPLATE_SHA256)
-DECOUPLED_CONTRACTS = (DECOUPLED_TRAINING_CONTRACT, STATIONARY_HEIGHT_CONTRACT)
+COMMAND_AWARE_CONTRACT = dict(STATIONARY_HEIGHT_CONTRACT, version=6,
+    experiment="temporal_pose_amp_v4_command_aware", actor_obs=741, critic_obs=129,
+    amp_discriminator_obs=549, amp_condition="six_behavior_plus_three_static_height",
+    amp_validity="ten_consecutive_compatible_student_post_steps",
+    expert_source="Command-conditioned temporal carry poses",
+    student_command="velocity_xyz_then_height_active_normalized_command_normalized_error",
+    actor_height_estimator="pelvis_projected_gravity_leg_fk_lowest_urdf_sole_v1")
+DECOUPLED_CONTRACTS = (DECOUPLED_TRAINING_CONTRACT, STATIONARY_HEIGHT_CONTRACT, COMMAND_AWARE_CONTRACT)
 
 
 def is_height_checkpoint(checkpoint):
@@ -137,6 +144,7 @@ class VelTrackPoseAMPOnPolicyRunner:
         self.device, self.log_dir = torch.device(device), Path(log_dir) if log_dir else None
         self.cfg, amp_cfg = train_cfg["runner"], train_cfg["amp"]
         self.mode_metrics = None
+        self.command_aware = amp_cfg.get("command_aware", False)
         self.temporal_pose_amp = amp_cfg.get("temporal_pose_amp", False)
         # Retain runtime semantics that static network dimensions cannot check.
         self.environment_signature = dict(dof_names=list(getattr(env, "dof_names", [])),
@@ -156,6 +164,8 @@ class VelTrackPoseAMPOnPolicyRunner:
             if retired in amp_cfg:
                 raise ValueError(retired + " is retired; Pose AMP uses pose_style_weight and pose_gate_floor")
         motion_dim, discriminator_dim, history = (540, 540, 10) if self.temporal_pose_amp else (54, 55, 1)
+        if self.command_aware:
+            discriminator_dim = 549
         if (amp_cfg.get("num_obs") != motion_dim or amp_cfg.get("discriminator_num_obs") != discriminator_dim
                 or amp_cfg.get("num_one_step_obs") != 54 or amp_cfg.get("window_length") != history):
             raise ValueError("Pose AMP observation/history contract differs from selected experiment")
@@ -178,7 +188,7 @@ class VelTrackPoseAMPOnPolicyRunner:
         if self.temporal_pose_amp:
             if not height_enabled or not train_cfg.get("environment", {}).get("temporal_pose_amp", False):
                 raise ValueError("Temporal Pose AMP requires its height and command sampling environment overlay")
-            if student_init_checkpoint is not None:
+            if student_init_checkpoint is not None and not self.command_aware:
                 raise ValueError("Temporal Pose AMP fresh initialization must use the frozen Teacher only")
             if amp_cfg["use_normalizer"] or list(amp_cfg["ratio_random_range"]) != [1., 1.]:
                 raise ValueError("Temporal Pose AMP v2 uses no normalizer or temporal augmentation")
@@ -190,6 +200,15 @@ class VelTrackPoseAMPOnPolicyRunner:
                                               else DECOUPLED_TRAINING_CONTRACT)
                 if self.teacher_identity["sha256"] != "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f":
                     raise ValueError("Decoupled grasp requires the original frozen model_17000")
+        if self.command_aware:
+            from legged_gym.command_aware import ConditionalHistory
+            if expert is None or not getattr(env.cfg, "command_aware", False):
+                raise ValueError("V4 requires its audited expert bank and environment overlay")
+            self.condition_settings = expert.settings
+            edges = self.condition_settings["height_edges"]
+            if list(env.cfg.height_command.range_m) != [edges[0], edges[-1]]:
+                raise ValueError("Command height range differs from the expert index")
+            self.training_contract = dict(COMMAND_AWARE_CONTRACT)
         ac = ActorCritic(self.training_contract["actor_obs"], self.training_contract["critic_obs"],
                          6, 29, **train_cfg["policy"]).to(device)
         self.student_init = None
@@ -200,7 +219,7 @@ class VelTrackPoseAMPOnPolicyRunner:
                 self.student_init.update(source_type="teacher", migration="teacher_actor_append_zero_height_v1",
                                          critic="random", amp="random" if amp_cfg["enabled"] else "disabled",
                                          optimizer="fresh")
-        amp = AMP(discriminator_dim, 0., device=device).to(device) if amp_cfg["enabled"] else None
+        amp = AMP(discriminator_dim, 0., device=device, condition_dim=9 if self.command_aware else 0).to(device) if amp_cfg["enabled"] else None
         if initialize and height_enabled and student_init_checkpoint is not None:
             self.student_init = initialize_height_student(ac, amp, student_init_checkpoint)
         normalizer = None
@@ -210,11 +229,13 @@ class VelTrackPoseAMPOnPolicyRunner:
             from rsl_rl.utils.utils import AmpNormalizer
             normalizer = AmpNormalizer(55, device=device)
         self.alg = MixedHandoffPPO(ac, amp, normalizer, expert,
-                                   task_agnostic_amp=self.temporal_pose_amp, **train_cfg["algorithm"])
+                                   task_agnostic_amp=self.temporal_pose_amp, command_aware=self.command_aware, **train_cfg["algorithm"])
         self.storage = VelTrackPoseAMPRolloutStorage(
             env.num_envs, self.cfg["num_steps_per_env"], actor_obs=self.training_contract["actor_obs"],
             critic_obs=self.training_contract["critic_obs"], device=device, amp_obs=discriminator_dim)
         self.temporal_validity = TemporalPoseValidity(env.num_envs, self.device) if self.temporal_pose_amp else None
+        if self.command_aware:
+            self.temporal_validity = ConditionalHistory(env.num_envs, self.device)
         self.collection_iteration = 0
         self.teacher_steps = self.student_steps = 0
         self.amp_steps = 0
@@ -282,9 +303,14 @@ class VelTrackPoseAMPOnPolicyRunner:
             next_values[bootstrap] = ac.evaluate(next_critic[bootstrap]).squeeze(-1)
         if self.temporal_pose_amp:
             amp_obs = project_temporal_pose_amp(amp_state.to(self.device))
-            amp_valid = self.temporal_validity.step(student, dones,
-                diag["first_student_step"].to(self.device).bool(),
-                diag["handoff_trigger"].to(self.device).bool())
+            if self.command_aware:
+                amp_obs, amp_valid, pool = self.temporal_validity.observe(
+                    amp_obs, diag, student, dones, self.condition_settings)
+                diag["amp_pool"] = pool
+            else:
+                amp_valid = self.temporal_validity.step(student, dones,
+                    diag["first_student_step"].to(self.device).bool(),
+                    diag["handoff_trigger"].to(self.device).bool())
         else:
             amp_motion = project_pose_amp(amp_state.to(self.device))
             executed_command = diag["executed_command"].to(self.device)
