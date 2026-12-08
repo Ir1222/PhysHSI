@@ -14,6 +14,7 @@ class VelTrackPoseAMPCfg(G1Cfg):
 
         class box(G1Cfg.asset.box):
             reset_mode = "default"
+            ground_level_platforms = False
 
     class domain_rand(G1Cfg.domain_rand):
         disturbance = False

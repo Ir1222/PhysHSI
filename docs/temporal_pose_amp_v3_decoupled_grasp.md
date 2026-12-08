@@ -93,6 +93,8 @@ done
 
 正式训练入口 `train_vel_track_pose_amp.py` 和原生 `train.py --task carrybox_vel_track_pose_amp` 均支持同名 flag。恢复自身 checkpoint 时用 `--resume --resume_path PATH`。图形 viewer 保留原完整 Approach；fixed 模式可指定 `--fixed_command VX 0 YAW --fixed_height H`。
 
+回放时，取箱和放箱平台的顶面均与地面齐平，箱子从地上开始。Teacher 搬起箱子并交接后，终端按 `[[vx, vy, wz], h]` 显示 Student 在当前控制步收到的指令。前两项是骨盆朝向坐标系下的前向、侧向速度（m/s），第三项是绕竖直轴的角速度（rad/s），`h` 是骨盆离地高度指令（m）。例如 `[[0.0, 0.0, 0.0], 0.757]` 表示静止并保持 0.757 m。在仅静止时控制高度的模型中，`h=0.0` 表示该步关闭高度控制。数值取到小数点后三位，显示值变化时打印。加 `--csv PATH` 可记录每个控制步的完整诊断。
+
 新版 fixed 主评估每 seed 有 **40** 个组合，含 6 个静止高度、34 个只给速度的运动组合。自定义 `--grid_json` 中每个运动速度仅评估一次，manifest 的运动高度为 null。`--command_subset all` 和 `ood` 可评估额外速度组合。旧 version 4 checkpoint 仍可用 `--command_subset all` 复查原 495 个组合。新版 `primary_id` 包含 `stationary_height` 和 `velocity_only_locomotion`。mixed 使用训练分布；sequence 依次执行前进、停车降高和再次前进。
 
 训练的 `training_metrics.jsonl.executed_command_modes` 和评估的 `seed_*/executed_command_modes.json` 按已执行模式汇总。包括线速度、高度、yaw RMSE、零 yaw RMSE、正负 yaw 的指令及响应、接触比例、两手误差及错侧率、多原因终止计数。AMP score 和 raw reward 只统计有效窗口，AMP bonus 以所有 Student 步为分母，包含 warmup 的零奖励。CSV 中 command_mode 与 target_mode 使用 `decoupled_command.MODE_NAMES` 的下标。sequence 另存第一次完整回合的序列完成数和逐步阶段。

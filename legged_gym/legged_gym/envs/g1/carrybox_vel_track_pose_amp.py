@@ -57,6 +57,18 @@ class VelTrackPoseAMP(LeggedRobot):
             self.box_states[ids, 7:10] = linear
             self.box_states[ids, 10:13] = angular
 
+    def _reset_task(self, env_ids):
+        super()._reset_task(env_ids)
+        if self.box_cfg.ground_level_platforms:
+            # Both platform poses and the box/goal poses use their centers.
+            ground = self.env_origins[env_ids, 2]
+            platform_z = ground - self._platform_height / 2
+            box_z = ground + self._box_size[env_ids, 2] / 2
+            self.platform_pos[env_ids, 2] = platform_z
+            self.tar_platform_pos[env_ids, 2] = platform_z
+            self.box_states[env_ids, 2] = box_z
+            self.goal_pos[env_ids, 2] = box_z
+
     def _init_buffers(self):
         super()._init_buffers()
         if (self.num_obs, self.num_privileged_obs, self.num_actions) != (738, 126, 29):

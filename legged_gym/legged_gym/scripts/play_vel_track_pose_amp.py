@@ -64,9 +64,26 @@ def get_args():
     return args
 
 
+def print_student_commands(values, previous):
+    """Show the command consumed by each Student when its displayed value changes."""
+    heights = values.get("executed_height")
+    for env_id, phase in enumerate(values["executed_phase"]):
+        if phase != STUDENT_CONTROL:
+            previous[env_id] = None
+            continue
+        velocity = [round(v, 3) for v in values["executed_command"][env_id]]
+        height = round(heights[env_id], 3) if heights is not None else None
+        command = [velocity, height]
+        if command != previous[env_id]:
+            prefix = f"env {env_id} " if len(previous) > 1 else ""
+            print(prefix + json.dumps(command), flush=True)
+            previous[env_id] = command
+
+
 def play(args):
     from legged_gym.envs.g1.carrybox_vel_track_pose_amp_config import VelTrackPoseAMPCfg, enable_height_command
     cfg = VelTrackPoseAMPCfg()  # Viewer retains full Approach and its original gate.
+    cfg.asset.box.ground_level_platforms = True
     checkpoint = read_checkpoint(args.student_checkpoint)
     if is_height_checkpoint(checkpoint):
         for key, value in checkpoint["train_cfg"]["environment"]["height_command"].items():
@@ -92,13 +109,8 @@ def play(args):
     env, _ = task_registry.make_env("carrybox_vel_track_pose_amp", args=args, env_cfg=cfg)
     stream = None
     try:
-        teacher, teacher_spec = load_actor(args.teacher_checkpoint, env.device)
-        student, student_spec = load_student_actor(args.student_checkpoint, env.device)
-        print(json.dumps({"event": "actor_checkpoint", "teacher": teacher_spec,
-                          "student": student_spec,
-                          "teacher_checkpoint": args.teacher_checkpoint,
-                          "student_checkpoint": args.student_checkpoint,
-                          "seed": args.seed, "settings": vars(env.handoff.settings)}))
+        teacher, _ = load_actor(args.teacher_checkpoint, env.device)
+        student, _ = load_student_actor(args.student_checkpoint, env.device)
         if args.csv:
             Path(args.csv).parent.mkdir(parents=True, exist_ok=True)
             metadata = dict(
@@ -106,6 +118,7 @@ def play(args):
                 control_dt=env.dt, seed=args.seed, mode=args.mode,
                 fixed_command=args.fixed_command, num_envs=env.num_envs,
                 requested_steps=args.steps, episode_length_s=args.episode_length_s,
+                ground_level_platforms=cfg.asset.box.ground_level_platforms,
                 handoff=vars(env.handoff.settings),
                 height_command=vars(cfg.height_command),
                 velocity_frame="pelvis heading XY; world-Z angular velocity",
@@ -118,6 +131,7 @@ def play(args):
                 json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
             stream = open(args.csv, "w", newline="", encoding="utf-8")
         writer = None
+        previous_commands = [None] * env.num_envs
         with torch.no_grad():
             obs, _ = env.reset()  # Normal default initialization, before Teacher pickup.
             for step in range(args.steps):
@@ -129,19 +143,20 @@ def play(args):
                     actions[student_ids] = student(obs[student_ids])
                 obs, _, _, _, infos, _, _, _ = env.step(actions)
                 diagnostics = infos["handoff"]
-                values = {k: v.cpu().tolist() for k, v in diagnostics.items()}
+                values = {k: v.tolist() for k, v in diagnostics.items()
+                          if stream or k in ("executed_phase", "executed_command", "executed_height")}
+                print_student_commands(values, previous_commands)
+                if stream is None:
+                    continue
                 for env_id in range(env.num_envs):
                     row = {"step": step, "env_id": env_id,
                            "control_dt": env.dt, "time_s": (step + 1) * env.dt,
                            **{k: v[env_id] for k, v in values.items()}}
-                    if stream:
-                        if writer is None:
-                            writer = csv.DictWriter(stream, fieldnames=list(row))
-                            writer.writeheader()
-                        writer.writerow({k: json.dumps(v) if isinstance(v, list) else v
-                                         for k, v in row.items()})
-                    if row["handoff_trigger"] or row["first_student_step"] or row["robot_reset"]:
-                        print(json.dumps(row), flush=True)
+                    if writer is None:
+                        writer = csv.DictWriter(stream, fieldnames=list(row))
+                        writer.writeheader()
+                    writer.writerow({k: json.dumps(v) if isinstance(v, list) else v
+                                     for k, v in row.items()})
     finally:
         if stream:
             stream.close()
