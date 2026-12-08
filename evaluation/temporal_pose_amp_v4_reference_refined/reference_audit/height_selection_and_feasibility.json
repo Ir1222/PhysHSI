@@ -1,0 +1,239 @@
+{
+  "historical_cycle": {
+    "pelvis_height_m": {
+      "min": 0.6857728362083435,
+      "median": 0.7357728481292725,
+      "p95": 0.7857728600502014,
+      "max": 0.7857728600502014
+    },
+    "measured_peak_abs_dz_m_s": 0.04686713218688965,
+    "commanded_rate_limit_m_s": 0.05,
+    "analytic_quintic_peak_m_s": 0.046875,
+    "maximum_abs_velocity_at_join_m_s": 8.940696716308594e-06,
+    "maximum_abs_acceleration_at_join_m_s2": 0.0020384788513183594,
+    "largest_one_step_velocity_change_m_s": 0.0012034177780151367,
+    "join_frames": [
+      29,
+      149,
+      179,
+      299,
+      329,
+      449,
+      479,
+      599
+    ],
+    "joint_ranges_rad": {
+      "left_knee_joint": {
+        "min": 0.19474662840366364,
+        "median": 0.8236315250396729,
+        "p95": 1.1558376550674438,
+        "max": 1.1558393239974976
+      },
+      "left_ankle_pitch_joint": {
+        "min": -0.6704686284065247,
+        "median": -0.4873121976852417,
+        "p95": -0.14956028759479523,
+        "max": -0.14956028759479523
+      },
+      "left_ankle_roll_joint": {
+        "min": 0.003938736394047737,
+        "median": 0.004240626003593206,
+        "p95": 0.00543294008821249,
+        "max": 0.005432942882180214
+      },
+      "right_knee_joint": {
+        "min": 0.2797245979309082,
+        "median": 0.8481153249740601,
+        "p95": 1.173729419708252,
+        "max": 1.1737310886383057
+      },
+      "right_ankle_pitch_joint": {
+        "min": -0.6337088346481323,
+        "median": -0.457972913980484,
+        "p95": -0.15547704696655273,
+        "max": -0.15547704696655273
+      },
+      "right_ankle_roll_joint": {
+        "min": 0.05970066785812378,
+        "median": 0.06282513588666916,
+        "p95": 0.06754741072654724,
+        "max": 0.06754744052886963
+      },
+      "waist_yaw_joint": {
+        "min": -0.24805141985416412,
+        "median": -0.24805141985416412,
+        "p95": -0.24805141985416412,
+        "max": -0.24805141985416412
+      },
+      "waist_roll_joint": {
+        "min": -0.0011218759464100003,
+        "median": -0.0011218759464100003,
+        "p95": -0.0011218759464100003,
+        "max": -0.0011218759464100003
+      },
+      "waist_pitch_joint": {
+        "min": -0.3377343714237213,
+        "median": -0.3377343714237213,
+        "p95": -0.3377343714237213,
+        "max": -0.3377343714237213
+      }
+    },
+    "fixed_waist_range_rad": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "body_orientation_excursion_rad": 0.0,
+    "kinematic_assessment": "Existing fixed waist, torso orientation and calibrated upper body admit this quasi-static cycle at its sampled heights. The same posture family occurs throughout; independent free-box validation of a policy following the entire cycle is unavailable. Retained original bytes."
+  },
+  "data_selection": {
+    "earliest_native_capture": "Historical V1 Student hold. Crop from same recorded episode that supplied the original calibration template.",
+    "measured_v3": "V3 seed 1, 8 independent PhysX envs, fixed 0.72 m target. Select stable near-zero root displacement, small heading change, fully supported bilateral contacts and no resets. Envs 1 and 6 retain measured grasp. Env 4 contributes an independent low dwell via grasp transplant.",
+    "teacher": "Teacher/V3 seed 4, 4 envs at 0.745 m with 3s stable gate did not yield a sufficiently calm compatible carry. Delaying gate for 12s in 8 envs at seed 1 exposed a steady original Teacher high-chest carry. Its native geometry scored poorly against the calibrated template and only its root/legs were used.",
+    "rejected": "Additional low candidates in V3 envs 0, 2, 3 and 7 had unsuitable or wrong-side original grasps, excessive boundary excursions or would duplicate an already covered pose regime. No originals with incorrect faces entered the bank.",
+    "hold_adaptation": "Two different teleop recordings. Each chosen shallow monotone branch supplies the full posture prior, including torso orientation/waist, foot stance and leg progression. Foot-fixed IK and quintic timing target the loaded carrying task. No deep unloaded pose is imported."
+  },
+  "accepted": {
+    "rf_height_hold_lower.pt": {
+      "source": "squating_000.h5",
+      "source_frames": [
+        49,
+        64
+      ],
+      "duration_s": 3.966666666666667,
+      "height_m": {
+        "min": 0.6927653551101685,
+        "median": 0.737018346786499,
+        "p95": 0.7811686754226684,
+        "max": 0.7812713384628296
+      },
+      "maximum_dz_m_s": 0.04183530434966087,
+      "waist_excursion_deg": [
+        0.7867327332496643,
+        1.7329192161560059,
+        9.062963485717773
+      ],
+      "min_com_margin_m": 0.06670771954748171,
+      "max_foot_translation_residual_m": 2.5448675158926126e-06,
+      "dynamic_status": "not_run"
+    },
+    "rf_height_hold_raise.pt": {
+      "source": "squatting_001.h5",
+      "source_frames": [
+        363,
+        379
+      ],
+      "duration_s": 3.8666666666666667,
+      "height_m": {
+        "min": 0.6938568949699402,
+        "median": 0.7370878458023071,
+        "p95": 0.7802181124687195,
+        "max": 0.7803187370300293
+      },
+      "maximum_dz_m_s": 0.0419229231774807,
+      "waist_excursion_deg": [
+        1.0794183015823364,
+        2.142800807952881,
+        9.2647123336792
+      ],
+      "min_com_margin_m": 0.04793315397942214,
+      "max_foot_translation_residual_m": 2.380916018070167e-06,
+      "dynamic_status": "not_run"
+    },
+    "rf_static_historical.pt": {
+      "actual_height_m": {
+        "min": 0.7828847765922546,
+        "median": 0.7849693894386292,
+        "p95": 0.7858488142490387,
+        "max": 0.7859627604484558
+      },
+      "actual_free_box_bilateral_fraction": 1.0,
+      "geometry_source": "Measured robot and independent box trajectories, common world XY translation; no grasp transplant.",
+      "original_soft_grasp": {
+        "min": 1.0,
+        "median": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      },
+      "actual_force_recording": "evaluation/temporal_pose_amp_v4_reference_refined/reference_audit/height_evidence/historical.npz",
+      "dynamic_status": "observed_source_free_box",
+      "combined_com_max_outside_m": -0.08340752682858919
+    },
+    "rf_static_v3_1.pt": {
+      "actual_height_m": {
+        "min": 0.7100348472595215,
+        "median": 0.7153385877609253,
+        "p95": 0.7202403366565704,
+        "max": 0.720560610294342
+      },
+      "actual_free_box_bilateral_fraction": 1.0,
+      "geometry_source": "Measured robot and independent box trajectories, common world XY translation; no grasp transplant.",
+      "original_soft_grasp": {
+        "min": 1.0,
+        "median": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      },
+      "actual_force_recording": "evaluation/temporal_pose_amp_v4_reference_refined/reference_audit/height_evidence/v3_1.npz",
+      "dynamic_status": "observed_source_free_box",
+      "combined_com_max_outside_m": -0.04905694320271201
+    },
+    "rf_static_v3_6.pt": {
+      "actual_height_m": {
+        "min": 0.7118836641311646,
+        "median": 0.7156884074211121,
+        "p95": 0.7202817231416703,
+        "max": 0.7204804420471191
+      },
+      "actual_free_box_bilateral_fraction": 1.0,
+      "geometry_source": "Measured robot and independent box trajectories, common world XY translation; no grasp transplant.",
+      "original_soft_grasp": {
+        "min": 0.9673957228660583,
+        "median": 0.9711531400680542,
+        "p95": 0.9774006724357605,
+        "max": 0.977962851524353
+      },
+      "actual_force_recording": "evaluation/temporal_pose_amp_v4_reference_refined/reference_audit/height_evidence/v3_6.npz",
+      "dynamic_status": "observed_source_free_box",
+      "combined_com_max_outside_m": -0.07861344497351125
+    },
+    "rf_static_teacher.pt": {
+      "actual_height_m": {
+        "min": 0.7408418655395508,
+        "median": 0.7439486086368561,
+        "p95": 0.7493770122528076,
+        "max": 0.7502330541610718
+      },
+      "actual_free_box_bilateral_fraction": 1.0,
+      "geometry_source": "Recorded root/legs with calibrated waist, arms and box transplant; source grasp differed from calibrated region.",
+      "original_soft_grasp": {
+        "min": 0.001812715781852603,
+        "median": 0.001888168160803616,
+        "p95": 0.001941885589621961,
+        "max": 0.0019460049225017428
+      },
+      "actual_force_recording": "evaluation/temporal_pose_amp_v4_reference_refined/reference_audit/height_evidence/teacher.npz",
+      "dynamic_status": "not_run",
+      "combined_com_max_outside_m": -0.047808604904926055
+    },
+    "rf_static_v3_low.pt": {
+      "actual_height_m": {
+        "min": 0.701214611530304,
+        "median": 0.7049837410449982,
+        "p95": 0.7085789203643799,
+        "max": 0.7088829278945923
+      },
+      "actual_free_box_bilateral_fraction": 1.0,
+      "geometry_source": "Recorded root/legs with calibrated waist, arms and box transplant; source grasp differed from calibrated region.",
+      "original_soft_grasp": {
+        "min": 1.0057057050345485e-19,
+        "median": 1.426786519498642e-19,
+        "p95": 2.4850598885030586e-19,
+        "max": 2.9223427671734116e-19
+      },
+      "actual_force_recording": "evaluation/temporal_pose_amp_v4_reference_refined/reference_audit/height_evidence/v3_low.npz",
+      "dynamic_status": "not_run",
+      "combined_com_max_outside_m": -0.08325100601663898
+    }
+  }
+}

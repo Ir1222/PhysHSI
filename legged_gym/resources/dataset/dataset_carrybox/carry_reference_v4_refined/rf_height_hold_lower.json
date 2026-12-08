@@ -1,0 +1,305 @@
+{
+  "source": "data/g1/teleop/squating_000.h5",
+  "source_frames": [
+    49,
+    64
+  ],
+  "source_sha256": "209d4bdf99d4b5226c92cfa3e993a44bb7f27e3382107fd9d94bd5c120422aaa",
+  "source_fps": 30.0004577706569,
+  "source_revision": "f80b04d384d4ec8922c88deada878c88597a3cf9",
+  "source_url": "https://github.com/rai-opensource/hold/blob/f80b04d384d4ec8922c88deada878c88597a3cf9/data/g1/teleop/squating_000.h5",
+  "attribution": "HOLD, RAI Institute and Boston Dynamics. CC BY 4.0. Shallow G1 motion adapted by PhysHSI.",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "independent_source": "squating_000.h5",
+  "group": "height",
+  "category": "height_adjustment",
+  "box_size_m": [
+    0.33000001311302185,
+    0.27000001072883606,
+    0.32500001788139343
+  ],
+  "box_mass_kg": 0.934346616268158,
+  "source_h5": {
+    "source_sha256": "209d4bdf99d4b5226c92cfa3e993a44bb7f27e3382107fd9d94bd5c120422aaa",
+    "dataset_revision": "f80b04d384d4ec8922c88deada878c88597a3cf9",
+    "credit": "HOLD, RAI Institute and Boston Dynamics (2026), CC BY 4.0",
+    "source_fps": 30.0011997665222,
+    "min_dt_s": 0.0333251953125,
+    "max_dt_s": 0.03333282470703125,
+    "root_label": "pelvis",
+    "body_labels": [
+      "base",
+      "torso_link",
+      "d435_link",
+      "head_link",
+      "imu_in_torso",
+      "imu_on_agx_back",
+      "imu_on_nx_chest",
+      "left_shoulder_pitch_link",
+      "logo_link",
+      "mid360_link",
+      "right_shoulder_pitch_link",
+      "waist_roll_link",
+      "imu_torso",
+      "left_shoulder_roll_link",
+      "mid360_flipped_link",
+      "right_shoulder_roll_link",
+      "waist_yaw_link",
+      "left_shoulder_yaw_link",
+      "right_shoulder_yaw_link",
+      "pelvis",
+      "left_elbow_link",
+      "right_elbow_link",
+      "imu_in_pelvis",
+      "left_hip_pitch_link",
+      "pelvis_contour_link",
+      "right_hip_pitch_link",
+      "left_wrist_roll_link",
+      "right_wrist_roll_link",
+      "imu_pelvis",
+      "left_hip_roll_link",
+      "right_hip_roll_link",
+      "left_wrist_pitch_link",
+      "right_wrist_pitch_link",
+      "left_hip_yaw_link",
+      "right_hip_yaw_link",
+      "left_wrist_yaw_link",
+      "right_wrist_yaw_link",
+      "left_knee_link",
+      "right_knee_link",
+      "left_ankle_pitch_link",
+      "right_ankle_pitch_link",
+      "left_ankle_roll_link",
+      "right_ankle_roll_link"
+    ],
+    "joint_labels": [
+      "left_shoulder_pitch_joint",
+      "right_shoulder_pitch_joint",
+      "waist_pitch_joint",
+      "left_shoulder_roll_joint",
+      "right_shoulder_roll_joint",
+      "waist_roll_joint",
+      "left_shoulder_yaw_joint",
+      "right_shoulder_yaw_joint",
+      "waist_yaw_joint",
+      "left_elbow_joint",
+      "right_elbow_joint",
+      "left_hip_pitch_joint",
+      "right_hip_pitch_joint",
+      "left_wrist_roll_joint",
+      "right_wrist_roll_joint",
+      "left_hip_roll_joint",
+      "right_hip_roll_joint",
+      "left_wrist_pitch_joint",
+      "right_wrist_pitch_joint",
+      "left_hip_yaw_joint",
+      "right_hip_yaw_joint",
+      "left_wrist_yaw_joint",
+      "right_wrist_yaw_joint",
+      "left_knee_joint",
+      "right_knee_joint",
+      "left_ankle_pitch_joint",
+      "right_ankle_pitch_joint",
+      "left_ankle_roll_joint",
+      "right_ankle_roll_joint"
+    ],
+    "quat_order": [
+      "quat_w: [w, x, y, z]"
+    ],
+    "dataset_shapes": {
+      "robot_data/meta_data/quat_order": [
+        1
+      ],
+      "robot_data/trajectory_data/bodies/ang_vel_w": [
+        2037,
+        43,
+        3
+      ],
+      "robot_data/trajectory_data/bodies/labels": [
+        43
+      ],
+      "robot_data/trajectory_data/bodies/lin_vel_w": [
+        2037,
+        43,
+        3
+      ],
+      "robot_data/trajectory_data/bodies/pos_w": [
+        2037,
+        43,
+        3
+      ],
+      "robot_data/trajectory_data/bodies/quat_w": [
+        2037,
+        43,
+        4
+      ],
+      "robot_data/trajectory_data/cmd_ang_vel_z": [
+        2037
+      ],
+      "robot_data/trajectory_data/cmd_lin_vel_xy": [
+        2037,
+        1
+      ],
+      "robot_data/trajectory_data/joints/labels": [
+        29
+      ],
+      "robot_data/trajectory_data/joints/pos": [
+        2037,
+        29
+      ],
+      "robot_data/trajectory_data/joints/vel": [
+        2037,
+        29
+      ],
+      "robot_data/trajectory_data/time": [
+        2037
+      ]
+    },
+    "root_attrs": [],
+    "source_time_unit": "seconds",
+    "position_unit": "metres",
+    "joint_unit": "radians",
+    "source_quat": "wxyz"
+  },
+  "source_ground_z_m": 0.0,
+  "source_frames_exclusive": [
+    49,
+    64
+  ],
+  "source_duration_s": 0.4666479825973511,
+  "resampling": "Stationary contact-constrained adaptation, entire donor pose parameterized by its monotone pelvis-height branch. PCHIP root XY and joint prior, shortest-path SLERP; quintic height with 0.042 m/s maximum.",
+  "conversion": "Fitted root XY and 12 leg joints, fixed ground-level soles, IK bounded to joint limits, source pelvis orientation and relative waist motion. Calibrated arms and torso-to-box transform.",
+  "foot_fk_max_residual_m": 2.5448675158926126e-06,
+  "ankle_orientation_max_residual_rad": 3.7280913395575547e-06,
+  "minimum_combined_com_support_margin_m": 0.06670771954748171,
+  "peak_pelvis_vertical_velocity_m_s": 0.041833841968558216,
+  "fitted_leg_difference_from_prior_max_rad": 0.13547308273785164,
+  "source_to_export_duration_s": [
+    0.4666479825973511,
+    3.966666666666667
+  ],
+  "file": "rf_height_hold_lower.pt",
+  "sha256": "f60dbbb153e3ce4b1663f5318150f1c49748013d76c0729881c1314ad59b6d2a",
+  "fps": 60,
+  "joint_names": [
+    "left_hip_pitch_joint",
+    "left_hip_roll_joint",
+    "left_hip_yaw_joint",
+    "left_knee_joint",
+    "left_ankle_pitch_joint",
+    "left_ankle_roll_joint",
+    "right_hip_pitch_joint",
+    "right_hip_roll_joint",
+    "right_hip_yaw_joint",
+    "right_knee_joint",
+    "right_ankle_pitch_joint",
+    "right_ankle_roll_joint",
+    "waist_yaw_joint",
+    "waist_roll_joint",
+    "waist_pitch_joint",
+    "left_shoulder_pitch_joint",
+    "left_shoulder_roll_joint",
+    "left_shoulder_yaw_joint",
+    "left_elbow_joint",
+    "left_wrist_roll_joint",
+    "left_wrist_pitch_joint",
+    "left_wrist_yaw_joint",
+    "right_shoulder_pitch_joint",
+    "right_shoulder_roll_joint",
+    "right_shoulder_yaw_joint",
+    "right_elbow_joint",
+    "right_wrist_roll_joint",
+    "right_wrist_pitch_joint",
+    "right_wrist_yaw_joint"
+  ],
+  "robot_asset": "legged_gym/resources/robots/g1/urdf/g1_29dof.urdf",
+  "robot_sha256": "427c3b69c2f3f3bfb16e1bfdecd564326a505642efba33198c8d33db44ac974e",
+  "template_sha256": "b313bb24812b184eee8a83b91d338e9c22e5792f560e217e19965f6b0908e97f",
+  "mirrored": false,
+  "coordinates": "xyzw; world-axis root-relative link_position and box_pos_local",
+  "statistics": {
+    "duration_s": 3.966666666666667,
+    "frames": 239,
+    "heading_turn_deg": 1.5958643020446923,
+    "planar_path_m": 0.10926989806087857,
+    "pelvis_ground_height_m": [
+      0.6927653551101685,
+      0.7812713384628296
+    ],
+    "vx_m_s": {
+      "min": -0.07631074416556935,
+      "max": 0.00021377831446979704,
+      "mean": -0.027149126262910033,
+      "p05": -0.05996150608497069,
+      "p95": -0.0005301325234049957
+    },
+    "vy_m_s": {
+      "min": -0.017912418640740405,
+      "max": 0.004214885703942112,
+      "mean": -0.0003438598989841935,
+      "p05": -0.011412198204562896,
+      "p95": 0.004012825179230929
+    },
+    "yaw_rad_s": {
+      "min": -0.003370041363970344,
+      "max": 0.051872137531048246,
+      "mean": 0.006992158253184791,
+      "p05": -0.0015009334104227885,
+      "p95": 0.04151668721642343
+    },
+    "backward_fraction_vx_lt_minus_0p05": 0.1297071129707113
+  },
+  "kinematics": "passed",
+  "physics": "not_run",
+  "physics_reason": "Native simulator available, but no qualified pose/height reference tracker. Native joint-PD baseline failed original HOLD (evaluation/carry_reference_round1/physics_baseline_pd.json). Frozen Student is a velocity controller; template rollout success does not validate transplanted references.",
+  "kinematic_measurements": {
+    "sole_min_z_m": -2.4504732401217644e-06,
+    "sole_min_per_foot_m": [
+      -1.966675281007274e-06,
+      -2.4504732401217644e-06
+    ],
+    "stance_slip_p95_m_s": 2.021045643718606e-06,
+    "stance_slip_max_m_s": 3.0689768435678222e-06,
+    "stance_samples": 476,
+    "foot_center_range_m": [
+      [
+        1.6509454739410678e-07,
+        1.9826146702150993e-07,
+        2.051385077965484e-06
+      ],
+      [
+        1.9312284291195247e-07,
+        3.1239477671363147e-07,
+        2.595194347240759e-06
+      ]
+    ],
+    "forbidden_box_min_signed_contact_m": 0.0,
+    "robot_self_min_signed_contact_m": 0.0,
+    "robot_self_contact_pairs_m": {},
+    "total_com_max_outside_support_m": -0.06670770438389464,
+    "com_support_valid_frames": 239,
+    "fk_max_error_m": 3.732283154755933e-08,
+    "max_joint_excess_rad": 0.0,
+    "velocity_limit_ratio_max": 0.01742631644010544,
+    "root_quat_norm_error_max": 5.960464477539063e-08,
+    "box_quat_norm_error_max": 5.960464477539063e-08,
+    "hand_signed_gap_m": {
+      "min": 0.0009104866075649309,
+      "median": 0.0009615786740849314,
+      "p95": 0.0010126681646875386,
+      "max": 0.0010126715162321887
+    },
+    "calibrated_score": {
+      "min": 1.0,
+      "median": 1.0,
+      "p95": 1.0,
+      "max": 1.0
+    },
+    "height_speed_m_s": {
+      "min": 8.940696716308594e-06,
+      "median": 0.023267267271876335,
+      "p95": 0.04162072762846947,
+      "max": 0.04183530434966087
+    }
+  }
+}

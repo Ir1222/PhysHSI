@@ -1,0 +1,54 @@
+{
+  "revision": "f80b04d384d4ec8922c88deada878c88597a3cf9",
+  "teleop": {
+    "data/g1/teleop/squating_000.h5": {
+      "source_sha256": "209d4bdf99d4b5226c92cfa3e993a44bb7f27e3382107fd9d94bd5c120422aaa",
+      "method": "direct named pelvis, cross-checked with pose of upstream base and the URDF waist chain",
+      "base_torso_position_max_m": 1.1920928955078125e-07,
+      "recovered_pelvis_position_max_m": 2.1039913011833278e-07,
+      "recovered_pelvis_angle_max_rad": 9.703381369479844e-07
+    },
+    "data/g1/teleop/squatting_001.h5": {
+      "source_sha256": "ea1463a558a1667b7f0d878c77851ddda752ebc20eb3698a09f479fb88448cd9",
+      "method": "direct named pelvis, cross-checked with pose of upstream base and the URDF waist chain",
+      "base_torso_position_max_m": 5.960464477539063e-08,
+      "recovered_pelvis_position_max_m": 2.1150344808873456e-07,
+      "recovered_pelvis_angle_max_rad": 9.3204421529841e-07
+    }
+  },
+  "walking": {
+    "data/g1/locomotion/walk/S0_normal_walk_0.h5": {
+      "urdf_pelvis": {
+        "min": 0.0005114974310495601,
+        "p05": 0.0061149424237272034,
+        "p50": 0.022076436503783832,
+        "p95": 0.1480016634689324,
+        "max": 0.266159426538358
+      },
+      "measured_base_as_pelvis": {
+        "min": 0.024379920594601662,
+        "p05": 0.1588676427414895,
+        "p50": 0.48584556850629657,
+        "p95": 1.2214365152424167,
+        "max": 1.4574794749989117
+      }
+    },
+    "data/g1/locomotion/walk/S1_slow_walk_1.h5": {
+      "urdf_pelvis": {
+        "min": 0.0005264640760823641,
+        "p05": 0.005585645995114805,
+        "p50": 0.021163045357175492,
+        "p95": 0.07237558649848438,
+        "max": 0.1473620486276984
+      },
+      "measured_base_as_pelvis": {
+        "min": 0.006174476380084684,
+        "p05": 0.13275914518674276,
+        "p50": 0.38154415590708174,
+        "p95": 0.7680340243880658,
+        "max": 1.110311299478903
+      }
+    }
+  },
+  "walking_metric": "20 Hz FK slower ankle horizontal speed m/s while pelvis planar speed exceeds 0.4 m/s"
+}

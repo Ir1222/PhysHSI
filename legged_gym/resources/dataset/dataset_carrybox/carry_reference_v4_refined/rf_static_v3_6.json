@@ -1,0 +1,244 @@
+{
+  "source": "evaluation/temporal_pose_amp_v4_reference_refined/reference_audit/height_evidence/v3_6.npz",
+  "source_sha256": "cbb95fe6a2e2598ad1b2e59baa61597a6e6b940f02f30b892e9f80940cab7d14",
+  "source_metadata_sha256": "6dc87620ab777f5e2bf26fbbf86c69388f27554627e1ae94c4971903eb801ae2",
+  "source_revision": "6b13743d71b605b75569fcce1d04403d9590820d",
+  "source_fps": 50,
+  "independent_source": "v3_static/env6",
+  "capture": {
+    "capture": "v3_static",
+    "capture_env": 6,
+    "csv_steps_exclusive": [
+      620,
+      710
+    ],
+    "full_states_sha256": "5f2f24154d17f80e553625b5ff36fe7af649d5679e76073385a70dd5fbfacf2c",
+    "full_csv_sha256": "e3f0073548f1b16d8f996eee69849db898832779f6ac55d64d2d6d99b45a5343",
+    "source_config": {
+      "created_utc": "2026-12-08T06:21:07.996327+00:00",
+      "control_dt": 0.019999999552965164,
+      "seed": 1,
+      "mode": "fixed",
+      "fixed_command": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "num_envs": 8,
+      "requested_steps": 1500,
+      "episode_length_s": 60.0,
+      "ground_level_platforms": true,
+      "handoff": {
+        "height": 0.72,
+        "stable_duration_s": 0.3,
+        "student_initial_stand_duration_s": 0.5,
+        "rates": [
+          0.8,
+          0.6,
+          1.2
+        ],
+        "mode": "fixed",
+        "fixed_command": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "contact_force": 1.0,
+        "hand_box_margin": 0.08,
+        "min_clearance": 0.01
+      },
+      "height_command": {
+        "enabled": true,
+        "fixed_height": 0.72,
+        "range_m": [
+          0.6857728600502014,
+          0.7857728600502014
+        ],
+        "rate_m_s": 0.05,
+        "resampling_time_s": [
+          4.0,
+          6.0
+        ],
+        "reward_scale": 1.5,
+        "reward_sigma": 0.0025
+      },
+      "velocity_frame": "pelvis heading XY; world-Z angular velocity",
+      "teacher_checkpoint": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/minimal_carrybox/Oct25_19-58-13_loco_pickup_hold_resume/model_17000.pt",
+      "teacher_checkpoint_sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+      "student_checkpoint": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/vel_track_pose_amp/temporal_pose_amp_v3_decoupled_grasp_7ddccd3_seed1/model_10000.pt",
+      "student_checkpoint_sha256": "93b19c9245ee7a91d4605bb1e659cb09e71119a101ea6bc85102936b6fb03436"
+    }
+  },
+  "source_frames": [
+    620,
+    710
+  ],
+  "source_frame_basis": "original CSV step; raw NPZ index = step + 1",
+  "category": "static_recorded",
+  "group": "height",
+  "box_size_m": [
+    0.30000001192092896,
+    0.36000001430511475,
+    0.25
+  ],
+  "box_mass_kg": 1.0450334548950195,
+  "source_free_box_metrics": {
+    "integrated_planar_speed_m_s": 0.0040440796612856095,
+    "avg_planar_speed_m_s": 0.049648720771074295,
+    "mean_box_speed_m_s": 0.0891186073422432,
+    "mean_signed_yaw_rate_rad_s": -0.00720717990770936,
+    "bilateral_ratio": 1.0,
+    "minimum_box_clearance_m": 0.8270729184150696,
+    "resets": 0,
+    "min_max_pelvis_m": [
+      0.7118836641311646,
+      0.7204804420471191
+    ]
+  },
+  "source_grasp_diagnostics": {
+    "soft_score": {
+      "min": 0.9673957228660583,
+      "median": 0.9711531400680542,
+      "p95": 0.9774006724357605,
+      "max": 0.977962851524353
+    },
+    "hand_gap_m": {
+      "min": 0.000598170241383672,
+      "median": 0.0007355669653405367,
+      "p95": 0.0008214034236310036,
+      "max": 0.0008477298564689151
+    },
+    "raw_foot_clearance_m": {
+      "min": -6.08151509652842e-05,
+      "median": -1.7669853758794235e-05,
+      "p95": -1.183942218746237e-05,
+      "max": -4.498486264676443e-06
+    }
+  },
+  "conversion": "Measured robot and independent box trajectories, common world XY translation; no grasp transplant.",
+  "resampling": "50 to 60 Hz linear translation/joints, shortest path SLERP for pelvis and actual box",
+  "file": "rf_static_v3_6.pt",
+  "sha256": "7b02b3d72d73299fbcb52a19c513959c20fae33dba58a7822d9c5bcc6bef2e98",
+  "fps": 60,
+  "joint_names": [
+    "left_hip_pitch_joint",
+    "left_hip_roll_joint",
+    "left_hip_yaw_joint",
+    "left_knee_joint",
+    "left_ankle_pitch_joint",
+    "left_ankle_roll_joint",
+    "right_hip_pitch_joint",
+    "right_hip_roll_joint",
+    "right_hip_yaw_joint",
+    "right_knee_joint",
+    "right_ankle_pitch_joint",
+    "right_ankle_roll_joint",
+    "waist_yaw_joint",
+    "waist_roll_joint",
+    "waist_pitch_joint",
+    "left_shoulder_pitch_joint",
+    "left_shoulder_roll_joint",
+    "left_shoulder_yaw_joint",
+    "left_elbow_joint",
+    "left_wrist_roll_joint",
+    "left_wrist_pitch_joint",
+    "left_wrist_yaw_joint",
+    "right_shoulder_pitch_joint",
+    "right_shoulder_roll_joint",
+    "right_shoulder_yaw_joint",
+    "right_elbow_joint",
+    "right_wrist_roll_joint",
+    "right_wrist_pitch_joint",
+    "right_wrist_yaw_joint"
+  ],
+  "robot_asset": "legged_gym/resources/robots/g1/urdf/g1_29dof.urdf",
+  "robot_sha256": "427c3b69c2f3f3bfb16e1bfdecd564326a505642efba33198c8d33db44ac974e",
+  "template_sha256": "b313bb24812b184eee8a83b91d338e9c22e5792f560e217e19965f6b0908e97f",
+  "mirrored": false,
+  "coordinates": "xyzw; world-axis root-relative link_position and box_pos_local",
+  "statistics": {
+    "duration_s": 1.7666666666666666,
+    "frames": 107,
+    "heading_turn_deg": -0.1949437418169934,
+    "planar_path_m": 0.08178352896144275,
+    "pelvis_ground_height_m": [
+      0.7118836641311646,
+      0.7204380631446838
+    ],
+    "vx_m_s": {
+      "min": -0.07553870261889975,
+      "max": 0.06343358645081111,
+      "mean": 0.0003355048938678099,
+      "p05": -0.05818199408866156,
+      "p95": 0.05630015597650572
+    },
+    "vy_m_s": {
+      "min": -0.06267702952704653,
+      "max": 0.06282370069607479,
+      "mean": -0.004060555247980434,
+      "p05": -0.05757585904499292,
+      "p95": 0.037345183018183466
+    },
+    "yaw_rad_s": {
+      "min": -0.4675528252705563,
+      "max": 0.4327756009452486,
+      "mean": 0.0006627848716418852,
+      "p05": -0.30955891207666886,
+      "p95": 0.2582883487050419
+    },
+    "backward_fraction_vx_lt_minus_0p05": 0.1308411214953271
+  },
+  "kinematics": "passed",
+  "physics": "observed_source_free_box",
+  "physics_reason": "Contiguous real policy-controlled PhysX carrying interval; independently simulated box. Stored 60 Hz reference interpolates the 50 Hz observations.",
+  "kinematic_measurements": {
+    "sole_min_z_m": -6.0804690697725816e-05,
+    "sole_min_per_foot_m": [
+      -6.0804690697725816e-05,
+      -2.7076672857215267e-05
+    ],
+    "stance_slip_p95_m_s": 0.0007340571439013572,
+    "stance_slip_max_m_s": 0.0012001273035503628,
+    "stance_samples": 212,
+    "foot_center_range_m": [
+      [
+        7.648026095882429e-05,
+        9.382643387202683e-05,
+        8.541028250007993e-05
+      ],
+      [
+        7.872045191598467e-05,
+        8.815813705566333e-05,
+        9.746644674828164e-05
+      ]
+    ],
+    "forbidden_box_min_signed_contact_m": -0.00035770201550476007,
+    "robot_self_min_signed_contact_m": 0.0,
+    "robot_self_contact_pairs_m": {},
+    "total_com_max_outside_support_m": -0.07861344497351125,
+    "com_support_valid_frames": 107,
+    "fk_max_error_m": 3.7921259021800324e-08,
+    "max_joint_excess_rad": 0.0,
+    "velocity_limit_ratio_max": 0.043366063724864616,
+    "root_quat_norm_error_max": 5.960464477539063e-08,
+    "box_quat_norm_error_max": 5.960464477539063e-08,
+    "hand_signed_gap_m": {
+      "min": 0.0005981702083096563,
+      "median": 0.0007355652160978277,
+      "p95": 0.0008214037961009627,
+      "max": 0.0008477290927187131
+    },
+    "calibrated_score": {
+      "min": 0.9673957228660583,
+      "median": 0.9711532592773438,
+      "p95": 0.9774002134799957,
+      "max": 0.977962851524353
+    },
+    "height_speed_m_s": {
+      "min": 0.00018239019846078008,
+      "median": 0.013772248290479183,
+      "p95": 0.04423141106963156,
+      "max": 0.06170153245329857
+    }
+  }
+}

@@ -114,7 +114,7 @@ def donor_data(meta):
     return None
 
 
-def audit_clip(path,template):
+def audit_clip(path,template,donor_baseline=None):
     meta=json.loads(path.with_suffix('.json').read_text());d=load(path)
     robot=Robot(template['box_size_m'],template['box_mass_kg']);fk=IndependentFK();n=len(d['base_height'])
     failures=[];accepted=[]
@@ -180,7 +180,7 @@ def audit_clip(path,template):
     if abs(d['box_height_global']-bp[:,2]).max()>2e-6 or abs(d['pelvis_ground_height']-d['base_position'][:,2]).max()>2e-6:
         failures.append('height_field_consistency')
     metrics.update(geometry_metrics(d,robot))
-    baseline=donor_data(meta)
+    baseline=donor_data(meta) if donor_baseline is None else donor_baseline
     donor=None
     if baseline is not None:
         donor=geometry_metrics(baseline,robot,with_box=False)

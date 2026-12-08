@@ -243,14 +243,18 @@ class Robot:
         return float(gaps.max()), np.zeros((2,3))
 
 
-def export(path, pos, quat, joints, template, metadata):
+def export(path, pos, quat, joints, template, metadata, box_poses=None):
     """All derived fields are regenerated from final consistent robot/object states."""
     quat = quat_continuous(quat)
     robot = Robot(template['box_size_m'], template['box_mass_kg'])
     relative = np.asarray(template['T_pelvis_box'])
     endpoints, boxes, heights = [], [], []
-    for p, q, j in zip(pos, quat, joints):
-        box = transform(p, q) @ relative
+    if box_poses is not None:
+        box_poses = np.asarray(box_poses)
+        if box_poses.shape != (len(pos), 4, 4) or not np.isfinite(box_poses).all():
+            raise ValueError('Invalid per-frame box poses')
+    for frame, (p, q, j) in enumerate(zip(pos, quat, joints)):
+        box = transform(p, q) @ relative if box_poses is None else box_poses[frame]
         robot.set(p, q, j, box)
         ends = np.array([robot.pose(name)[:3, 3] - p for name in ENDPOINTS])
         endpoints.append(ends)

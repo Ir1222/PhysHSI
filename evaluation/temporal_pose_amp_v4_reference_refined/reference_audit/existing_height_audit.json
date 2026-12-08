@@ -1,0 +1,257 @@
+{
+  "r1_height_cycle": {
+    "sha256": "66635702fe2c135f80895559297ada456ab0474b660306e4d6e83af0d4957e8a",
+    "pelvis_height_m": {
+      "min": 0.6857728362083435,
+      "median": 0.7357728481292725,
+      "p95": 0.7857728600502014,
+      "max": 0.7857728600502014
+    },
+    "vertical_speed_m_s": {
+      "min": 0.0,
+      "median": 0.01563549041748047,
+      "p95": 0.04645049571990967,
+      "max": 0.04686713218688965
+    },
+    "peak_vertical_accel_m_s2": 0.07215142250061035,
+    "knee_ranges_rad": [
+      {
+        "min": 0.19474662840366364,
+        "median": 0.8236315250396729,
+        "p95": 1.1558376550674438,
+        "max": 1.1558393239974976
+      },
+      {
+        "min": 0.2797245979309082,
+        "median": 0.8481153249740601,
+        "p95": 1.173729419708252,
+        "max": 1.1737310886383057
+      }
+    ],
+    "ankle_pitch_range_rad": [
+      {
+        "min": -0.6704686284065247,
+        "median": -0.4873121976852417,
+        "p95": -0.14956028759479523,
+        "max": -0.14956028759479523
+      },
+      {
+        "min": -0.6337088346481323,
+        "median": -0.457972913980484,
+        "p95": -0.15547704696655273,
+        "max": -0.15547704696655273
+      }
+    ],
+    "waist_excursion_rad": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "absolute_pelvis_tilt_deg": {
+      "min": 7.450938256167179,
+      "median": 7.450938256167179,
+      "p95": 7.450938256167179,
+      "max": 7.450938256167179
+    },
+    "geometry": {
+      "sole_min_z_m": -5.461570064577148e-06,
+      "sole_min_per_foot_m": [
+        -5.461570064577148e-06,
+        -3.2261447127472642e-06
+      ],
+      "stance_slip_p95_m_s": 1.2696864330593131e-05,
+      "stance_slip_max_m_s": 1.930251426000065e-05,
+      "stance_samples": 1260,
+      "foot_center_range_m": [
+        [
+          2.5390821178916667e-07,
+          2.398849350271348e-07,
+          6.35433380358208e-08
+        ],
+        [
+          2.5156862371034094e-07,
+          2.455637351239659e-07,
+          6.798269598651263e-08
+        ]
+      ],
+      "forbidden_box_min_signed_contact_m": 0.0,
+      "robot_self_min_signed_contact_m": 0.0,
+      "robot_self_contact_pairs_m": {},
+      "total_com_max_outside_support_m": -0.07939813494581838,
+      "com_support_valid_frames": 631
+    },
+    "native_pd": "Failed 11 s free-base + free-box joint PD; historical PD baseline also failed.",
+    "learned_execution": "unverified",
+    "decision": "retained"
+  },
+  "r1_hold_low": {
+    "sha256": "1cf2db275bde07bb14b8aa12d83244e2fd64a2db93c0f3cc7c22085d171b84d0",
+    "pelvis_height_m": {
+      "min": 0.6857728362083435,
+      "median": 0.6857728362083435,
+      "p95": 0.6857728362083435,
+      "max": 0.6857728362083435
+    },
+    "vertical_speed_m_s": {
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "peak_vertical_accel_m_s2": 0.0,
+    "knee_ranges_rad": [
+      {
+        "min": 1.1558393239974976,
+        "median": 1.1558393239974976,
+        "p95": 1.1558393239974976,
+        "max": 1.1558393239974976
+      },
+      {
+        "min": 1.1737310886383057,
+        "median": 1.1737310886383057,
+        "p95": 1.1737310886383057,
+        "max": 1.1737310886383057
+      }
+    ],
+    "ankle_pitch_range_rad": [
+      {
+        "min": -0.6704686284065247,
+        "median": -0.6704686284065247,
+        "p95": -0.6704686284065247,
+        "max": -0.6704686284065247
+      },
+      {
+        "min": -0.6337088346481323,
+        "median": -0.6337088346481323,
+        "p95": -0.6337088346481323,
+        "max": -0.6337088346481323
+      }
+    ],
+    "waist_excursion_rad": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "absolute_pelvis_tilt_deg": {
+      "min": 7.450938256167179,
+      "median": 7.450938256167179,
+      "p95": 7.450938256167179,
+      "max": 7.450938256167179
+    },
+    "geometry": {
+      "sole_min_z_m": -5.4462906148924906e-06,
+      "sole_min_per_foot_m": [
+        -5.4462906148924906e-06,
+        -3.213574634744476e-06
+      ],
+      "stance_slip_p95_m_s": 0.0,
+      "stance_slip_max_m_s": 0.0,
+      "stance_samples": 240,
+      "foot_center_range_m": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "forbidden_box_min_signed_contact_m": 0.0,
+      "robot_self_min_signed_contact_m": 0.0,
+      "robot_self_contact_pairs_m": {},
+      "total_com_max_outside_support_m": -0.10322570095732786,
+      "com_support_valid_frames": 121
+    },
+    "native_pd": "Failed 11 s free-base + free-box joint PD; historical PD baseline also failed.",
+    "learned_execution": "unverified",
+    "decision": "retained"
+  },
+  "r1_hold_mid": {
+    "sha256": "17232bda17b628771e9e06a91f2300f29c382ed19b8c59d3dc45cc876fa59e4c",
+    "pelvis_height_m": {
+      "min": 0.7357728481292725,
+      "median": 0.7357728481292725,
+      "p95": 0.7357728481292725,
+      "max": 0.7357728481292725
+    },
+    "vertical_speed_m_s": {
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "peak_vertical_accel_m_s2": 0.0,
+    "knee_ranges_rad": [
+      {
+        "min": 0.8236315250396729,
+        "median": 0.8236315250396729,
+        "p95": 0.8236315250396729,
+        "max": 0.8236315250396729
+      },
+      {
+        "min": 0.8481153249740601,
+        "median": 0.8481153249740601,
+        "p95": 0.8481153249740601,
+        "max": 0.8481153249740601
+      }
+    ],
+    "ankle_pitch_range_rad": [
+      {
+        "min": -0.4873121976852417,
+        "median": -0.4873121976852417,
+        "p95": -0.4873121976852417,
+        "max": -0.4873121976852417
+      },
+      {
+        "min": -0.457972913980484,
+        "median": -0.457972913980484,
+        "p95": -0.457972913980484,
+        "max": -0.457972913980484
+      }
+    ],
+    "waist_excursion_rad": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "absolute_pelvis_tilt_deg": {
+      "min": 7.450938256167179,
+      "median": 7.450938256167179,
+      "p95": 7.450938256167179,
+      "max": 7.450938256167179
+    },
+    "geometry": {
+      "sole_min_z_m": -5.434234309879132e-06,
+      "sole_min_per_foot_m": [
+        -5.434234309879132e-06,
+        -3.2005132734914954e-06
+      ],
+      "stance_slip_p95_m_s": 0.0,
+      "stance_slip_max_m_s": 0.0,
+      "stance_samples": 240,
+      "foot_center_range_m": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "forbidden_box_min_signed_contact_m": 0.0,
+      "robot_self_min_signed_contact_m": 0.0,
+      "robot_self_contact_pairs_m": {},
+      "total_com_max_outside_support_m": -0.09657667086554511,
+      "com_support_valid_frames": 121
+    },
+    "native_pd": "Failed 11 s free-base + free-box joint PD; historical PD baseline also failed.",
+    "learned_execution": "unverified",
+    "decision": "retained"
+  }
+}

@@ -1,0 +1,648 @@
+{
+  "carrywith1": {
+    "source": "legged_gym/resources/dataset/dataset_carrybox/carryWith/carrywith1.pt",
+    "source_sha256": "da7e7cb38bcc2324a9d6aeac347dfb94d567f624a4d0c8cb86f22c860bffafb9",
+    "dataset_revision": "6b13743d71b605b75569fcce1d04403d9590820d",
+    "frames": 256,
+    "fps": 60,
+    "pelvis_height_m": [
+      0.7217394709587097,
+      0.7876960635185242
+    ],
+    "median_knees_rad": [
+      0.034706661477684975,
+      0.049990931525826454
+    ],
+    "root_motion": {
+      "duration_s": 4.25,
+      "frames": 256,
+      "heading_turn_deg": 7.801617093914075,
+      "planar_path_m": 3.179332683568052,
+      "pelvis_ground_height_m": [
+        0.7217394709587097,
+        0.7876960635185242
+      ],
+      "vx_m_s": {
+        "min": -0.00016678903950706828,
+        "max": 1.20504294497524,
+        "mean": 0.735819099466136,
+        "p05": 0.04629256777048939,
+        "p95": 1.149709242702173
+      },
+      "vy_m_s": {
+        "min": -0.22422084037282392,
+        "max": 0.2845762355944745,
+        "mean": 0.02184376527317234,
+        "p05": -0.13934153028943036,
+        "p95": 0.19230061347176683
+      },
+      "yaw_rad_s": {
+        "min": -1.524002542912326,
+        "max": 1.7294672965489521,
+        "mean": 0.032666079563498915,
+        "p05": -0.9884063695322787,
+        "p95": 0.8600174733779564
+      },
+      "backward_fraction_vx_lt_minus_0p05": 0.0
+    },
+    "box_rotation_recorded": false,
+    "box_dimensions_recorded": false,
+    "original_hand_gap_assuming_nominal_box_m": [
+      {
+        "min": -0.08893699516730062,
+        "p05": -0.08580019113949536,
+        "median": -0.07183360555947346,
+        "mean": -0.0719503290192944,
+        "p95": -0.05887519555296488,
+        "max": -0.05136320931343989
+      },
+      {
+        "min": -0.11464701491402633,
+        "p05": -0.09971377851359792,
+        "median": -0.0712936976870818,
+        "mean": -0.07281755720216287,
+        "p95": -0.047928270757051014,
+        "max": -0.04224779467395323
+      }
+    ],
+    "original_soft_grasp_assuming_nominal_box": {
+      "min": 3.6099102223088875e-13,
+      "p05": 8.442036539225636e-13,
+      "median": 5.95603566466707e-11,
+      "mean": 4.628633865078058e-10,
+      "p95": 2.6085629212246886e-09,
+      "max": 4.429185018750559e-09
+    },
+    "decision": "Keep original for inspection. Unknown box geometry. Forward motion is already covered."
+  },
+  "carrywith2": {
+    "source": "legged_gym/resources/dataset/dataset_carrybox/carryWith/carrywith2.pt",
+    "source_sha256": "a35d464857092be005533adbfbe5b4e77ae637f8616210ddeb342f7fdd886ff0",
+    "dataset_revision": "6b13743d71b605b75569fcce1d04403d9590820d",
+    "frames": 194,
+    "fps": 60,
+    "pelvis_height_m": [
+      0.7304311394691467,
+      0.762150764465332
+    ],
+    "median_knees_rad": [
+      0.07267637178301811,
+      0.06460558250546455
+    ],
+    "root_motion": {
+      "duration_s": 3.216666666666667,
+      "frames": 194,
+      "heading_turn_deg": -0.15457463190135567,
+      "planar_path_m": 1.2298578018334236,
+      "pelvis_ground_height_m": [
+        0.7304311394691467,
+        0.762150764465332
+      ],
+      "vx_m_s": {
+        "min": -0.7679579873186346,
+        "max": 0.023001257906604945,
+        "mean": -0.3592488855100252,
+        "p05": -0.6754447654395992,
+        "p95": -0.002902536587104025
+      },
+      "vy_m_s": {
+        "min": -0.2984313243038894,
+        "max": 0.27727227168000707,
+        "mean": 0.018962330081500473,
+        "p05": -0.1960757322810586,
+        "p95": 0.2561175610278548
+      },
+      "yaw_rad_s": {
+        "min": -1.033964668372942,
+        "max": 2.4077045351342874,
+        "mean": -0.0025718356297674302,
+        "p05": -0.8446552010715047,
+        "p95": 0.878863196637898
+      },
+      "backward_fraction_vx_lt_minus_0p05": 0.8814432989690721
+    },
+    "box_rotation_recorded": false,
+    "box_dimensions_recorded": false,
+    "original_hand_gap_assuming_nominal_box_m": [
+      {
+        "min": -0.08809409346094996,
+        "p05": -0.08567488397375522,
+        "median": -0.06818372283870941,
+        "mean": -0.07060972554508167,
+        "p95": -0.06324398022259896,
+        "max": -0.06261338406348017
+      },
+      {
+        "min": -0.10728903917135195,
+        "p05": -0.09319235433301823,
+        "median": -0.0737115255077788,
+        "mean": -0.07281811239708834,
+        "p95": -0.05160724325656438,
+        "max": -0.049688719720022013
+      }
+    ],
+    "original_soft_grasp_assuming_nominal_box": {
+      "min": 1.9951108907317883e-13,
+      "p05": 5.090862952548958e-13,
+      "median": 3.229807914173488e-11,
+      "mean": 8.21419807173207e-11,
+      "p95": 3.633712095107987e-10,
+      "max": 4.6398673791969713e-10
+    },
+    "decision": "Use existing v4_backward_grasp transplant of this recording; do not count it twice."
+  },
+  "carrywith3": {
+    "source": "legged_gym/resources/dataset/dataset_carrybox/carryWith/carrywith3.pt",
+    "source_sha256": "1f0868733cee5eafeb85f72fd2975c521f8d6d085f7961541c1f55f505c55d29",
+    "dataset_revision": "6b13743d71b605b75569fcce1d04403d9590820d",
+    "frames": 323,
+    "fps": 60,
+    "pelvis_height_m": [
+      0.7315818071365356,
+      0.7782831788063049
+    ],
+    "median_knees_rad": [
+      0.01827467419207096,
+      0.3287784457206726
+    ],
+    "root_motion": {
+      "duration_s": 5.366666666666666,
+      "frames": 323,
+      "heading_turn_deg": 157.0845922060257,
+      "planar_path_m": 3.7060798083953674,
+      "pelvis_ground_height_m": [
+        0.7315818071365356,
+        0.7782831788063049
+      ],
+      "vx_m_s": {
+        "min": 0.18493010175830582,
+        "max": 1.0905239193740301,
+        "mean": 0.6835127864076577,
+        "p05": 0.21679608686430327,
+        "p95": 1.033012692543505
+      },
+      "vy_m_s": {
+        "min": -0.22420789317962334,
+        "max": 0.2799067939561358,
+        "mean": 0.01682135821215439,
+        "p05": -0.16654609183587044,
+        "p95": 0.20479943962385766
+      },
+      "yaw_rad_s": {
+        "min": -1.5205567580218915,
+        "max": 3.2736940566368222,
+        "mean": 0.5101215341306139,
+        "p05": -1.0288532628272993,
+        "p95": 2.746364077390503
+      },
+      "backward_fraction_vx_lt_minus_0p05": 0.0
+    },
+    "box_rotation_recorded": false,
+    "box_dimensions_recorded": false,
+    "original_hand_gap_assuming_nominal_box_m": [
+      {
+        "min": -0.09004191545474696,
+        "p05": -0.08528512035616585,
+        "median": -0.07059221292147826,
+        "mean": -0.07179137675560875,
+        "p95": -0.06186479103948585,
+        "max": -0.06146670799796109
+      },
+      {
+        "min": -0.10799660006774366,
+        "p05": -0.1069419148881712,
+        "median": -0.07142790066910615,
+        "mean": -0.07535534649403099,
+        "p95": -0.05228393586165217,
+        "max": -0.04874562598875315
+      }
+    ],
+    "original_soft_grasp_assuming_nominal_box": {
+      "min": 5.97644018150191e-14,
+      "p05": 1.3855974337730409e-13,
+      "median": 5.256342236470424e-11,
+      "mean": 2.3075603927669164e-10,
+      "p95": 1.019762652099132e-09,
+      "max": 1.2127879811529851e-09
+    },
+    "decision": "Rapid initial pivot with low forward speed followed by mostly straight travel. The apparent low-yaw intervals are short and often disagree with the ground course. Full transplant also exceeds the round-one single-joint frame-step limit at frame 103."
+  },
+  "hold_carrywith1": {
+    "source": "legged_gym/resources/dataset/dataset_carrybox/hold_synthetic/hold_carrywith1.pt",
+    "source_sha256": "2ed7d1ea525f20bb3e63fffd595cf8b1aa85fd997fc25d6d08570885f6fbac81",
+    "dataset_revision": "6b13743d71b605b75569fcce1d04403d9590820d",
+    "frames": 121,
+    "fps": 60,
+    "pelvis_height_m": [
+      0.7770245671272278,
+      0.777358889579773
+    ],
+    "median_knees_rad": [
+      0.42821064591407776,
+      0.42810097336769104
+    ],
+    "root_motion": {
+      "duration_s": 2.0,
+      "frames": 121,
+      "heading_turn_deg": -0.023351104141710495,
+      "planar_path_m": 0.0021315840579489236,
+      "pelvis_ground_height_m": [
+        0.7770245671272278,
+        0.777358889579773
+      ],
+      "vx_m_s": {
+        "min": -0.00136185480741865,
+        "max": 0.0008806672581937725,
+        "mean": -0.00019376344955503294,
+        "p05": -0.0011124732614099476,
+        "p95": 0.0005690337908396007
+      },
+      "vy_m_s": {
+        "min": -0.0019444400692477642,
+        "max": 0.0018246602930661773,
+        "mean": -4.567548808918891e-05,
+        "p05": -0.0012788349672785168,
+        "p95": 0.0014368792012367981
+      },
+      "yaw_rad_s": {
+        "min": -0.013771181447407185,
+        "max": 0.030521851951889487,
+        "mean": -2.398955617150093e-05,
+        "p05": -0.010890595656189259,
+        "p95": 0.012725101153452557
+      },
+      "backward_fraction_vx_lt_minus_0p05": 0.0
+    },
+    "box_rotation_recorded": true,
+    "box_dimensions_recorded": false,
+    "original_hand_gap_assuming_nominal_box_m": [
+      {
+        "min": -0.00024178242239686378,
+        "p05": -0.00024157928714399086,
+        "median": -0.0002411999563409693,
+        "mean": -0.00024119100238683162,
+        "p95": -0.00024078421225799814,
+        "max": -0.0002405963728941009
+      },
+      {
+        "min": -0.00024276265459654571,
+        "p05": -0.00024175934651012387,
+        "median": -0.000241211004680372,
+        "mean": -0.0002412476868980244,
+        "p95": -0.00024087573413852903,
+        "max": -0.00024067535604652233
+      }
+    ],
+    "original_soft_grasp_assuming_nominal_box": {
+      "min": 0.01991887204349041,
+      "p05": 0.02037709206342697,
+      "median": 0.024400901049375534,
+      "mean": 0.024338005110621452,
+      "p95": 0.02817222662270069,
+      "max": 0.028544150292873383
+    },
+    "decision": "Transplant calibrated grasp. This donor has a 0.777 m high stance.",
+    "stored_median_hand_force": [
+      20.062347412109375,
+      20.066791534423828
+    ],
+    "converted_reference": "carry_reference_v4_refined/ref_hold_carrywith1_grasp.pt",
+    "converted_sha256": "58ebb717d3310d7e6ae663bfeadf9d64dd1d29683db088acb21f8a6e67ce2b3a",
+    "audit": {
+      "fk_max_error_m": 2.999055854205936e-08,
+      "base_height_error_m": 2.9625848885217465e-08,
+      "hand_box_position_error_m": 7.583560653004337e-08,
+      "hand_box_rotation_error_rad": 7.70094664017482e-08,
+      "quaternion_norm_error": 5.960464477539063e-08,
+      "box_bottom_min_m": 0.8955753868195437,
+      "joint_limit_excess_rad": 0.0,
+      "joint_speed_max_rad_s": 0.05039691925048828,
+      "joint_speed_limit_ratio_max": 0.002519845962524414,
+      "joint_step_max_rad": 0.0014005601406097412,
+      "recomputed_joint_velocity_error_rad_s": 7.62939453125e-06,
+      "pelvis_tilt_max_deg": 0.11672915907387353,
+      "root_speed_max_m_s": 0.006008113268762827,
+      "root_angular_speed_max_rad_s": 0.03820344805717468,
+      "root_rotation_step_max_rad": 0.0007879856105227736,
+      "contact_surface_evidence_sha256": "e92bc325330c105db4b2e6dd496d66052ca88b65bcc055e440e8fde94aad9c40",
+      "base_linear_velocity_recomputed_error": 5.820766091346741e-11,
+      "box_linear_velocity_recomputed_error": 8.374685421586037e-06,
+      "base_angular_velocity_recomputed_error": 9.197048192466362e-10,
+      "box_angular_velocity_recomputed_error": 4.162509640383977e-06,
+      "sole_min_z_m": -0.0008359186383236697,
+      "sole_min_per_foot_m": [
+        -0.0008234571095649332,
+        -0.0008359186383236697
+      ],
+      "stance_slip_p95_m_s": 0.00029263547945526457,
+      "stance_slip_max_m_s": 0.0004024707834720789,
+      "stance_samples": 240,
+      "foot_center_range_m": [
+        [
+          0.0003125044540026982,
+          5.147446851470894e-05,
+          0.00047587693105213824
+        ],
+        [
+          0.0003127664207992166,
+          8.34327917446781e-05,
+          0.0004139096346648802
+        ]
+      ],
+      "forbidden_box_min_signed_contact_m": 0.0,
+      "robot_self_min_signed_contact_m": 0.0,
+      "robot_self_contact_pairs_m": {},
+      "total_com_max_outside_support_m": -0.0887070954719596,
+      "com_support_valid_frames": 121
+    }
+  },
+  "hold_carrywith2": {
+    "source": "legged_gym/resources/dataset/dataset_carrybox/hold_synthetic/hold_carrywith2.pt",
+    "source_sha256": "2ade5a3f210d64fe19200b9b8a2720661ed790db0860f45c9b2644d10f021536",
+    "dataset_revision": "6b13743d71b605b75569fcce1d04403d9590820d",
+    "frames": 121,
+    "fps": 60,
+    "pelvis_height_m": [
+      0.7642046213150024,
+      0.764543354511261
+    ],
+    "median_knees_rad": [
+      0.5876429080963135,
+      0.5876503586769104
+    ],
+    "root_motion": {
+      "duration_s": 2.0,
+      "frames": 121,
+      "heading_turn_deg": -0.007777970121775204,
+      "planar_path_m": 0.0021971414130464253,
+      "pelvis_ground_height_m": [
+        0.7642046213150024,
+        0.764543354511261
+      ],
+      "vx_m_s": {
+        "min": -0.002351031913474992,
+        "max": 0.001896513831000966,
+        "mean": -0.00033753044463527516,
+        "p05": -0.0015951177623556578,
+        "p95": 0.000609938031883259
+      },
+      "vy_m_s": {
+        "min": -0.001359053228934428,
+        "max": 0.0013530558097302277,
+        "mean": -7.288662897282649e-05,
+        "p05": -0.0011469548893055716,
+        "p95": 0.001084811260295842
+      },
+      "yaw_rad_s": {
+        "min": -0.01849091513834305,
+        "max": 0.014859520523279419,
+        "mean": 1.1445389234566217e-05,
+        "p05": -0.010744184589224864,
+        "p95": 0.009105644754639937
+      },
+      "backward_fraction_vx_lt_minus_0p05": 0.0
+    },
+    "box_rotation_recorded": true,
+    "box_dimensions_recorded": false,
+    "original_hand_gap_assuming_nominal_box_m": [
+      {
+        "min": -0.00024433900326560734,
+        "p05": -0.00024163810625052345,
+        "median": -0.00024120697581810904,
+        "mean": -0.00024124422390644793,
+        "p95": -0.00024087859923402067,
+        "max": -0.00024073339791510907
+      },
+      {
+        "min": -0.00024364761331899636,
+        "p05": -0.00024163750132356844,
+        "median": -0.00024126573135092606,
+        "mean": -0.00024128311394931107,
+        "p95": -0.00024090680588745726,
+        "max": -0.00024081275059060274
+      }
+    ],
+    "original_soft_grasp_assuming_nominal_box": {
+      "min": 0.01992441527545452,
+      "p05": 0.020354514941573143,
+      "median": 0.024399062618613243,
+      "mean": 0.024347199127078056,
+      "p95": 0.02819743938744068,
+      "max": 0.028620507568120956
+    },
+    "decision": "Transplant calibrated grasp. This donor has a distinct 0.764 m bent-knee stance.",
+    "stored_median_hand_force": [
+      20.07282066345215,
+      20.072311401367188
+    ],
+    "converted_reference": "carry_reference_v4_refined/ref_hold_carrywith2_grasp.pt",
+    "converted_sha256": "a977ed45c1b11597c6681790d52e77c52067842948a2fce44264da61f410c298",
+    "audit": {
+      "fk_max_error_m": 2.988600695466876e-08,
+      "base_height_error_m": 2.9751593855209535e-08,
+      "hand_box_position_error_m": 7.59876589125464e-08,
+      "hand_box_rotation_error_rad": 7.776269521432919e-08,
+      "quaternion_norm_error": 5.960464477539063e-08,
+      "box_bottom_min_m": 0.8829669217577101,
+      "joint_limit_excess_rad": 0.0,
+      "joint_speed_max_rad_s": 0.07470488548278809,
+      "joint_speed_limit_ratio_max": 0.0037352442741394043,
+      "joint_step_max_rad": 0.00159454345703125,
+      "recomputed_joint_velocity_error_rad_s": 7.62939453125e-06,
+      "pelvis_tilt_max_deg": 0.2102540044692947,
+      "root_speed_max_m_s": 0.009797339327633381,
+      "root_angular_speed_max_rad_s": 0.027931978926062584,
+      "root_rotation_step_max_rad": 0.0006209366929767436,
+      "contact_surface_evidence_sha256": "e92bc325330c105db4b2e6dd496d66052ca88b65bcc055e440e8fde94aad9c40",
+      "base_linear_velocity_recomputed_error": 1.1641532182693481e-10,
+      "box_linear_velocity_recomputed_error": 4.0369341149926186e-06,
+      "base_angular_velocity_recomputed_error": 9.15769366588437e-10,
+      "box_angular_velocity_recomputed_error": 3.6526138403720175e-06,
+      "sole_min_z_m": -0.0009709450610041886,
+      "sole_min_per_foot_m": [
+        -0.0009709450610041886,
+        -0.0009398843913146562
+      ],
+      "stance_slip_p95_m_s": 0.0005204002588708857,
+      "stance_slip_max_m_s": 0.000730497279471384,
+      "stance_samples": 240,
+      "foot_center_range_m": [
+        [
+          0.0005604613195089367,
+          0.00014634012779521366,
+          0.0005709235598211349
+        ],
+        [
+          0.00055740826478309,
+          6.923886427077919e-05,
+          0.0004158235824196638
+        ]
+      ],
+      "forbidden_box_min_signed_contact_m": 0.0,
+      "robot_self_min_signed_contact_m": 0.0,
+      "robot_self_contact_pairs_m": {},
+      "total_com_max_outside_support_m": -0.09243038157164632,
+      "com_support_valid_frames": 121
+    }
+  },
+  "hold_pickup2": {
+    "source": "legged_gym/resources/dataset/dataset_carrybox/hold_synthetic/hold_pickup2.pt",
+    "source_sha256": "8c4ca5989056d4d0587e687e4e157569da2d120c24b3c4dce08a2e129384dcdf",
+    "dataset_revision": "6b13743d71b605b75569fcce1d04403d9590820d",
+    "frames": 121,
+    "fps": 60,
+    "pelvis_height_m": [
+      0.7910376787185669,
+      0.7912958860397339
+    ],
+    "median_knees_rad": [
+      -0.08168244361877441,
+      -0.08164570480585098
+    ],
+    "root_motion": {
+      "duration_s": 2.0,
+      "frames": 121,
+      "heading_turn_deg": 0.03318703843755856,
+      "planar_path_m": 0.002045796902072149,
+      "pelvis_ground_height_m": [
+        0.7910376787185669,
+        0.7912958860397339
+      ],
+      "vx_m_s": {
+        "min": -0.0001446222433138776,
+        "max": 0.0005966025596986928,
+        "mean": 0.00024628312965509826,
+        "p05": -1.9866187066967744e-05,
+        "p95": 0.0004995831311757771
+      },
+      "vy_m_s": {
+        "min": -0.0022445924754704648,
+        "max": 0.001896140392204268,
+        "mean": 9.915268984518563e-05,
+        "p05": -0.0014514832940259817,
+        "p95": 0.0015469684396992485
+      },
+      "yaw_rad_s": {
+        "min": -0.012014370665652033,
+        "max": 0.00983340762283525,
+        "mean": 0.0002881957732283821,
+        "p05": -0.007112786782034474,
+        "p95": 0.006664484050286108
+      },
+      "backward_fraction_vx_lt_minus_0p05": 0.0
+    },
+    "box_rotation_recorded": true,
+    "box_dimensions_recorded": false,
+    "original_hand_gap_assuming_nominal_box_m": [
+      {
+        "min": -0.00024199827260943733,
+        "p05": -0.00024172472038990072,
+        "median": -0.0002413063819440706,
+        "mean": -0.00024130973252880204,
+        "p95": -0.0002408580678413669,
+        "max": -0.00024063904553415038
+      },
+      {
+        "min": -0.00024318692180995478,
+        "p05": -0.0002417176850426043,
+        "median": -0.00024137484838902327,
+        "mean": -0.0002413383080698523,
+        "p95": -0.00024091026442907686,
+        "max": -0.0002406013323503107
+      }
+    ],
+    "original_soft_grasp_assuming_nominal_box": {
+      "min": 0.01993114873766899,
+      "p05": 0.0204166192561388,
+      "median": 0.024392221122980118,
+      "mean": 0.024359382688999176,
+      "p95": 0.028176626190543175,
+      "max": 0.02858337014913559
+    },
+    "decision": "Standing height is above the maximum. Retain actual measured height.",
+    "stored_median_hand_force": [
+      20.08134651184082,
+      20.06568717956543
+    ]
+  },
+  "hold_pickup3": {
+    "source": "legged_gym/resources/dataset/dataset_carrybox/hold_synthetic/hold_pickup3.pt",
+    "source_sha256": "092020cef3d7a496a3235ced00ca7a169c0ef56f4edd508bf371bac3ad0af5d1",
+    "dataset_revision": "6b13743d71b605b75569fcce1d04403d9590820d",
+    "frames": 121,
+    "fps": 60,
+    "pelvis_height_m": [
+      0.7908608317375183,
+      0.7912660241127014
+    ],
+    "median_knees_rad": [
+      -0.08550067991018295,
+      -0.08557511866092682
+    ],
+    "root_motion": {
+      "duration_s": 2.0,
+      "frames": 121,
+      "heading_turn_deg": -0.03922432408584608,
+      "planar_path_m": 0.002334668807175426,
+      "pelvis_ground_height_m": [
+        0.7908608317375183,
+        0.7912660241127014
+      ],
+      "vx_m_s": {
+        "min": -0.00016832687015409854,
+        "max": 0.0009510801966132487,
+        "mean": 0.0002499407254303908,
+        "p05": -2.61914177293844e-05,
+        "p95": 0.000537934560809036
+      },
+      "vy_m_s": {
+        "min": -0.003168525451086681,
+        "max": 0.0029694431619369283,
+        "mean": -5.429814485424991e-05,
+        "p05": -0.002045669648197578,
+        "p95": 0.0019014426169356303
+      },
+      "yaw_rad_s": {
+        "min": -0.011251938213459859,
+        "max": 0.009282461434694356,
+        "mean": -0.0002508948365247685,
+        "p05": -0.006358942567395272,
+        "p95": 0.006212431369827919
+      },
+      "backward_fraction_vx_lt_minus_0p05": 0.0
+    },
+    "box_rotation_recorded": true,
+    "box_dimensions_recorded": false,
+    "original_hand_gap_assuming_nominal_box_m": [
+      {
+        "min": -0.0002443975028368184,
+        "p05": -0.0002413860791448089,
+        "median": -0.00024101797461130892,
+        "mean": -0.00024104000163502646,
+        "p95": -0.0002406835705681217,
+        "max": -0.00024050562149475672
+      },
+      {
+        "min": -0.00024162670772475957,
+        "p05": -0.00024150172608586998,
+        "median": -0.00024114876569601324,
+        "mean": -0.0002411555305225559,
+        "p95": -0.0002407966390474615,
+        "max": -0.00024055626485730734
+      }
+    ],
+    "original_soft_grasp_assuming_nominal_box": {
+      "min": 0.019908618181943893,
+      "p05": 0.02033957839012146,
+      "median": 0.024326663464307785,
+      "mean": 0.024308156222105026,
+      "p95": 0.02817688137292862,
+      "max": 0.028478579595685005
+    },
+    "decision": "Standing height is above the maximum. Retain actual measured height.",
+    "stored_median_hand_force": [
+      20.037715911865234,
+      20.06350326538086
+    ]
+  }
+}

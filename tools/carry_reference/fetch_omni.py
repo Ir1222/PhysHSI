@@ -10,14 +10,17 @@ DATASET = 'https://huggingface.co/datasets/omniretarget/OmniRetarget_Dataset'
 REVISION = '135259130158f1cb1799e4ab9b6566c938285fc9'
 
 
-def fetch(cache, revision=REVISION):
+def fetch(cache, revision=REVISION, height_geometry=False):
     cache.mkdir(parents=True, exist_ok=True)
     tree = requests.get(DATASET.replace('/datasets/', '/api/datasets/') +
                         '/tree/' + revision + '?recursive=true&limit=1000', timeout=60)
     tree.raise_for_status()
     rows = {r['path']: r for r in tree.json()}
     result = dict(dataset=DATASET, revision=revision, files=[])
-    for name in ['README.md', 'visualize.py', 'models/g1/g1_29dof.urdf', 'robot-object.zip']:
+    files = ['README.md', 'visualize.py', 'models/g1/g1_29dof.urdf', 'robot-object.zip']
+    if height_geometry:
+        files.extend(['models/largebox/largebox.urdf', 'models/largebox/largebox.obj'])
+    for name in files:
         target = cache / name
         target.parent.mkdir(parents=True, exist_ok=True)
         expected = rows[name].get('lfs', {}).get('oid')
@@ -52,5 +55,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache', type=Path, required=True)
     parser.add_argument('--revision', default=REVISION)
+    parser.add_argument('--height-geometry', action='store_true',
+                        help='Include the source collision mesh for the refined height audit')
     args = parser.parse_args()
-    fetch(args.cache, args.revision)
+    fetch(args.cache, args.revision, args.height_geometry)

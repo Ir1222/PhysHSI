@@ -1,0 +1,48 @@
+{
+  "capture": "template_rollout_with_mass",
+  "capture_env": 0,
+  "csv_steps_exclusive": [
+    636,
+    706
+  ],
+  "full_states_sha256": "fb718b8c5d4934524a12a4aad300fe1433c7cc5f8d2c4050dc64f356b68cf40f",
+  "full_csv_sha256": "405811ba9858d5393c5fad67262f62cc9660b3bcf6ecfb96b5696e5bb7381b31",
+  "source_config": {
+    "created_utc": "2026-12-02T08:20:07.949768+00:00",
+    "control_dt": 0.019999999552965164,
+    "seed": 1,
+    "mode": "stand",
+    "fixed_command": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "num_envs": 1,
+    "requested_steps": 1000,
+    "episode_length_s": 60.0,
+    "handoff": {
+      "height": 0.72,
+      "stable_duration_s": 0.3,
+      "student_initial_stand_duration_s": 0.5,
+      "rates": [
+        0.8,
+        0.6,
+        1.2
+      ],
+      "mode": "stand",
+      "fixed_command": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "contact_force": 1.0,
+      "hand_box_margin": 0.08,
+      "min_clearance": 0.01
+    },
+    "velocity_frame": "pelvis heading XY; world-Z angular velocity",
+    "teacher_checkpoint": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/minimal_carrybox/Oct25_19-58-13_loco_pickup_hold_resume/model_17000.pt",
+    "teacher_checkpoint_sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+    "student_checkpoint": "/home/han/pyx/PhysHSI-carrybox/legged_gym/logs/vel_track_pose_amp/Nov03_11-48-17_pose_amp_v1/model_8000.pt",
+    "student_checkpoint_sha256": "0704b4bb34363ebadb43d331e0605fa2953ae5ac36f9e9208f6e9eb579179248"
+  }
+}
