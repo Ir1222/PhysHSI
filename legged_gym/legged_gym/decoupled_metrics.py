@@ -27,6 +27,30 @@ class CommandModeMetrics:
             "amp_score": score * valid, "amp_raw": raw * valid, "amp_bonus": bonus, "bilateral_contact": diag["student/bilateral_contact"],
         }
         denominators = {"amp_raw": "amp_valid_steps", "amp_score": "amp_valid_steps"}
+        if "amp_pool" in diag:
+            from legged_gym.command_aware import POOLS
+            estimate = diag["estimated_pelvis_height"] - diag["pelvis_ground_height"]
+            metrics.update(invalid_amp_ratio=~valid, mean_vx=measured[:,0], mean_vy=measured[:,1],
+                           signed_yaw=response, signed_yaw_error=response-yaw, height_active_ratio=diag["height_command_active"],
+                           height_estimation_rmse=estimate.square(), mean_height_estimation_error=estimate,
+                           measured_height=diag["pelvis_ground_height"], estimated_height=diag["estimated_pelvis_height"],
+                           applied_height=diag["executed_height"], target_height=diag["target_height"],
+                           soft_grasp=diag["student_reward_raw/carry_soft_grasp"],
+                           yaw_huber=diag["student_reward_raw/carry_yaw_error"])
+            for k in ("q_linear","q_yaw","q_height","amp_gate"):
+                metrics[k] = diag[k]
+            for i,axis in enumerate(("vx","vy","yaw")):
+                metrics["target_"+axis]=diag["target_command"][:,i]
+                metrics["applied_"+axis]=command[:,i]
+            for i,name in enumerate(POOLS):
+                metrics["condition_"+name] = diag["amp_pool"] == i
+            metrics["condition_unsupported"] = diag["amp_pool"] < 0
+            for k in diag:
+                if k.startswith("student_reward_weighted/"):
+                    metrics[k]=diag[k]
+            if "expert_score" in diag:
+                metrics["expert_score"] = diag["expert_score"] * valid
+                denominators["expert_score"] = "amp_valid_steps"
         if "height_command_active" in diag:
             active = diag["height_command_active"]
             metrics["height_tracking_steps"] = active

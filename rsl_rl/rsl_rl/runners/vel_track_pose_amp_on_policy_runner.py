@@ -123,17 +123,46 @@ def initialize_height_student(student, amp, path):
                 amp="copied" if amp is not None else "disabled", optimizer="fresh")
 
 
+def initialize_command_aware_student(student, path, bounds, teacher_digest):
+    if not path:
+        raise ValueError("V4 fresh runs require --student_init_checkpoint PATH_TO_TRAINED_V3")
+    checkpoint = read_checkpoint(path)
+    if (checkpoint.get("training_contract") not in (DECOUPLED_TRAINING_CONTRACT, STATIONARY_HEIGHT_CONTRACT)
+            or checkpoint.get("format") != "vel_track_pose_amp_student_v1"
+            or checkpoint["teacher"]["sha256"] != teacher_digest):
+        raise ValueError("Actor migration requires a V3 Student with the same frozen Teacher")
+    state = checkpoint["model_state_dict"]
+    actor = {k[6:]:v for k,v in state.items() if k.startswith("actor.")}
+    weight = actor["0.weight"]
+    if weight.shape[1] != 739 or not all(torch.isfinite(v).all() for v in actor.values()):
+        raise ValueError("Invalid V3 Actor")
+    low, high = bounds
+    h = weight[:, -1:]
+    actor["0.weight"] = torch.cat((weight[:, :738], h*((high+low)/2), h*((high-low)/2),
+                                   torch.zeros_like(h)), 1)
+    student.actor.load_state_dict(actor, strict=True)
+    std = state["std"]
+    if std.shape != student.std.shape or not torch.isfinite(std).all() or not (std > 0).all():
+        raise ValueError("Invalid V3 action standard deviation")
+    with torch.no_grad():
+        student.std.copy_(std)
+    return dict(**file_identity(path), migration="v3_actor_height_affine_split", action_std="copied",
+                source_contract=checkpoint["training_contract"], source_collection_iteration=checkpoint["collection_iteration"],
+                critic="fresh", amp="fresh", optimizer="fresh")
+
+
 def load_student_actor(path, device="cpu"):
     """Playback supports the explicit height contract without changing Teacher loading."""
     checkpoint = read_checkpoint(path)
     if not is_height_checkpoint(checkpoint):
         return load_actor(path, device)
-    ac = ActorCritic(739, 127, 6, 29, **checkpoint["train_cfg"]["policy"])
+    contract = checkpoint["training_contract"]
+    ac = ActorCritic(contract["actor_obs"], contract["critic_obs"], 6, 29, **checkpoint["train_cfg"]["policy"])
     ac.load_state_dict(checkpoint["model_state_dict"], strict=True)
     if not all(torch.isfinite(p).all() for p in ac.parameters()):
         raise ValueError("Non-finite Student weights")
     return ac.actor.to(device).eval().requires_grad_(False), dict(
-        dims=[739, 512, 256, 256, 29], activation="elu", height_command=True)
+        dims=[contract["actor_obs"], 512, 256, 256, 29], activation="elu", height_command=True)
 
 
 class VelTrackPoseAMPOnPolicyRunner:
@@ -212,7 +241,10 @@ class VelTrackPoseAMPOnPolicyRunner:
         ac = ActorCritic(self.training_contract["actor_obs"], self.training_contract["critic_obs"],
                          6, 29, **train_cfg["policy"]).to(device)
         self.student_init = None
-        if initialize and (not height_enabled or student_init_checkpoint is None):
+        if initialize and self.command_aware:
+            self.student_init = initialize_command_aware_student(ac, student_init_checkpoint, env.cfg.height_command.range_m,
+                                                                self.teacher_identity["sha256"])
+        elif initialize and (not height_enabled or student_init_checkpoint is None):
             self.student_init = initialize_student(ac, student_init_checkpoint or teacher_checkpoint,
                                                   device, append_height=height_enabled)
             if height_enabled:
@@ -220,7 +252,7 @@ class VelTrackPoseAMPOnPolicyRunner:
                                          critic="random", amp="random" if amp_cfg["enabled"] else "disabled",
                                          optimizer="fresh")
         amp = AMP(discriminator_dim, 0., device=device, condition_dim=9 if self.command_aware else 0).to(device) if amp_cfg["enabled"] else None
-        if initialize and height_enabled and student_init_checkpoint is not None:
+        if initialize and height_enabled and student_init_checkpoint is not None and not self.command_aware:
             self.student_init = initialize_height_student(ac, amp, student_init_checkpoint)
         normalizer = None
         if amp is not None and expert is None:
@@ -236,6 +268,7 @@ class VelTrackPoseAMPOnPolicyRunner:
         self.temporal_validity = TemporalPoseValidity(env.num_envs, self.device) if self.temporal_pose_amp else None
         if self.command_aware:
             self.temporal_validity = ConditionalHistory(env.num_envs, self.device)
+            self.storage.amp_modes = torch.empty_like(self.storage.data["values"], dtype=torch.long)
         self.collection_iteration = 0
         self.teacher_steps = self.student_steps = 0
         self.amp_steps = 0
@@ -321,10 +354,13 @@ class VelTrackPoseAMPOnPolicyRunner:
             amp_obs = condition_pose_observation(amp_motion, stand_mode)
         linear_error = diag["student/linear_tracking_error"].to(self.device)
         yaw_error = diag["student/yaw_tracking_error"].to(self.device)
-        gate = compute_pose_tracking_gate(linear_error, yaw_error,
-            env.cfg.student_rewards.carry_lin_vel_sigma,
-            env.cfg.student_rewards.carry_yaw_vel_sigma,
-            self.train_cfg["amp"]["pose_gate_floor"])
+        floor = self.train_cfg["amp"]["pose_gate_floor"]
+        if self.command_aware:
+            from legged_gym.command_aware import tracking_gate
+            gate = tracking_gate(diag, env.cfg.student_rewards, floor)
+        else:
+            gate = compute_pose_tracking_gate(linear_error, yaw_error,
+                env.cfg.student_rewards.carry_lin_vel_sigma, env.cfg.student_rewards.carry_yaw_vel_sigma, floor)
         amp_raw = torch.zeros_like(task_reward)
         enabled = self.alg.amp is not None
         if self.mode_metrics is not None:
@@ -346,6 +382,8 @@ class VelTrackPoseAMPOnPolicyRunner:
                          rewards=reward, dones=dones, timeouts=timeouts, failures=failures,
                          student_valid=student, next_student=next_student, amp_valid=amp_valid,
                          amp_observations=amp_obs)
+        if self.command_aware:
+            self.storage.amp_modes[self.storage.step-1].copy_(diag["command_mode"])
         self.obs, self.critic_obs = obs, critic
         trigger = diag["handoff_trigger"].to(self.device).bool()
         failed = diag["handoff_failure"].to(self.device).bool()

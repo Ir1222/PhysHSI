@@ -177,6 +177,7 @@ def enable_command_aware(env_cfg=None, train_cfg=None):
         train_cfg.runner.run_name = name
         train_cfg.amp.expert_config = "{LEGGED_GYM_ROOT_DIR}/resources/config/" + name + ".yaml"
         train_cfg.amp.command_aware = True
+        train_cfg.amp.pose_gate_floor = .5
         train_cfg.amp.discriminator_num_obs = 549
 
 

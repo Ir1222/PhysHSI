@@ -7,6 +7,16 @@ HEIGHTS = ("LOW", "MID", "HIGH")
 POOLS = ("STATIC_LOW", "STATIC_MID", "STATIC_HIGH", *BEHAVIORS[1:])
 
 
+def tracking_gate(diag, rewards, floor):
+    linear = torch.exp(-diag["student/linear_tracking_error"] / rewards.carry_lin_vel_sigma)
+    yaw = torch.exp(-diag["student/yaw_tracking_error"] / rewards.carry_yaw_vel_sigma)
+    squared = (diag["pelvis_ground_height"] - diag["executed_height"]).square()
+    height = torch.where(diag["height_command_active"], torch.exp(-squared / rewards.carry_height_sigma), 1.)
+    gate = floor + (1.-floor)*linear*yaw*height
+    diag.update(q_linear=linear, q_yaw=yaw, q_height=height, amp_gate=gate)
+    return gate
+
+
 def yaw_huber(command, measured, scale, threshold, multiplier):
     error = (measured - command) / scale
     penalty = torch.nn.functional.smooth_l1_loss(error, torch.zeros_like(error), reduction="none")

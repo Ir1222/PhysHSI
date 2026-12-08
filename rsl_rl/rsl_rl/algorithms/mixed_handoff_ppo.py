@@ -75,6 +75,11 @@ class MixedHandoffPPO:
             storage.clear()
             return metrics
         totals, batches = {}, 0
+        if self.command_aware:
+            from legged_gym.decoupled_command import MODE_NAMES
+            from legged_gym.command_aware import POOLS
+            modes = storage.amp_modes[:storage.step][storage.data["amp_valid"][:storage.step]]
+            sampled = policy_samples.new_zeros(len(MODE_NAMES), len(POOLS)+1)
         for batch in storage.batches(self.num_mini_batches, self.num_learning_epochs):
             loss, losses = self.ppo_loss(batch)
             kl = losses["kl"].item()
@@ -107,6 +112,9 @@ class MixedHandoffPPO:
                 loss = loss + amp_loss
                 with torch.no_grad():
                     policy_output, expert_output = self.amp(policy), self.amp(expert)
+                if self.command_aware:
+                    counts = (expert[:, None, -9:] == self.motion_buffer.table).all(-1)
+                    sampled.index_add_(0, modes[ids], torch.cat((counts, expert_output),1))
                 losses.update(amp_policy_loss=policy_loss, amp_expert_loss=expert_loss,
                               amp_gradient_penalty=amp_loss-expert_loss-policy_loss,
                               amp_policy_output=policy_output.mean(), amp_expert_output=expert_output.mean(),
@@ -139,5 +147,8 @@ class MixedHandoffPPO:
         metrics.update({k: v / batches for k, v in totals.items()})
         metrics.update(updated=1, learning_rate=self.learning_rate,
                        advantage_mean=storage.advantage_mean, advantage_std=storage.advantage_std)
+        if self.command_aware:
+            metrics["discriminator_by_mode"] = {name: dict(expert_pool_draws=dict(zip(POOLS,map(int,row[:-1]))),
+                mean_expert_score=row[-1]/sum(row[:-1])) for name,row in zip(MODE_NAMES,sampled.tolist()) if sum(row[:-1])}
         storage.clear()
         return metrics
