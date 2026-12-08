@@ -121,6 +121,44 @@ def read_samples(path, settle_seconds=2.0):
     return samples, dt
 
 
+def trajectory_metrics(path, samples, dt):
+    """First continuous five steady seconds, preserving early failures and their exposure."""
+    with Path(path).open() as stream:
+        rows = list(csv.DictReader(stream))
+    run = []
+    completed = None
+    lowering = []
+    for i,s in enumerate(samples):
+        straight = s["student"] and s["constant_window"] and s["applied"][0] != 0 and s["applied"][2] == 0
+        if straight:
+            run.append(i)
+            if completed is None and len(run) == round(5/dt)+1:
+                completed = run.copy()
+        else:
+            run.clear()
+        if i and s["student"] and samples[i-1]["student"] and s["height_command_active"]:
+            prev=samples[i-1]
+            if s["applied"][3]<prev["applied"][3]-1e-6 and (i==1 or
+                    prev["applied"][3]>=samples[i-2]["applied"][3]-1e-6):
+                lowering.append(dict(step=s["step"],planar_speed=float(np.linalg.norm(s["actual"][:2])),
+                                     yaw_rate=float(s["actual"][2])))
+    yaw=np.unwrap([float(row["pelvis_heading"]) for row in rows])
+    upright=np.array([boolean(row["pelvis_upright"]) and sample["student"] for row,sample in zip(rows,samples)])
+    omega=np.array([sample["actual"][2] for sample in samples])
+    mask=upright[1:] & upright[:-1]
+    delta=np.diff(yaw)[mask]/dt-(.5*(omega[1:]+omega[:-1]))[mask]
+    result=dict(has_five_steady_seconds=completed is not None, lowering_onsets=lowering,
+                upright_yaw_comparisons=len(delta),upright_world_z_vs_heading_rmse=float(np.sqrt(np.mean(delta**2))) if len(delta) else None)
+    if completed is not None:
+        heading=np.unwrap([float(rows[i]["pelvis_heading"]) for i in completed])
+        xy=np.array([json.loads(rows[i]["pelvis_xy"]) for i in completed])
+        lateral=(xy-xy[0]) @ np.array([-np.sin(heading[0]),np.cos(heading[0])])
+        result.update(absolute_heading_drift_deg=float(abs(np.rad2deg(heading[-1]-heading[0]))),
+                      max_lateral_deviation_m=float(abs(lateral).max()),first_step=completed[0],
+                      mean_signed_yaw_rate=float(np.mean([samples[i]["actual"][2] for i in completed])))
+    return result
+
+
 def metrics(samples, dt):
     if not samples:
         return dict(samples=0, duration_s=0.0, axes=None)

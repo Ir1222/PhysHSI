@@ -78,7 +78,7 @@ class MixedHandoffPPO:
         if self.command_aware:
             from legged_gym.decoupled_command import MODE_NAMES
             from legged_gym.command_aware import POOLS
-            modes = storage.amp_modes[:storage.step][storage.data["amp_valid"][:storage.step]]
+            modes = storage.data["command_mode"][:storage.step][storage.data["amp_valid"][:storage.step]]
             sampled = policy_samples.new_zeros(len(MODE_NAMES), len(POOLS)+1)
         for batch in storage.batches(self.num_mini_batches, self.num_learning_epochs):
             loss, losses = self.ppo_loss(batch)

@@ -26,6 +26,10 @@ class CommandAwareMotionLib:
         bank = manifest_path.parent / manifest["bank"]
         def digest(p):
             return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+        from legged_gym.soft_grasp import TEMPLATE_SHA256
+        urdf = Path(mapping_file).resolve().parents[1]/"robots/g1/urdf/g1_29dof.urdf"
+        if digest(urdf) != manifest["urdf_sha256"] or TEMPLATE_SHA256 != manifest["template_sha256"]:
+            raise ValueError("Reference FK asset or grasp calibration no longer matches the expert bank")
         sources = [entry for group in entries.values() for entry in group]
         if (digest(path) != manifest["config_sha256"] or digest(bank) != manifest["bank_sha256"]
                 or digest(mapping_file) != manifest["mapping_sha256"]
@@ -33,8 +37,8 @@ class CommandAwareMotionLib:
                 or [line.split()[1] for line in Path(mapping_file).read_text().splitlines()] != list(dof_names)
                 or list(POOLS) != manifest["pools"] or list(BEHAVIORS) != settings["behaviors"]
                 or list(HEIGHTS) != settings["heights"] or settings != manifest["conditions"]
-                or fps != 60 or not math.isclose(control_dt, .02) or thresh_robot2object < .5):
-            raise ValueError("V4 reference manifest, mapping or temporal contract differs")
+                or fps != 60 or np.float32(control_dt) != np.float32(.02) or thresh_robot2object != .7):
+            raise ValueError(f"V4 reference manifest or sampling contract differs (fps={fps}, dt={control_dt}, box threshold={thresh_robot2object})")
         self.settings = settings
         self.table = condition_table(device)
         self.spacing = torch.arange(10, device=device) * (fps * control_dt)
@@ -64,7 +68,7 @@ class CommandAwareMotionLib:
         self.identity = dict(source="Command-conditioned temporal carry poses", config=str(path),
                              manifest_sha256=digest(manifest_path), **manifest)
 
-    def get_expert_obs(self, batch_size, behavior_condition, height_condition):
+    def get_expert_obs(self, batch_size, behavior_condition, height_condition, generator=None):
         condition = torch.cat((behavior_condition, height_condition), dim=1)
         if condition.shape != (batch_size, 9):
             raise ValueError("V4 requires a condition for every policy window")
@@ -72,8 +76,12 @@ class CommandAwareMotionLib:
         pool = torch.where(behavior == 0, height_condition.argmax(-1), behavior + 2)
         if not torch.equal(condition, self.table[pool]):
             raise ValueError("Invalid policy behavior/height condition")
-        uniform = torch.rand(batch_size, device=pool.device, dtype=self.cdf.dtype)
-        row = torch.searchsorted(self.cdf, pool + uniform, right=True)
+        uniform = torch.rand(batch_size, device=pool.device, dtype=self.cdf.dtype, generator=generator)
+        # Float64 addition can round the largest uniform in a pool to the
+        # next integer boundary. Keep every draw inside its requested pool.
+        lower_edge = pool.to(dtype=self.cdf.dtype)
+        upper_draw = torch.nextafter(lower_edge + 1, lower_edge)
+        row = torch.searchsorted(self.cdf, torch.minimum(lower_edge + uniform, upper_draw), right=True)
         start = self.starts[row, None]
         lower = self.spacing.long()
         pose = torch.lerp(self.frames[start + lower], self.frames[start + lower + 1],

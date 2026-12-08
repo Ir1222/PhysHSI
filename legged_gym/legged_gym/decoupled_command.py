@@ -29,7 +29,21 @@ class StudentCommandScheduler:
         self.vx_high = self.dwell.new_tensor([0, 0, 1.2, .4, -.1, 1., 1.])
         self.velocity_step = self.dwell.new_tensor(handoff.settings.rates) * handoff.dt
 
-    def enable_evaluation_sequence(self):
+    def enable_evaluation_sequence(self, command_aware=False):
+        self.sequence_programs = None
+        if command_aware:
+            # Each environment repeats one first-episode scenario. Rows contain
+            # mode, vx, yaw and static height. Use the production rate limiters.
+            low, high = self.height.settings.range_m
+            fwd=(FORWARD,.6,0,0)
+            left=(LEFT,.6,.3,0)
+            right=(RIGHT,.6,-.3,0)
+            programs = [[fwd,(HOLD,0,0,0),(HEIGHT,0,0,low),(HEIGHT,0,0,(low+high)/2),fwd],
+                        [fwd,left,right], [fwd,right,left],
+                        [fwd,(HEIGHT,0,0,low),(HEIGHT,0,0,(low+high)/2),fwd]]
+            lengths=self.mode.new_tensor([len(p) for p in programs])
+            self.sequence_end=lengths[torch.arange(len(self.mode),device=self.mode.device)%len(programs)]-1
+            self.sequence_programs=self.dwell.new_tensor([p+[p[-1]]*(5-len(p)) for p in programs])
         self.sequence_stage = torch.full_like(self.mode, -1)
 
     def reset(self, ids):
@@ -42,7 +56,14 @@ class StudentCommandScheduler:
     def _select(self, ids):
         state, height = self.state, self.height
         n, device = len(ids), self.mode.device
-        if self.sequence_stage is not None:
+        if self.sequence_stage is not None and self.sequence_programs is not None:
+            stage = torch.minimum(self.sequence_stage[ids] + 1, self.sequence_end[ids])
+            self.sequence_stage[ids] = stage
+            row = self.sequence_programs[ids % len(self.sequence_programs),stage]
+            mode, target = row[:,0].long(), row[:,3]
+            velocity = torch.stack((row[:,1], torch.zeros_like(target), row[:,2]), -1)
+            target = torch.where(mode == HOLD, height.target[ids], target)
+        elif self.sequence_stage is not None:
             # Stop and lower between two forward segments. Use the same
             # rate limiters and settle/dwell logic as mixed training.
             stage = (self.sequence_stage[ids] + 1).clamp(max=2)

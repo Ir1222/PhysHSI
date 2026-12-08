@@ -27,7 +27,8 @@ def main():
     if stress:
         sys.argv.remove('--stress_full_student')
     args = get_args()
-    if not (args.temporal_pose_amp or args.temporal_pose_amp_v3_decoupled_grasp) or not args.log_dir:
+    v4 = args.temporal_pose_amp_v4_command_aware
+    if not (v4 or args.temporal_pose_amp or args.temporal_pose_amp_v3_decoupled_grasp) or not args.log_dir:
         raise ValueError('Smoke assertions require --temporal_pose_amp and --log_dir')
     report = dict(control_steps=0, valid_windows=0, valid_terminal_windows=0,
                   warmup_student_steps=0, rollout_continuations=0, gpu_peak_mib=0,
@@ -51,13 +52,20 @@ def main():
             report['expert_identity'] = runner.alg.motion_buffer.identity
             report['training_contract'] = runner.training_contract
             report['student_init'] = runner.student_init
-            assert runner.alg.actor_critic.actor[0].in_features == 739
-            assert runner.alg.actor_critic.critic[0].in_features == 127
+            assert runner.alg.actor_critic.actor[0].in_features == (741 if v4 else 739)
+            assert runner.alg.actor_critic.critic[0].in_features == (129 if v4 else 127)
             assert runner.env.amp_obs_buf.shape == (runner.env.num_envs, 600)
-            assert len(runner.alg.motion_buffer.files) == 17
+            assert len(runner.alg.motion_buffer.files) == (18 if v4 else 17)
             assert runner.alg.amp_normalizer is None
-            assert runner.alg.amp.trunk[0].in_features == 540
-            if not args.resume:
+            assert runner.alg.amp.trunk[0].in_features == (549 if v4 else 540)
+            if v4 and not args.resume:
+                from rsl_rl.runners.vel_track_pose_amp_on_policy_runner import load_student_actor
+                runner._audit_v3_actor, _ = load_student_actor(args.student_init_checkpoint, runner.device)
+                report["actor_migration"] = {k:dict(count=0,max_abs_error=0.,sum_abs_error=0.)
+                                            for k in ("active","inactive")}
+            if v4:
+                runner._audit_last = runner._audit_frames.clone().fill_(-1)
+            if not args.resume and not v4:
                 assert not runner.alg.optimizer.state
                 assert runner.collection_iteration == 0
                 assert torch.count_nonzero(runner.alg.actor_critic.actor[0].weight[:, -1]) == 0
@@ -67,7 +75,12 @@ def main():
             loss = runner.alg.amp.compute_loss
 
             def checked_loss(policy, expert):
-                assert policy.shape == expert.shape == (256, 540)
+                assert policy.shape == expert.shape
+                if v4:
+                    assert 0 < len(policy) <= 256 and policy.shape[1] == 549
+                    torch.testing.assert_close(policy[:,540:],expert[:,540:],rtol=0,atol=0)
+                else:
+                    assert policy.shape == (256,540)
                 assert torch.isfinite(policy).all() and torch.isfinite(expert).all()
                 report['amp_loss_batches'] += 1
                 return loss(policy, expert)
@@ -102,12 +115,47 @@ def main():
             if "student_reward_raw/carry_height_tracking" in diag:
                 torch.testing.assert_close(diag["student_reward_raw/carry_height_tracking"], expected_height)
         history, frames = runner._audit_history, runner._audit_frames
+        motion = data['amp_observations'][i, :, :540]
+        if v4:
+            diag = runner.env.extras["handoff"]
+            pool = diag["amp_pool"]
+            supported = owned & (pool >= 0)
+            frames[(pool != runner._audit_last) | ~supported | diag["first_student_step"]] = 0
+            runner._audit_last.copy_(pool)
+            height = diag["executed_height"]
+            if not args.resume and runner.collection_iteration == 0:
+                with torch.no_grad():
+                    obs=data["observations"][i,owned]
+                    old=runner._audit_v3_actor(torch.cat((obs[:,:738],height[owned,None]),dim=1))
+                    new=runner.alg.actor_critic.actor(obs)
+                    torch.testing.assert_close(new,old,rtol=0.,atol=2e-5)
+                    for name,status in (("active",True),("inactive",False)):
+                        error=(new-old)[(height[owned]!=0)==status].abs()
+                        if error.numel():
+                            record=report["actor_migration"][name]
+                            record["count"]+=len(error)
+                            record["sum_abs_error"]+=error.sum().item()
+                            record["max_abs_error"]=max(record["max_abs_error"],error.max().item())
+            center = sum(runner.env.cfg.height_command.range_m)/2
+            for key in ("observations","critic_observations"):
+                x=data[key][i,owned]
+                torch.testing.assert_close(x[:,-6:-3],diag["executed_command"][owned])
+                torch.testing.assert_close(x[:,-3]*center + .05*x[:,-2],height[owned])
+            ended=owned & done
+            terminal=data["next_critic_observations"][i,ended]
+            torch.testing.assert_close(terminal[:,-6:-3],diag["executed_command"][ended])
+            torch.testing.assert_close(terminal[:,-1],torch.where(height[ended]!=0,
+                (height[ended]-diag["pelvis_ground_height"][ended])/.05,0.))
+            assert torch.isfinite(diag["estimated_pelvis_height"]).all()
+            assert not runner.env.height_command.applied[done].any()
+        else:
+            supported = owned
         frames[~owned] = 0
         history[~owned] = 0
-        frames += owned
-        history.copy_(torch.cat((history[:, 1:], data['amp_observations'][i, :, -54:].unsqueeze(1)), 1))
+        frames += supported
+        history.copy_(torch.cat((history[:, 1:], motion[:, -54:].unsqueeze(1)), 1))
         torch.testing.assert_close(valid, owned & (frames >= 10))
-        torch.testing.assert_close(data['amp_observations'][i][valid], history.flatten(1)[valid], rtol=0, atol=0)
+        torch.testing.assert_close(motion[valid], history.flatten(1)[valid], rtol=0, atol=0)
         bonus = samples['combined_reward'] - samples['task_reward']
         assert (bonus[~valid[owned]] == 0).all()
         assert torch.isfinite(data['rewards'][i]).all()

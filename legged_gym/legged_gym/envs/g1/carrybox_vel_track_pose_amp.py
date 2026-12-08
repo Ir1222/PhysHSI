@@ -339,12 +339,13 @@ class VelTrackPoseAMP(LeggedRobot):
                                 next_transition_seconds=self.scheduler.transition_time)
         if getattr(self.cfg, "command_aware", False):
             self.estimated_height = self.height_estimator(self.dof_pos, self.projected_gravity)
-            pelvis = self.rigid_body_states[:, self.student_body_indices["pelvis"]]
             measurements.update(estimated_pelvis_height=self.estimated_height,
-                                pelvis_heading=2*torch.atan2(calc_heading_quat(pelvis[:,3:7])[:,2],
-                                                           calc_heading_quat(pelvis[:,3:7])[:,3]),
-                                pelvis_xy=pelvis[:,:2], target_command=self.executed_target,
-                                target_height=self.executed_target_height)
+                                target_command=self.executed_target, target_height=self.executed_target_height)
+        if getattr(self.cfg, "command_aware", False) or getattr(self.cfg, "trajectory_evaluation", False):
+            pelvis = self.rigid_body_states[:, self.student_body_indices["pelvis"]]
+            heading = calc_heading_quat(pelvis[:,3:7])
+            measurements.update(pelvis_heading=2*torch.atan2(heading[:,2],heading[:,3]), pelvis_xy=pelvis[:,:2],
+                                pelvis_upright=-self.projected_gravity[:,2] > math.cos(math.radians(10)))
         if self.height_command is not None:
             measurements.update(executed_height=self.executed_height,
                                 next_target_height=self.height_command.target,

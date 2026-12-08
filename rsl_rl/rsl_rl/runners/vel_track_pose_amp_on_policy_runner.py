@@ -151,9 +151,29 @@ def initialize_command_aware_student(student, path, bounds, teacher_digest):
                 critic="fresh", amp="fresh", optimizer="fresh")
 
 
+def validate_command_aware_checkpoint(checkpoint):
+    """Version 6 binds network semantics, content-addressed data and Actor provenance."""
+    if checkpoint.get("training_contract") != COMMAND_AWARE_CONTRACT:
+        return
+    source = checkpoint["student_init"]
+    expert = checkpoint["expert"]
+    env = checkpoint["train_cfg"]["environment"]
+    amp = checkpoint["train_cfg"]["amp"]
+    edges = expert["conditions"]["height_edges"]
+    if (source["migration"] != "v3_actor_height_affine_split"
+            or source["source_contract"] not in (DECOUPLED_TRAINING_CONTRACT, STATIONARY_HEIGHT_CONTRACT)
+            or len(source["sha256"]) != 64 or len(expert["manifest_sha256"]) != 64
+            or env["height_command"]["range_m"] not in ([edges[0], edges[-1]], (edges[0], edges[-1]))
+            or not env["stationary_height_only"] or not amp["command_aware"] or amp["use_normalizer"]
+            or checkpoint["normalizer"] is not None or amp["num_obs"] != 540
+            or amp["discriminator_num_obs"] != 549 or expert["reflection"] != [[1,0,0],[0,-1,0],[0,0,1]]):
+        raise ValueError("Invalid V4 observation, expert, or initialization contract")
+
+
 def load_student_actor(path, device="cpu"):
     """Playback supports the explicit height contract without changing Teacher loading."""
     checkpoint = read_checkpoint(path)
+    validate_command_aware_checkpoint(checkpoint)
     if not is_height_checkpoint(checkpoint):
         return load_actor(path, device)
     contract = checkpoint["training_contract"]
@@ -264,11 +284,11 @@ class VelTrackPoseAMPOnPolicyRunner:
                                    task_agnostic_amp=self.temporal_pose_amp, command_aware=self.command_aware, **train_cfg["algorithm"])
         self.storage = VelTrackPoseAMPRolloutStorage(
             env.num_envs, self.cfg["num_steps_per_env"], actor_obs=self.training_contract["actor_obs"],
-            critic_obs=self.training_contract["critic_obs"], device=device, amp_obs=discriminator_dim)
+            critic_obs=self.training_contract["critic_obs"], device=device, amp_obs=discriminator_dim,
+            store_command_modes=self.command_aware)
         self.temporal_validity = TemporalPoseValidity(env.num_envs, self.device) if self.temporal_pose_amp else None
         if self.command_aware:
             self.temporal_validity = ConditionalHistory(env.num_envs, self.device)
-            self.storage.amp_modes = torch.empty_like(self.storage.data["values"], dtype=torch.long)
         self.collection_iteration = 0
         self.teacher_steps = self.student_steps = 0
         self.amp_steps = 0
@@ -381,9 +401,8 @@ class VelTrackPoseAMPOnPolicyRunner:
                          values=values, next_values=next_values, log_prob=log_prob,
                          rewards=reward, dones=dones, timeouts=timeouts, failures=failures,
                          student_valid=student, next_student=next_student, amp_valid=amp_valid,
-                         amp_observations=amp_obs)
-        if self.command_aware:
-            self.storage.amp_modes[self.storage.step-1].copy_(diag["command_mode"])
+                         amp_observations=amp_obs,
+                         **({"command_mode": diag["command_mode"]} if self.command_aware else {}))
         self.obs, self.critic_obs = obs, critic
         trigger = diag["handoff_trigger"].to(self.device).bool()
         failed = diag["handoff_failure"].to(self.device).bool()
@@ -736,6 +755,7 @@ class VelTrackPoseAMPOnPolicyRunner:
 
     def load(self, path):
         checkpoint = read_checkpoint(path)
+        validate_command_aware_checkpoint(checkpoint)
         if checkpoint.get("format") != "vel_track_pose_amp_student_v1":
             raise ValueError("Full Student resume requires a vel_track_pose_amp_student_v1 checkpoint; use --student_init_checkpoint for Actor/std weights")
         if checkpoint["training_contract"] != self.training_contract:

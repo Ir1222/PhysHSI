@@ -1,4 +1,5 @@
 """V4 applied-command labels. Pool IDs 0..2 are the three STATIC heights."""
+
 import torch
 from legged_gym.decoupled_command import OOD, height_tracking_active
 
@@ -11,8 +12,8 @@ def tracking_gate(diag, rewards, floor):
     linear = torch.exp(-diag["student/linear_tracking_error"] / rewards.carry_lin_vel_sigma)
     yaw = torch.exp(-diag["student/yaw_tracking_error"] / rewards.carry_yaw_vel_sigma)
     squared = (diag["pelvis_ground_height"] - diag["executed_height"]).square()
-    height = torch.where(diag["height_command_active"], torch.exp(-squared / rewards.carry_height_sigma), 1.)
-    gate = floor + (1.-floor)*linear*yaw*height
+    height = torch.where(diag["height_command_active"], torch.exp(-squared / rewards.carry_height_sigma), 1.0)
+    gate = floor + (1.0 - floor) * linear * yaw * height
     diag.update(q_linear=linear, q_yaw=yaw, q_height=height, amp_gate=gate)
     return gate
 
@@ -20,7 +21,7 @@ def tracking_gate(diag, rewards, floor):
 def yaw_huber(command, measured, scale, threshold, multiplier):
     error = (measured - command) / scale
     penalty = torch.nn.functional.smooth_l1_loss(error, torch.zeros_like(error), reduction="none")
-    return penalty * torch.where(command.abs() < threshold, multiplier, 1.)
+    return penalty * torch.where(command.abs() < threshold, multiplier, 1.0)
 
 
 def condition_table(device):
@@ -37,15 +38,16 @@ def command_pool(command, height, mode, settings):
     tol = settings["command_tolerance"]
     low, mid_low, mid_high, high = settings["height_edges"]
     pool = torch.full_like(mode, -1)
-    static = height_tracking_active(mode, command) & (height >= low-tol) & (height <= high+tol)
+    stationary_command = torch.where(command.abs() <= tol, 0.0, command)
+    static = height_tracking_active(mode, stationary_command) & (height >= low - tol) & (height <= high + tol)
     height_bin = (height >= mid_low).long() + (height >= mid_high).long()
     pool = torch.where(static, height_bin, pool)
     straight = yaw.abs() <= tol
     forward = settings["forward_boundary"]
     pool = torch.where(straight & (x >= forward) & (x <= 1.2), 3, pool)
-    pool = torch.where(straight & (x >= .1) & (x < forward), 4, pool)
-    pool = torch.where(straight & (x >= -.6) & (x <= -.1), 5, pool)
-    turning = (x >= forward) & (x <= 1.) & (yaw.abs() >= .1) & (yaw.abs() <= .7)
+    pool = torch.where(straight & (x >= 0.1) & (x < forward), 4, pool)
+    pool = torch.where(straight & (x >= -0.6) & (x <= -0.1), 5, pool)
+    turning = (x >= forward) & (x <= 1.0) & (yaw.abs() >= 0.1) & (yaw.abs() <= 0.7)
     pool = torch.where(turning, torch.where(yaw > 0, 6, 7), pool)
     supported = (y.abs() <= tol) & (mode != OOD) & ((height == 0) | static)
     return torch.where(supported, pool, -1)

@@ -1,0 +1,491 @@
+{
+  "base": "f725fc36e0316bd8e954e6bb058e6c0248f981f9",
+  "branch": "temporal_pose_amp_v4_command_aware",
+  "formal_training_started": false,
+  "references": {
+    "manifest_sha256": "1bc58185b9a47aab2076d3f7f169d287a425fc5b070a7584aba0e5d13c7f35b6",
+    "bank_sha256": "0fdf142b2f58ebc7b99f1f287d1c39cf3686a9be7f7d6d9a4f1f6e96172b2d56",
+    "historical_sources": 17,
+    "additional_sources": 1,
+    "virtual_mirrors": 18,
+    "eligible_windows": 2412,
+    "ambiguous_or_excluded": 5598,
+    "source_identity_verified": true,
+    "independent_byte_rebuild": true
+  },
+  "reference_probe_status": {
+    "hold_low": "failed",
+    "hold_mid": "failed",
+    "height_cycle": "failed",
+    "baseline": "failed"
+  },
+  "gpu": {
+    "device": "NVIDIA GeForce RTX 4090 D",
+    "total_mib": 24564,
+    "pytorch": "2.4.1+cu118",
+    "cuda": "11.8"
+  },
+  "runs": {
+    "balanced64": {
+      "control_steps": 19200,
+      "valid_windows": 7195,
+      "valid_terminal_windows": 11,
+      "warmup_student_steps": 1182,
+      "rollout_continuations": 58,
+      "gpu_peak_mib": 5077,
+      "amp_loss_batches": 60,
+      "full_student_stress": false,
+      "passed": true,
+      "ppo_collections": 3,
+      "pytorch_peak_allocated_bytes": 180672512,
+      "student_invalid_fraction": 0.141100632684732
+    },
+    "final64": {
+      "control_steps": 19200,
+      "valid_windows": 6665,
+      "valid_terminal_windows": 13,
+      "warmup_student_steps": 1107,
+      "rollout_continuations": 56,
+      "gpu_peak_mib": 5421,
+      "amp_loss_batches": 60,
+      "full_student_stress": false,
+      "actor_migration": {
+        "active": {
+          "count": 327,
+          "max_abs_error": 9.5367431640625e-07,
+          "sum_abs_error": 0.000575188547372818,
+          "mean_abs_error": 6.065470287596942e-08
+        },
+        "inactive": {
+          "count": 501,
+          "max_abs_error": 9.5367431640625e-07,
+          "sum_abs_error": 0.00019502826035022736,
+          "mean_abs_error": 1.342337809554872e-08
+        }
+      },
+      "passed": true,
+      "ppo_collections": 3,
+      "pytorch_peak_allocated_bytes": 174638592,
+      "student_invalid_fraction": 0.14243437982501286
+    },
+    "balanced4096": {
+      "control_steps": 819200,
+      "valid_windows": 219095,
+      "valid_terminal_windows": 290,
+      "warmup_student_steps": 60528,
+      "rollout_continuations": 1610,
+      "gpu_peak_mib": 14725,
+      "amp_loss_batches": 40,
+      "full_student_stress": false,
+      "passed": true,
+      "ppo_collections": 2,
+      "pytorch_peak_allocated_bytes": 7208873984,
+      "student_invalid_fraction": 0.21646288037822353
+    },
+    "capacity4096": {
+      "control_steps": 819200,
+      "valid_windows": 204486,
+      "valid_terminal_windows": 281,
+      "warmup_student_steps": 57959,
+      "rollout_continuations": 1461,
+      "gpu_peak_mib": 17879,
+      "amp_loss_batches": 40,
+      "full_student_stress": true,
+      "actor_migration": {
+        "active": {
+          "count": 18936,
+          "max_abs_error": 9.5367431640625e-07,
+          "sum_abs_error": 0.03146881703287363,
+          "mean_abs_error": 5.7305218727462434e-08
+        },
+        "inactive": {
+          "count": 39807,
+          "max_abs_error": 9.5367431640625e-07,
+          "sum_abs_error": 0.0032685883343219757,
+          "mean_abs_error": 2.8314101178894854e-09
+        }
+      },
+      "passed": true,
+      "ppo_collections": 2,
+      "pytorch_peak_allocated_bytes": 10116324864,
+      "student_invalid_fraction": 0.22084246223018156
+    },
+    "actor_equivalence": {
+      "control_steps": 12800,
+      "valid_windows": 3318,
+      "valid_terminal_windows": 4,
+      "warmup_student_steps": 850,
+      "rollout_continuations": 23,
+      "gpu_peak_mib": 9507,
+      "amp_loss_batches": 40,
+      "full_student_stress": false,
+      "actor_migration": {
+        "active": {
+          "count": 316,
+          "max_abs_error": 9.5367431640625e-07,
+          "sum_abs_error": 0.0005643945187330246,
+          "mean_abs_error": 6.158822770984554e-08
+        },
+        "inactive": {
+          "count": 505,
+          "max_abs_error": 9.5367431640625e-07,
+          "sum_abs_error": 0.0001956503838300705,
+          "mean_abs_error": 1.3359534573579412e-08
+        }
+      },
+      "passed": true,
+      "ppo_collections": 2,
+      "pytorch_peak_allocated_bytes": 168498688,
+      "student_invalid_fraction": 0.20393474088291746
+    },
+    "release4096": {
+      "control_steps": 819200,
+      "valid_windows": 202417,
+      "valid_terminal_windows": 302,
+      "warmup_student_steps": 56668,
+      "rollout_continuations": 1465,
+      "gpu_peak_mib": 14357,
+      "amp_loss_batches": 40,
+      "full_student_stress": false,
+      "actor_migration": {
+        "active": {
+          "count": 18890,
+          "max_abs_error": 9.5367431640625e-07,
+          "sum_abs_error": 0.03132391348481178,
+          "mean_abs_error": 5.718025133679886e-08
+        },
+        "inactive": {
+          "count": 39706,
+          "max_abs_error": 1.430511474609375e-06,
+          "sum_abs_error": 0.0032696202397346497,
+          "mean_abs_error": 2.8395085253637074e-09
+        }
+      },
+      "passed": true,
+      "ppo_collections": 2,
+      "pytorch_peak_allocated_bytes": 6987215360,
+      "student_invalid_fraction": 0.21872358492386668
+    }
+  },
+  "checkpoints": {
+    "teacher": {
+      "path": "legged_gym/logs/minimal_carrybox/Oct25_19-58-13_loco_pickup_hold_resume/model_17000.pt",
+      "sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f"
+    },
+    "v3_initial_actor": {
+      "path": "legged_gym/logs/vel_track_pose_amp/temporal_pose_amp_v3_decoupled_grasp_7ddccd3_seed1/model_10000.pt",
+      "sha256": "93b19c9245ee7a91d4605bb1e659cb09e71119a101ea6bc85102936b6fb03436"
+    },
+    "v4_sweep": {
+      "path": "experiments/temporal_pose_amp_v4_command_aware/verification/balanced64/model_3.pt",
+      "sha256": "0c5c9e59a9467a4885f05711c534535a1c91c6e05fcfe8e1dda9d9d7cab851e3",
+      "collection_iteration": 3
+    },
+    "v4_resumed": {
+      "path": "experiments/temporal_pose_amp_v4_command_aware/verification/reload/model_4.pt",
+      "sha256": "cdb8b98abd58a484129b782ec07a29aa4282a692c21c98ee31947824e6218360",
+      "collection_iteration": 4
+    }
+  },
+  "training_contract": {
+    "actor_obs": 741,
+    "critic_obs": 129,
+    "actions": 29,
+    "history_frames": 6,
+    "amp_motion_obs": 540,
+    "amp_discriminator_obs": 549,
+    "amp_frame_features": 54,
+    "amp_history": 10,
+    "expert_source": "Command-conditioned temporal carry poses",
+    "version": 6,
+    "student_command": "velocity_xyz_then_height_active_normalized_command_normalized_error",
+    "history_frame_features": 123,
+    "teacher_actor_obs": 738,
+    "velocity_command": "vx,vy=0,wz",
+    "experiment": "temporal_pose_amp_v4_command_aware",
+    "amp_condition": "six_behavior_plus_three_static_height",
+    "amp_order": "oldest_to_newest",
+    "amp_validity": "ten_consecutive_compatible_student_post_steps",
+    "velocity_sampling": "decoupled_student_scheduler",
+    "grasp_template_sha256": "b313bb24812b184eee8a83b91d338e9c22e5792f560e217e19965f6b0908e97f",
+    "actor_height_estimator": "pelvis_projected_gravity_leg_fk_lowest_urdf_sole_v1"
+  },
+  "v4_reward_configuration": {
+    "carry_height_sigma": 0.0025,
+    "carry_lin_vel_sigma": 0.25,
+    "carry_yaw_vel_sigma": 0.25,
+    "scales": {
+      "action_rate": -0.03,
+      "ang_vel_xy": -0.05,
+      "carry_bilateral_contact": 1.0,
+      "carry_height_tracking": 3.0,
+      "carry_lin_vel_tracking": 3.0,
+      "carry_soft_grasp": 1.0,
+      "carry_yaw_error": -1.0,
+      "carry_yaw_vel_tracking": 4.0,
+      "dof_acc": -1e-07,
+      "dof_pos_limits": -5.0,
+      "dof_vel": -0.0002,
+      "dof_vel_limits": -0.001,
+      "lin_vel_z": -1.0,
+      "orientation": -1.0,
+      "torque_limits": -0.03,
+      "torques": -0.0001
+    },
+    "yaw_huber_error_scale": 0.25,
+    "zero_yaw_multiplier": 2.0,
+    "zero_yaw_threshold": 0.05
+  },
+  "full_size_mode_statistics": {
+    "backward": {
+      "student_steps": 45062,
+      "invalid_amp_fraction": 0.017331676357019217,
+      "height_estimation_rmse_m": 0.003010141388928864,
+      "actual_matched_expert_draws": {
+        "STATIC_LOW": 0,
+        "STATIC_MID": 0,
+        "STATIC_HIGH": 0,
+        "FORWARD": 0,
+        "SLOW_FORWARD": 0,
+        "BACKWARD": 2130,
+        "LEFT_TURN": 0,
+        "RIGHT_TURN": 0
+      }
+    },
+    "forward": {
+      "student_steps": 23995,
+      "invalid_amp_fraction": 0.012585955407376536,
+      "height_estimation_rmse_m": 0.012451585308791986,
+      "actual_matched_expert_draws": {
+        "STATIC_LOW": 0,
+        "STATIC_MID": 0,
+        "STATIC_HIGH": 0,
+        "FORWARD": 707,
+        "SLOW_FORWARD": 0,
+        "BACKWARD": 0,
+        "LEFT_TURN": 0,
+        "RIGHT_TURN": 0
+      }
+    },
+    "height": {
+      "student_steps": 40743,
+      "invalid_amp_fraction": 0.2450973173305844,
+      "height_estimation_rmse_m": 0.005202874679260451,
+      "actual_matched_expert_draws": {
+        "STATIC_LOW": 516,
+        "STATIC_MID": 752,
+        "STATIC_HIGH": 135,
+        "FORWARD": 0,
+        "SLOW_FORWARD": 0,
+        "BACKWARD": 0,
+        "LEFT_TURN": 0,
+        "RIGHT_TURN": 0
+      }
+    },
+    "hold": {
+      "student_steps": 42589,
+      "invalid_amp_fraction": 0.17795674939538378,
+      "height_estimation_rmse_m": 0.002769488197927261,
+      "actual_matched_expert_draws": {
+        "STATIC_LOW": 1112,
+        "STATIC_MID": 575,
+        "STATIC_HIGH": 48,
+        "FORWARD": 0,
+        "SLOW_FORWARD": 0,
+        "BACKWARD": 0,
+        "LEFT_TURN": 0,
+        "RIGHT_TURN": 0
+      }
+    },
+    "left": {
+      "student_steps": 21280,
+      "invalid_amp_fraction": 0.013157894736842105,
+      "height_estimation_rmse_m": 0.009253064314578771,
+      "actual_matched_expert_draws": {
+        "STATIC_LOW": 0,
+        "STATIC_MID": 0,
+        "STATIC_HIGH": 0,
+        "FORWARD": 0,
+        "SLOW_FORWARD": 0,
+        "BACKWARD": 0,
+        "LEFT_TURN": 654,
+        "RIGHT_TURN": 0
+      }
+    },
+    "right": {
+      "student_steps": 21329,
+      "invalid_amp_fraction": 0.015612546298466876,
+      "height_estimation_rmse_m": 0.014277852656412912,
+      "actual_matched_expert_draws": {
+        "STATIC_LOW": 0,
+        "STATIC_MID": 0,
+        "STATIC_HIGH": 0,
+        "FORWARD": 0,
+        "SLOW_FORWARD": 0,
+        "BACKWARD": 0,
+        "LEFT_TURN": 0,
+        "RIGHT_TURN": 632
+      }
+    },
+    "slow": {
+      "student_steps": 23835,
+      "invalid_amp_fraction": 0.027816236626809314,
+      "height_estimation_rmse_m": 0.009022407645858498,
+      "actual_matched_expert_draws": {
+        "STATIC_LOW": 0,
+        "STATIC_MID": 0,
+        "STATIC_HIGH": 0,
+        "FORWARD": 0,
+        "SLOW_FORWARD": 1185,
+        "BACKWARD": 0,
+        "LEFT_TURN": 0,
+        "RIGHT_TURN": 0
+      }
+    },
+    "velocity_ramp": {
+      "student_steps": 60790,
+      "invalid_amp_fraction": 0.6679388057246257,
+      "height_estimation_rmse_m": 0.005320141524794209,
+      "actual_matched_expert_draws": {
+        "STATIC_LOW": 0,
+        "STATIC_MID": 0,
+        "STATIC_HIGH": 0,
+        "FORWARD": 361,
+        "SLOW_FORWARD": 497,
+        "BACKWARD": 463,
+        "LEFT_TURN": 266,
+        "RIGHT_TURN": 207
+      }
+    }
+  },
+  "first_episode_evaluation_smoke_only": {
+    "baseline": {
+      "fixed": {
+        "trials": 11,
+        "handoffs": 11,
+        "teacher_failures": 0,
+        "student_failures": 2,
+        "horizon_with_student": 9,
+        "steady_trials": 10
+      },
+      "mixed": {
+        "trials": 12,
+        "handoffs": 12,
+        "teacher_failures": 0,
+        "student_failures": 5,
+        "horizon_with_student": 7,
+        "steady_trials": 10
+      },
+      "sequence": {
+        "trials": 12,
+        "handoffs": 12,
+        "teacher_failures": 0,
+        "student_failures": 5,
+        "horizon_with_student": 7,
+        "steady_trials": 10,
+        "completed": 10
+      }
+    },
+    "candidate": {
+      "fixed": {
+        "trials": 11,
+        "handoffs": 11,
+        "teacher_failures": 0,
+        "student_failures": 5,
+        "horizon_with_student": 6,
+        "steady_trials": 7
+      },
+      "mixed": {
+        "trials": 12,
+        "handoffs": 12,
+        "teacher_failures": 0,
+        "student_failures": 4,
+        "horizon_with_student": 8,
+        "steady_trials": 11
+      },
+      "sequence": {
+        "trials": 12,
+        "handoffs": 12,
+        "teacher_failures": 0,
+        "student_failures": 5,
+        "horizon_with_student": 7,
+        "steady_trials": 8,
+        "completed": 8
+      }
+    }
+  },
+  "lowering_onsets": [
+    {
+      "case": "sequence_000",
+      "step": 941,
+      "planar_speed": 0.1071748202546461,
+      "yaw_rate": -0.06943836063146591
+    },
+    {
+      "case": "sequence_004",
+      "step": 841,
+      "planar_speed": 0.1777289971974467,
+      "yaw_rate": -0.2497432827949524
+    },
+    {
+      "case": "sequence_007",
+      "step": 595,
+      "planar_speed": 0.062497706772273794,
+      "yaw_rate": -0.010637053288519382
+    },
+    {
+      "case": "sequence_008",
+      "step": 890,
+      "planar_speed": 0.12501090733027156,
+      "yaw_rate": -0.2626081705093384
+    },
+    {
+      "case": "sequence_011",
+      "step": 552,
+      "planar_speed": 0.21868926034739877,
+      "yaw_rate": 0.636935830116272
+    }
+  ],
+  "viewer": {
+    "fixed": {
+      "rows": 850,
+      "student_rows": 515,
+      "graphical": true
+    },
+    "mixed": {
+      "rows": 3400,
+      "student_rows": 1761,
+      "graphical": false
+    }
+  },
+  "yaw_sign_check": {
+    "method": "Fixed smoke cases, contiguous Student rows with pelvis tilt under ten degrees. Non-overlapping 10-control-step spans within each upright run. Compare unwrapped heading slope with trapezoidal world-Z angular velocity.",
+    "spans": 1036,
+    "correlation": 0.9775955883293801,
+    "rmse_rad_s": 0.0735335670375263,
+    "bias_heading_minus_world_z_rad_s": 0.005262546736703711,
+    "direction_fraction_above_0p2": 0.9979423868312757
+  },
+  "tests": {
+    "environment": "physhsi_carrybox, Python 3.8",
+    "focused_run": 80,
+    "focused_passed": 80,
+    "new_v4_tests": 7,
+    "full_discovery_run": 183,
+    "reported_failures": 8,
+    "reported_errors": 2,
+    "reproduced_on_clean_v3": true,
+    "baseline_failures": [
+      "test_native_registry_accepts_unlimited_updates_and_explicit_overrides (test_mixed_handoff_training.TrainingRegressionTests)",
+      "test_registry_dispatch_preserves_original_runner (test_minimal_refactor.RefactorTests)",
+      "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests)",
+      "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=0)",
+      "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=1)",
+      "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=2)",
+      "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=3)",
+      "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=4)",
+      "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=5)",
+      "test_retained_terms_teacher_boundaries_and_minimal_totals_match_scope2 (test_handoff_native_regression.NativeRegressionTests) (step=6)"
+    ]
+  }
+}

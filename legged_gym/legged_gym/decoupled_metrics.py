@@ -42,6 +42,7 @@ class CommandModeMetrics:
             for i,axis in enumerate(("vx","vy","yaw")):
                 metrics["target_"+axis]=diag["target_command"][:,i]
                 metrics["applied_"+axis]=command[:,i]
+            metrics["behavior_STATIC"] = (diag["amp_pool"]>=0)&(diag["amp_pool"]<3)
             for i,name in enumerate(POOLS):
                 metrics["condition_"+name] = diag["amp_pool"] == i
             metrics["condition_unsupported"] = diag["amp_pool"] < 0

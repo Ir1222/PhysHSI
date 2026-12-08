@@ -162,6 +162,17 @@ def enable_temporal_pose_amp(env_cfg=None, train_cfg=None):
         train_cfg.amp.ratio_random_range = [1., 1.]
 
 
+def configure_command_aware_playback(env_cfg, checkpoint):
+    enable_command_aware(env_cfg=env_cfg)
+    rewards = checkpoint["train_cfg"]["environment"]["student_rewards"]
+    for name, value in rewards.items():
+        if name == "scales":
+            for term, coefficient in value.items():
+                setattr(env_cfg.student_rewards.scales, term, coefficient)
+        else:
+            setattr(env_cfg.student_rewards, name, value)
+
+
 def enable_command_aware(env_cfg=None, train_cfg=None):
     enable_decoupled_grasp(env_cfg, train_cfg)
     if env_cfg is not None:
