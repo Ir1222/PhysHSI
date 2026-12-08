@@ -3,7 +3,7 @@
   "urdf_sha256": "427c3b69c2f3f3bfb16e1bfdecd564326a505642efba33198c8d33db44ac974e",
   "mapping_sha256": "0e09bd4a124e1e00e92b742ff9954405bd7ff0c17ab42bc91072248bd6e72da7",
   "template_sha256": "b313bb24812b184eee8a83b91d338e9c22e5792f560e217e19965f6b0908e97f",
-  "bank_sha256": "c49150ab7b73091e1ecc587b1ca7290d0b363d696cd6d2544c6fa1744642c43f",
+  "bank_sha256": "0fdf142b2f58ebc7b99f1f287d1c39cf3686a9be7f7d6d9a4f1f6e96172b2d56",
   "bank": "windows.npz",
   "joint_partner": [
     6,
