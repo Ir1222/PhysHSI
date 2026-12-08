@@ -5,6 +5,7 @@ Example: python tests/smoke_temporal_pose_amp.py --temporal_pose_amp --headless
   --log_dir experiments/temporal_pose_amp_v2/audit4096
 Use --stress_full_student to additionally test a full 4096x100 Student PPO batch.
 """
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -55,7 +56,17 @@ def main():
             assert runner.alg.actor_critic.actor[0].in_features == (741 if v4 else 739)
             assert runner.alg.actor_critic.critic[0].in_features == (129 if v4 else 127)
             assert runner.env.amp_obs_buf.shape == (runner.env.num_envs, 600)
-            assert len(runner.alg.motion_buffer.files) == (18 if v4 else 17)
+            if v4 and args.amp_expert_config:
+                import yaml
+                config_path = Path(args.amp_expert_config).resolve()
+                config = yaml.safe_load(config_path.read_text())
+                selected = [e for entries in config["motions"].values() for e in entries]
+                identity = report["expert_identity"]
+                assert identity["config_sha256"] == hashlib.sha256(config_path.read_bytes()).hexdigest()
+                assert [e["sha256"] for e in identity["sources"]] == [e["sha256"] for e in selected]
+                assert len(runner.alg.motion_buffer.files) == len(selected)
+            else:
+                assert len(runner.alg.motion_buffer.files) == (18 if v4 else 17)
             assert runner.alg.amp_normalizer is None
             assert runner.alg.amp.trunk[0].in_features == (549 if v4 else 540)
             if v4 and not args.resume:

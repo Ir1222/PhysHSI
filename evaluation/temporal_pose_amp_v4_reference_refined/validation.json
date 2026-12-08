@@ -1,0 +1,131 @@
+{
+  "starting_commit": "6b13743d71b605b75569fcce1d04403d9590820d",
+  "branch": "temporal_pose_amp_v4_reference_refinement",
+  "tests": {
+    "result": "passed",
+    "count": 90,
+    "scope": "Focused V4 and historical compatibility, measured height, HOLD frame conversion, conditional bank and mirrored distribution regressions",
+    "modules": [
+      "test_refined_expert_bank",
+      "test_reference_refined_pools",
+      "test_refined_height_references",
+      "test_refined_hold_frames",
+      "test_command_aware",
+      "test_temporal_pose_amp",
+      "test_height_command",
+      "test_decoupled_grasp",
+      "test_vel_track_pose_amp",
+      "test_height_tracking_evaluation",
+      "test_velocity_sweep",
+      "test_velocity_tracking_analysis",
+      "test_carry_reference_extension"
+    ]
+  },
+  "independent_rebuild": {
+    "historical_v4": {
+      "manifest.json": "1bc58185b9a47aab2076d3f7f169d287a425fc5b070a7584aba0e5d13c7f35b6",
+      "coverage.json": "5a2b2ce9be494f3d7f14c3b4b956e97d01f54768c5720f1127087a95db50b820",
+      "windows.npz": "0fdf142b2f58ebc7b99f1f287d1c39cf3686a9be7f7d6d9a4f1f6e96172b2d56"
+    },
+    "refined": {
+      "manifest.json": "e7a73958cbb4bbbc4a0c5e61bbdec0d6663a25c4660d91c1aa705c8b7fd11f94",
+      "coverage.json": "288e54b301e2fb7599e7a5bbf10b5420a919f8334132ad50c3de10630e72265b",
+      "before_after.json": "2cfeface2a8e7ff0cdde1acdd7e28839e5654561b0e4472360436552068dc8b9",
+      "windows.npz": "64c2bf64488f72e42a01ef5a2e30af2b8489d901eec919d2bed41d06656a3096",
+      "trajectories.npz": "f2971a229dda9301e8067a427c0ec20d0ad71abacdb5cef154ee7345c03400d5"
+    }
+  },
+  "gpu_smoke": {
+    "passed": true,
+    "control_steps": 819200,
+    "valid_windows": 203453,
+    "valid_terminal_windows": 294,
+    "warmup_student_steps": 56665,
+    "rollout_continuations": 1469,
+    "amp_loss_batches": 40,
+    "gpu_peak_mib": 14435,
+    "actor_migration": {
+      "active": {
+        "count": 18841,
+        "max_abs_error": 9.5367431640625e-07,
+        "sum_abs_error": 0.031155078671872616
+      },
+      "inactive": {
+        "count": 39767,
+        "max_abs_error": 1.430511474609375e-06,
+        "sum_abs_error": 0.003271244466304779
+      }
+    },
+    "command": "./tools/temporal_pose_amp_v4_refined.sh smoke",
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "device_total_mib": 24564,
+    "num_envs": 4096,
+    "steps_per_env": 100,
+    "iterations": 2,
+    "teacher_sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+    "student_source_checkpoint_sha256": "93b19c9245ee7a91d4605bb1e659cb09e71119a101ea6bc85102936b6fb03436",
+    "migration": "v3_actor_height_affine_split",
+    "input_dimensions": {
+      "actor": 741,
+      "critic": 129,
+      "amp": 549
+    },
+    "collection_metrics": [
+      {
+        "updated": 1,
+        "amp_valid_count": 24891,
+        "actor_gradient_norm": 4.762203741073608,
+        "critic_gradient_norm": 0.9616731837391853,
+        "amp_gradient_norm": 9849.1658203125,
+        "gradient_norm": 9849.1673828125,
+        "amp_expert_output": -0.6676619306206704,
+        "amp_policy_output": -1.5127076208591461
+      },
+      {
+        "updated": 1,
+        "amp_valid_count": 178562,
+        "actor_gradient_norm": 1.9121618628501893,
+        "critic_gradient_norm": 3.54103881791234,
+        "amp_gradient_norm": 2005.2042236328125,
+        "gradient_norm": 2005.2136138916017,
+        "amp_expert_output": 0.34757912522181866,
+        "amp_policy_output": -0.6009099334478378
+      }
+    ],
+    "teacher_frozen_check": "runner.assert_teacher_frozen() on save",
+    "checkpoint": "experiments/temporal_pose_amp_v4_reference_refined/smoke4096/model_2.pt",
+    "checkpoint_sha256": "21115c74259ce8bc6607ceffa6f23b92b6e16f2b055d42f432c2a790742bb68d"
+  },
+  "viewer": {
+    "seed": 1,
+    "mode": "fixed",
+    "fixed_command": [
+      0.6,
+      0.0,
+      -0.3
+    ],
+    "num_envs": 2,
+    "requested_steps": 750,
+    "student_checkpoint_sha256": "21115c74259ce8bc6607ceffa6f23b92b6e16f2b055d42f432c2a790742bb68d",
+    "graphical": true,
+    "rows": 1500,
+    "teacher_frames": 589,
+    "student_frames": 911,
+    "first_student_steps": 2,
+    "reference_replay": {
+      "clip": "rf_turn_S5_slow_arc",
+      "width": 1600,
+      "height": 600,
+      "frames": 390,
+      "duration_s": 13.0
+    }
+  },
+  "formal_training_started": false,
+  "trained_policy_comparison": "pending",
+  "independent_regeneration": {
+    "new_motion_payloads": 16,
+    "new_adjacent_sidecars": 16,
+    "comparison": "byte-identical",
+    "config_sha256": "bceca646fb1f50858adbf60f6e315bda1f0b363bd65365027b92ae10cef972e5"
+  }
+}
