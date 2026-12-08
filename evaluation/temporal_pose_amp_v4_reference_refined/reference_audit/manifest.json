@@ -1,0 +1,525 @@
+{
+  "parent_manifest_sha256": "1bc58185b9a47aab2076d3f7f169d287a425fc5b070a7584aba0e5d13c7f35b6",
+  "config_sha256": "bceca646fb1f50858adbf60f6e315bda1f0b363bd65365027b92ae10cef972e5",
+  "urdf_sha256": "427c3b69c2f3f3bfb16e1bfdecd564326a505642efba33198c8d33db44ac974e",
+  "mapping_sha256": "0e09bd4a124e1e00e92b742ff9954405bd7ff0c17ab42bc91072248bd6e72da7",
+  "template_sha256": "b313bb24812b184eee8a83b91d338e9c22e5792f560e217e19965f6b0908e97f",
+  "bank_sha256": "64c2bf64488f72e42a01ef5a2e30af2b8489d901eec919d2bed41d06656a3096",
+  "bank": "windows.npz",
+  "joint_partner": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    12,
+    13,
+    14,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "joint_sign": [
+    1.0,
+    -1.0,
+    -1.0,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    -1.0,
+    1.0,
+    1.0,
+    -1.0,
+    -1.0,
+    -1.0,
+    1.0,
+    1.0,
+    -1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0
+  ],
+  "reflection": [
+    [
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      -1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "pools": [
+    "STATIC_LOW",
+    "STATIC_MID",
+    "STATIC_HIGH",
+    "FORWARD",
+    "SLOW_FORWARD",
+    "BACKWARD",
+    "LEFT_TURN",
+    "RIGHT_TURN"
+  ],
+  "conditions": {
+    "manifest": "../../../evaluation/temporal_pose_amp_v4_reference_refined/reference_audit/manifest.json",
+    "behaviors": [
+      "STATIC",
+      "FORWARD",
+      "SLOW_FORWARD",
+      "BACKWARD",
+      "LEFT_TURN",
+      "RIGHT_TURN"
+    ],
+    "heights": [
+      "LOW",
+      "MID",
+      "HIGH"
+    ],
+    "height_edges": [
+      0.6857728600502014,
+      0.7107728600502013,
+      0.7607728600502014,
+      0.7857728600502014
+    ],
+    "command_tolerance": 1e-06,
+    "forward_boundary": 0.4,
+    "expert": {
+      "context_s": 1.5,
+      "static_speed": 0.055,
+      "min_speed": 0.1,
+      "straight_yaw_max": 0.09,
+      "turn_yaw_min": 0.1,
+      "lateral_max": 0.18
+    },
+    "refinement": {
+      "min_context_s": 0.95,
+      "straight_course_max": 0.16,
+      "turn_course_min": 0.075,
+      "course_to_yaw_ratio": [
+        0.35,
+        2.8
+      ],
+      "min_turn_run_s": 0.3,
+      "max_turn_vx": 1.0,
+      "turn_band_edges": [
+        0.1,
+        0.25,
+        0.5,
+        0.7
+      ],
+      "turn_mass": [
+        0.25,
+        0.35,
+        0.3,
+        0.1
+      ],
+      "static_phase_mass": [
+        0.1,
+        0.3,
+        0.3,
+        0.3
+      ],
+      "changing_height_speed_m_s": 0.007,
+      "min_height_excursion_m": 0.0035,
+      "repeated_joint_excursion_rad": 0.0005,
+      "source_saturation_s": 0.55,
+      "turn_target_supported_families": 1.5,
+      "slow_line_rms_m": 0.018,
+      "tier_weights": [
+        0.0,
+        0.35,
+        0.7,
+        1.0
+      ],
+      "hard": {
+        "gap_max_m": 0.025,
+        "gap_p95_m": 0.015,
+        "overlap_max_m": 0.012,
+        "overlap_p95_m": 0.006,
+        "joint_excess_rad": 0.02,
+        "joint_speed_ratio": 1.25,
+        "body_box_penetration_m": 0.01,
+        "self_penetration_m": 0.025,
+        "ground_penetration_m": 0.045,
+        "body_ground_penetration_m": 0.01,
+        "box_ground_penetration_m": 0.005,
+        "median_grasp_score": 0.1
+      },
+      "good": {
+        "hand_gap_m": 0.01,
+        "hand_overlap_m": 0.005,
+        "bad_frame_fraction": 0.17,
+        "median_grasp_score": 0.35,
+        "sole_depth_m": 0.012,
+        "slip_m_s": 0.35
+      },
+      "high": {
+        "sole_depth_m": 0.005,
+        "slip_m_s": 0.15
+      }
+    }
+  },
+  "sources": [
+    {
+      "file": "carryWith/carrywith1.pt",
+      "weight": 5,
+      "source_kind": "legacy",
+      "sha256": "da7e7cb38bcc2324a9d6aeac347dfb94d567f624a4d0c8cb86f22c860bffafb9",
+      "frames": 256,
+      "windows": 245
+    },
+    {
+      "file": "carryWith/carrywith2.pt",
+      "weight": 2,
+      "source_kind": "legacy",
+      "sha256": "a35d464857092be005533adbfbe5b4e77ae637f8616210ddeb342f7fdd886ff0",
+      "frames": 194,
+      "windows": 183
+    },
+    {
+      "file": "carryWith/carrywith3.pt",
+      "weight": 5,
+      "source_kind": "legacy",
+      "sha256": "1f0868733cee5eafeb85f72fd2975c521f8d6d085f7961541c1f55f505c55d29",
+      "frames": 323,
+      "windows": 312
+    },
+    {
+      "file": "carry_reference_round1/r1_loco_B12_grasp.pt",
+      "weight": 10,
+      "source_kind": "generated",
+      "sha256": "89916b0673bc0c99bedc71fad41a1e7120da6010acf075936462f33eee0d81b4",
+      "metadata_file": "carry_reference_round1/r1_loco_B12_grasp.json",
+      "metadata_sha256": "1da34f9af7fb75f70793a2716a76a81fdc0bae5eae7ed684deab0a83d8be3e1e",
+      "frames": 263,
+      "windows": 252
+    },
+    {
+      "file": "carry_reference_round1/r1_loco_B1_grasp.pt",
+      "weight": 3.75,
+      "source_kind": "generated",
+      "sha256": "3c5796be4bf15e0522a4c3fc78dda2a255fd9c8559f2c995aa97e71388d53bd7",
+      "metadata_file": "carry_reference_round1/r1_loco_B1_grasp.json",
+      "metadata_sha256": "8fc782fc334cd0396a092e9c4014f1e6c75f0bc77506308ecb18ffca0d8111cf",
+      "frames": 318,
+      "windows": 307
+    },
+    {
+      "file": "carry_reference_round1/r1_loco_B2_grasp.pt",
+      "weight": 3.75,
+      "source_kind": "generated",
+      "sha256": "dbb898421c6ea23478ac364690cc3da7d9d0ff5cb62cfef25afe9a6187cccad2",
+      "metadata_file": "carry_reference_round1/r1_loco_B2_grasp.json",
+      "metadata_sha256": "19bc4f0b2c1e6c3dd3e9bde8f299e329d1f248fa97bee8fb7ccc950dcc823f11",
+      "frames": 288,
+      "windows": 277
+    },
+    {
+      "file": "carry_reference_round1/r1_loco_B3_grasp.pt",
+      "weight": 7.5,
+      "source_kind": "generated",
+      "sha256": "191a29bf7fb10ceccc3bec1cc962642ca982f0feec7b149c002d901a644141b6",
+      "metadata_file": "carry_reference_round1/r1_loco_B3_grasp.json",
+      "metadata_sha256": "5a9ff2e1e81b359e2acc89e54105a2daa91da09c4f8d5d1928092773cf7b54b3",
+      "frames": 456,
+      "windows": 445
+    },
+    {
+      "file": "carry_reference_round1/r1_loco_B9_grasp_repaired.pt",
+      "weight": 5,
+      "source_kind": "generated",
+      "sha256": "2ba7163b77c1267b1fac523b0524ab697231713a1cc3b8c72d6c0b749b6f15ca",
+      "metadata_file": "carry_reference_round1/r1_loco_B9_grasp_repaired.json",
+      "metadata_sha256": "ba5ea6b9114befdf2073446eff2bf720430211db688a0500b034036099b4cb76",
+      "frames": 214,
+      "windows": 203
+    },
+    {
+      "file": "carry_reference_round1/r1_omni_backward_1_reviewed.pt",
+      "weight": 20,
+      "source_kind": "generated",
+      "sha256": "5194ab8d60a13ebc0267d1af8ae0861705d31098ca1aaab45d51b627d7517469",
+      "metadata_file": "carry_reference_round1/r1_omni_backward_1_reviewed.json",
+      "metadata_sha256": "4915930b9dae623937f9897569b5d48cf878a0fbc9ab6127b9a822cda6c1b219",
+      "frames": 119,
+      "windows": 108
+    },
+    {
+      "file": "carry_reference_round1/r1_omni_slow_walk_1_reviewed.pt",
+      "weight": 8,
+      "source_kind": "generated",
+      "sha256": "4d7dbcb20b50465bad016b7f8cdb15e998c6ee5a85f7b6fbf7894371228eed69",
+      "metadata_file": "carry_reference_round1/r1_omni_slow_walk_1_reviewed.json",
+      "metadata_sha256": "7c0cd0e3498b73faf86d42b0c911400ac4bc1db8db5dc8a6cfb89624a56c6e14",
+      "frames": 221,
+      "windows": 210
+    },
+    {
+      "file": "carry_reference_v4/v4_backward_grasp.pt",
+      "source_kind": "generated",
+      "weight": 2,
+      "sha256": "3e018f359db1bbebfd69f2eab7d7412bf2397ae2f1cf80a6b3dfac4d203979c9",
+      "metadata_file": "carry_reference_v4/v4_backward_grasp.json",
+      "metadata_sha256": "3160f3b0ef0d4f0c022e56744114031b6fbf9e5750a775cb6a17bf8e86ea2f35",
+      "frames": 194,
+      "windows": 183
+    },
+    {
+      "file": "carry_reference_v4_refined/rf_turn_B13.pt",
+      "weight": 1,
+      "source_kind": "generated",
+      "sha256": "59edc47fb164715fa10cc4938b28a1ff464415100b4b069b91302331a5fa643a",
+      "metadata_file": "carry_reference_v4_refined/rf_turn_B13.json",
+      "metadata_sha256": "2e3af8d5df5c026d8ec9c71f004f104a29804851f2e01caf3dc446c77f1ea79f",
+      "frames": 135,
+      "windows": 124
+    },
+    {
+      "file": "carry_reference_v4_refined/rf_turn_S0_normal.pt",
+      "weight": 1,
+      "source_kind": "generated",
+      "sha256": "0f27531d48b00619be17a7f935a954db3835d7e44234ed0390f426ca8a4d3596",
+      "metadata_file": "carry_reference_v4_refined/rf_turn_S0_normal.json",
+      "metadata_sha256": "bd5d3e63922a8e27ef5f2d84548112889591c5f2a232f0b9e37f6e72b473ee19",
+      "frames": 219,
+      "windows": 208
+    },
+    {
+      "file": "carry_reference_v4_refined/rf_turn_S1_slow_gentle.pt",
+      "weight": 1,
+      "source_kind": "generated",
+      "sha256": "d0d9232cbf45545a8d459a855e52498306d8eaca45677544d827aefcb8c9657a",
+      "metadata_file": "carry_reference_v4_refined/rf_turn_S1_slow_gentle.json",
+      "metadata_sha256": "1391a50be5dd8fabe927d51c4ac4d1e79b14beb424b1ee08ba1ad4f2144f45f7",
+      "frames": 414,
+      "windows": 403
+    },
+    {
+      "file": "carry_reference_v4_refined/rf_turn_S1_slow_normal.pt",
+      "weight": 1,
+      "source_kind": "generated",
+      "sha256": "9be01a0f81b2879bc93271fba7a4430b14051eec5a4bc1d7a82b420e2017e2b0",
+      "metadata_file": "carry_reference_v4_refined/rf_turn_S1_slow_normal.json",
+      "metadata_sha256": "ea3da841b23ea1ef6d519e2539a4f339e6d751ff7381055a9acff4b7164e5aed",
+      "frames": 396,
+      "windows": 385
+    },
+    {
+      "file": "carry_reference_v4_refined/rf_turn_S5_slow_arc.pt",
+      "weight": 1,
+      "source_kind": "generated",
+      "sha256": "e64d8680cf27c17b08de78228904de8d65bbd2d12c817edcf174ffd4e1e01b73",
+      "metadata_file": "carry_reference_v4_refined/rf_turn_S5_slow_arc.json",
+      "metadata_sha256": "776bd1cd69aa4ca92927347c8f1d8ca801097b22f483dd37c07745f47e447414",
+      "frames": 780,
+      "windows": 769
+    },
+    {
+      "file": "carry_reference_v4_refined/rf_turn_S8_slow_gentle.pt",
+      "weight": 1,
+      "source_kind": "generated",
+      "sha256": "b5b1e8f247d53e279384e13256243677d5384a42e49a3fbb396c6fff2a4f99c9",
+      "metadata_file": "carry_reference_v4_refined/rf_turn_S8_slow_gentle.json",
+      "metadata_sha256": "f2a0b78087d85a4993a95bd5cf59550f5ec7504e29fdfdd836d169fb3ab8b77d",
+      "frames": 210,
+      "windows": 199
+    },
+    {
+      "file": "carry_reference_v4_refined/rf_turn_u4_slow.pt",
+      "weight": 1,
+      "source_kind": "generated",
+      "sha256": "61dc151b067fc6029919dbba2f4d1bb2397f8af0c849d85ae0c36320e2213cbb",
+      "metadata_file": "carry_reference_v4_refined/rf_turn_u4_slow.json",
+      "metadata_sha256": "c97f2708b19f4009b21affdd010f48e27a4d826ffe181ac6077382067b34fd02",
+      "frames": 237,
+      "windows": 226
+    },
+    {
+      "file": "hold_synthetic/hold_carrywith1.pt",
+      "weight": 3.75,
+      "source_kind": "legacy",
+      "sha256": "2ed7d1ea525f20bb3e63fffd595cf8b1aa85fd997fc25d6d08570885f6fbac81",
+      "frames": 121,
+      "windows": 110
+    },
+    {
+      "file": "hold_synthetic/hold_carrywith2.pt",
+      "weight": 3.75,
+      "source_kind": "legacy",
+      "sha256": "2ade5a3f210d64fe19200b9b8a2720661ed790db0860f45c9b2644d10f021536",
+      "frames": 121,
+      "windows": 110
+    },
+    {
+      "file": "hold_synthetic/hold_pickup2.pt",
+      "weight": 3.75,
+      "source_kind": "legacy",
+      "sha256": "8c4ca5989056d4d0587e687e4e157569da2d120c24b3c4dce08a2e129384dcdf",
+      "frames": 121,
+      "windows": 110
+    },
+    {
+      "file": "hold_synthetic/hold_pickup3.pt",
+      "weight": 3.75,
+      "source_kind": "legacy",
+      "sha256": "092020cef3d7a496a3235ced00ca7a169c0ef56f4edd508bf371bac3ad0af5d1",
+      "frames": 121,
+      "windows": 110
+    },
+    {
+      "file": "carry_reference_round1/r1_height_cycle.pt",
+      "weight": 5,
+      "source_kind": "generated",
+      "sha256": "66635702fe2c135f80895559297ada456ab0474b660306e4d6e83af0d4957e8a",
+      "metadata_file": "carry_reference_round1/r1_height_cycle.json",
+      "metadata_sha256": "6c2d68b2ff2e1ab80e73dd98e3ae083089464db4f254ef54bd297e367ff73d24",
+      "frames": 631,
+      "windows": 620
+    },
+    {
+      "file": "carry_reference_round1/r1_hold_low.pt",
+      "weight": 5,
+      "source_kind": "generated",
+      "sha256": "1cf2db275bde07bb14b8aa12d83244e2fd64a2db93c0f3cc7c22085d171b84d0",
+      "metadata_file": "carry_reference_round1/r1_hold_low.json",
+      "metadata_sha256": "8cc9590a093d4aa3614a5a3ef56f9203eb5ea654b617c10d126d49d84ff156fb",
+      "frames": 121,
+      "windows": 110
+    },
+    {
+      "file": "carry_reference_round1/r1_hold_mid.pt",
+      "weight": 5,
+      "source_kind": "generated",
+      "sha256": "17232bda17b628771e9e06a91f2300f29c382ed19b8c59d3dc45cc876fa59e4c",
+      "metadata_file": "carry_reference_round1/r1_hold_mid.json",
+      "metadata_sha256": "fc67630dbd43ea8817230939294c95c3fa6873f75776438bddc59f7c853b3fcf",
+      "frames": 121,
+      "windows": 110
+    },
+    {
+      "file": "carry_reference_v4_refined/ref_hold_carrywith1_grasp.pt",
+      "weight": 1,
+      "source_kind": "generated",
+      "sha256": "58ebb717d3310d7e6ae663bfeadf9d64dd1d29683db088acb21f8a6e67ce2b3a",
+      "metadata_file": "carry_reference_v4_refined/ref_hold_carrywith1_grasp.json",
+      "metadata_sha256": "16a50090721f1d97e6bab0790b8bc58e2193e1e3929042e0856ef62d5350b22d",
+      "frames": 121,
+      "windows": 110
+    },
+    {
+      "file": "carry_reference_v4_refined/ref_hold_carrywith2_grasp.pt",
+      "weight": 1,
+      "source_kind": "generated",
+      "sha256": "a977ed45c1b11597c6681790d52e77c52067842948a2fce44264da61f410c298",
+      "metadata_file": "carry_reference_v4_refined/ref_hold_carrywith2_grasp.json",
+      "metadata_sha256": "d37340982dd5bb02c5692a5b5faab1ec5764ffa569c52174568726da530fb9f0",
+      "frames": 121,
+      "windows": 110
+    },
+    {
+      "file": "carry_reference_v4_refined/rf_height_hold_lower.pt",
+      "weight": 1,
+      "source_kind": "generated",
+      "sha256": "f60dbbb153e3ce4b1663f5318150f1c49748013d76c0729881c1314ad59b6d2a",
+      "metadata_file": "carry_reference_v4_refined/rf_height_hold_lower.json",
+      "metadata_sha256": "9a48da9be786629eb0901124545133601b2808185e6a2b23d0262863bcc563d7",
+      "frames": 239,
+      "windows": 228
+    },
+    {
+      "file": "carry_reference_v4_refined/rf_height_hold_raise.pt",
+      "weight": 1,
+      "source_kind": "generated",
+      "sha256": "55ba3dc02d3600d0d1f16435644dcc2413ca9d567bf7353cb56073c4b5ae7574",
+      "metadata_file": "carry_reference_v4_refined/rf_height_hold_raise.json",
+      "metadata_sha256": "3bb83a10109095e632c4a93a11a91973cd2fc277421547a6ec55c08a9646aef7",
+      "frames": 233,
+      "windows": 222
+    },
+    {
+      "file": "carry_reference_v4_refined/rf_static_historical.pt",
+      "weight": 1,
+      "source_kind": "generated",
+      "sha256": "e75a4a017f5715dd590a1ea6c1b1290cfacc5468eac10c08a1aff4d2f8cfa3b6",
+      "metadata_file": "carry_reference_v4_refined/rf_static_historical.json",
+      "metadata_sha256": "91304dd7605ba9fc424f75643b8fe447f0867ef8144fd44a35fdaf7c4ab0ab3e",
+      "frames": 83,
+      "windows": 72
+    },
+    {
+      "file": "carry_reference_v4_refined/rf_static_teacher.pt",
+      "weight": 1,
+      "source_kind": "generated",
+      "sha256": "b947c3b0045c72490bd1ce0598d2ec48fb2387c40437e977ce29812fd1f08400",
+      "metadata_file": "carry_reference_v4_refined/rf_static_teacher.json",
+      "metadata_sha256": "e01db88f290bb2453221c73c783395c3429e8adfbf2ed0e98b6dddedaa1a894e",
+      "frames": 83,
+      "windows": 72
+    },
+    {
+      "file": "carry_reference_v4_refined/rf_static_v3_1.pt",
+      "weight": 1,
+      "source_kind": "generated",
+      "sha256": "afcc8766220226e4170d55af06411c281a553fa45d0662700a2b43f885ba398d",
+      "metadata_file": "carry_reference_v4_refined/rf_static_v3_1.json",
+      "metadata_sha256": "fb0863bc72a0fecdf61a76e36109feec1dad65b280eeb2bc0f523cfcdb7b6817",
+      "frames": 107,
+      "windows": 96
+    },
+    {
+      "file": "carry_reference_v4_refined/rf_static_v3_6.pt",
+      "weight": 1,
+      "source_kind": "generated",
+      "sha256": "7b02b3d72d73299fbcb52a19c513959c20fae33dba58a7822d9c5bcc6bef2e98",
+      "metadata_file": "carry_reference_v4_refined/rf_static_v3_6.json",
+      "metadata_sha256": "4f1e9db269bde43cc73589666e23dc4bf68f8a294d25b42060fc53a22ce1f2e5",
+      "frames": 107,
+      "windows": 96
+    },
+    {
+      "file": "carry_reference_v4_refined/rf_static_v3_low.pt",
+      "weight": 1,
+      "source_kind": "generated",
+      "sha256": "8955691e87bbb43396be3ebfed0cbd49f1215637a538403c33ea7220679dc533",
+      "metadata_file": "carry_reference_v4_refined/rf_static_v3_low.json",
+      "metadata_sha256": "eeade7addec7bfe551f9045c62671f749d01885e79f8c0f8ca0d54790290f289",
+      "frames": 119,
+      "windows": 108
+    }
+  ]
+}

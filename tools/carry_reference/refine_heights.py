@@ -332,7 +332,9 @@ def squat(path, label, a, b, data):
         boxes.append(bx)
     if max(feet_errors) > 0.001 or min(margins) < 0.008 or max(rot_errors) > 0.004:
         raise ValueError(f"Height IK residual {max(feet_errors)} {max(rot_errors)} {min(margins)}")
-    hold_meta = json.loads(str(data["metadata"]))
+    # The cross-frame numerical test is published once per take in
+    # hold_frame_evidence.json. The sidecar records the source schema and identity.
+    hold_meta = {k: v for k, v in json.loads(str(data["metadata"])).items() if k != "frame_check"}
     m = dict(
         source="data/g1/teleop/" + path.name,
         source_frames=[a, b],

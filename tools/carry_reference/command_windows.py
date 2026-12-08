@@ -106,10 +106,14 @@ def stats(x):
     )
 
 
-def geometry(data, robot, region):
+def geometry(data, robot, region, refined=False):
     p, q, j, b, bq = (data[k] for k in ("p", "q", "j", "b", "bq"))
     endpoints, palms, feet, sole, gaps, slip, support = [], [], [], [], [], [], []
     prev = None
+    additional = {
+        k: []
+        for k in ("frame_slip", "body_box_depth", "self_depth", "body_ground_depth", "box_bottom", "support")
+    }
     for pos, quat, joints, box_pos, box_quat in zip(p, q, j, b, bq):
         robot.set(pos, quat, joints, transform(box_pos, box_quat))
         ends = [robot.pose(n) for n in ENDPOINTS]
@@ -118,12 +122,30 @@ def geometry(data, robot, region):
         clouds = [robot.points(gs[0]) for gs in robot.foot_geoms]
         feet.append([robot.pose(s + "_ankle_roll_link")[:3, 3] for s in ("left", "right")])
         sole.append([c[:, 2].min() for c in clouds])
+        start_slip = len(slip)
         if prev is not None:
             for old, new in zip(prev, clouds):
                 near = (old[:, 2] < 0.015) & (new[:, 2] < 0.015)
                 if near.any():
                     slip.append(np.median(np.linalg.norm((new - old)[near, :2], axis=1)) * FPS)
         prev = clouds
+        if refined:
+            additional["frame_slip"].append(max(slip[start_slip:], default=0.0))
+            body_box, body_self, body_ground = 0.0, 0.0, 0.0
+            for c in robot.data.contact:
+                geoms = {int(c.geom1), int(c.geom2)}
+                if robot.box_geom in geoms and not geoms.intersection(robot.hand_geoms):
+                    body_box = max(body_box, -float(c.dist))
+                elif 0 not in geoms and robot.box_geom not in geoms:
+                    body_self = max(body_self, -float(c.dist))
+                elif 0 in geoms and not any(geoms.intersection(foot) for foot in robot.foot_geoms):
+                    body_ground = max(body_ground, -float(c.dist))
+            additional["body_box_depth"].append(body_box)
+            additional["self_depth"].append(body_self)
+            additional["body_ground_depth"].append(body_ground)
+            additional["box_bottom"].append(
+                box_pos[2] - abs(R.from_quat(box_quat).as_matrix()[2]) @ robot.box_size / 2
+            )
         gap = []
         for geom in robot.hand_geoms:
             local = (robot.points(geom) - box_pos) @ R.from_quat(box_quat).as_matrix()
@@ -139,6 +161,7 @@ def geometry(data, robot, region):
         gaps.append(gap)
         points = np.concatenate(clouds)
         points = points[points[:, 2] < 0.004, :2]
+        before_support = len(support)
         if len(points) >= 3:
             try:
                 eq = ConvexHull(points).equations
@@ -147,6 +170,8 @@ def geometry(data, robot, region):
                 support.append((eq[:, :2] @ com + eq[:, 2]).max())
             except QhullError:
                 pass
+        if refined:
+            additional["support"].append(support[-1] if len(support) > before_support else np.nan)
     ends, palms, feet, sole, gaps = map(np.asarray, (endpoints, palms, feet, sole, gaps))
     rot = R.from_quat(q)
     inv = rot.inv().as_matrix()
@@ -182,6 +207,9 @@ def geometry(data, robot, region):
     speed_excess = (abs(data["jv"]) - limits[:, 2]).max(1).clip(0)
     loc = (palms[:, :, :3] - b[:, None, :]) @ R.from_quat(bq).as_matrix()
     return dict(
+        **{k: np.asarray(v) for k, v in additional.items()},
+        speed_ratio=np.max(abs(data["jv"]) / limits[:, 2], axis=1),
+        wrong=wrong.numpy(),
         pose=pose,
         ends=ends,
         sole=sole,
@@ -320,11 +348,23 @@ def figures(path, pair, metrics, labels, rows):
 def build():
     cfg = yaml.safe_load(CONFIG.read_text())
     settings = cfg["v4"]
-    prior = yaml.safe_load(CONFIG.with_name("temporal_pose_amp_v3_decoupled_grasp.yaml").read_text())
+    refine = settings.get("refinement")
+    if refine:
+        import refine_pools
+    audit_parts = []
+    robots = {}
+    prior = yaml.safe_load((MAPPING.parent / "temporal_pose_amp_v3_decoupled_grasp.yaml").read_text())
     source_hash = {e["file"]: e["sha256"] for e in sum(cfg["motions"].values(), [])}
     for entry in sum(prior["motions"].values(), []):
         if source_hash.get(entry["file"]) != entry["sha256"]:
             raise ValueError("Historical reference differs from V3: " + entry["file"])
+    if refine:
+        base_cfg = yaml.safe_load((MAPPING.parent / (NAME + ".yaml")).read_text())
+        base_audit = (MAPPING.parent / base_cfg["v4"]["manifest"]).resolve().parent
+        historical_straight = refine_pools.baseline_straight_windows(base_audit)
+        for historical in sum(base_cfg["motions"].values(), []):
+            if source_hash.get(historical["file"]) != historical["sha256"]:
+                raise ValueError("Historical reference differs from V4: " + historical["file"])
     t = json.loads((REPORT / "grasp_template.json").read_text())
     robot = Robot(t["box_size_m"], t["box_mass_kg"])
     legacy_robot = Robot()  # Original HOLD probe uses the nominal .30 x .30 x .25 box.
@@ -338,12 +378,36 @@ def build():
         path = DATA / entry["file"]
         if sha(path) != entry["sha256"]:
             raise ValueError(str(path))
+        meta = (
+            json.loads(path.with_suffix(".json").read_text()) if entry["source_kind"] == "generated" else {}
+        )
         d = canonical(path)
+        if refine:
+            refine_pools.validate_pose(d)
+            if meta and (
+                meta["joint_names"] != list(NAMES)
+                or meta["fps"] != FPS
+                or sha(path.with_suffix(".json")) != entry["metadata_sha256"]
+            ):
+                raise ValueError(f"Unverified joint mapping, metadata identity or frame rate: {path}")
         pair = [d, mirror(d, other, sign)]
         probe_robot = legacy_robot if entry["source_kind"] == "legacy" else robot
-        metrics = [geometry(v, probe_robot, region) for v in pair]
+        if refine and "box_size_m" in meta:
+            key = (tuple(meta["box_size_m"]), meta["box_mass_kg"])
+            if key not in robots:
+                robots[key] = Robot(*key)
+            probe_robot = robots[key]
+        metrics = [geometry(v, probe_robot, region, refined=bool(refine)) for v in pair]
         errors = compare(*pair, mirror(pair[1], other, sign), *metrics)
-        labels, values = zip(*(classify(v, g, settings) for v, g in zip(pair, metrics)))
+        if refine:
+            labels, values, courses, stride_hz = zip(
+                *(
+                    refine_pools.classify(v, g, settings, heading_stats(v["p"], v["q"])[1])
+                    for v, g in zip(pair, metrics)
+                )
+            )
+        else:
+            labels, values = zip(*(classify(v, g, settings) for v, g in zip(pair, metrics)))
         np.testing.assert_array_equal(np.choose(labels[0] + 1, [-1, 0, 1, 2, 3, 4, 5, 7, 6]), labels[1])
         # Pair acceptance. A joint-limit failure or loss of calibrated grasp in
         # either partner excludes that window from both sampling distributions.
@@ -358,22 +422,57 @@ def build():
             ]
         )
         bad_window = np.lib.stride_tricks.sliding_window_view(bad, 12).any(1)
+        if refine and entry["file"] in historical_straight:
+            for side, (lab, row, course) in enumerate(zip(labels, values, courses)):
+                prior_label = historical_straight[entry["file"]][side]
+                _, prior_motion = classify(pair[side], metrics[side], base_cfg["v4"])
+                refine_pools.keep_straight_support(
+                    lab, row, course, prior_label, prior_motion, settings, pair[side]["p"]
+                )
+            np.testing.assert_array_equal(np.choose(labels[0] + 1, [-1, 0, 1, 2, 3, 4, 5, 7, 6]), labels[1])
         kinematic_counts = np.bincount(labels[0] + 1, minlength=9).tolist()
+        screening = {}
+        if refine:
+            tier, strict, reasons = refine_pools.pair_quality(metrics, refine)
+            np.testing.assert_array_equal(strict, ~bad_window)
+            allow = [POOLS.index(k) for k in entry.get("eligible_pools", POOLS)]
+            scoped = [np.isin(lab, allow) for lab in labels]
+            if not np.array_equal(scoped[0], scoped[1]):
+                raise ValueError("Source scope must preserve reflected eligibility")
+            classified = labels[0] >= 0
+            screening = dict(
+                classified=int(classified.sum()),
+                in_scope=int(scoped[0].sum()),
+                strict_geometry_classified=int((classified & strict).sum()),
+                strict_geometry_in_scope=int((scoped[0] & strict).sum()),
+                refined_in_scope=int((scoped[0] & (tier > 0)).sum()),
+                hard_rejected_any_motion=int((tier == 0).sum()),
+                eligible_by_tier={
+                    name: int((scoped[0] & (tier == j)).sum())
+                    for j, name in enumerate(refine_pools.TIERS)
+                    if j
+                },
+                hard_rejection_reasons={k: int(v.sum()) for k, v in reasons.items()},
+                stride_hz=stride_hz[0],
+                **refine_pools.provenance(entry, meta),
+            )
+            bad_window = (tier == 0) | ~scoped[0]
         for label in labels:
             label[bad_window] = -1
-        figures(path, pair, metrics, labels, values)
+        if not refine:
+            figures(path, pair, metrics, labels, values)
+        elif path.parent.name == "carry_reference_v4_refined":
+            refine_pools.plot_timeline(DEST, path.stem, pair, metrics, labels, values, courses, tier)
         original = load(path)
-        meta = (
-            json.loads(path.with_suffix(".json").read_text()) if entry["source_kind"] == "generated" else {}
-        )
         sources.append(
             dict(
                 **entry,
+                **({"screening": screening, **refine_pools.provenance(entry, meta)} if refine else {}),
                 geometry_box_size_m=probe_robot.box_size.tolist(),
                 box_size_source=(
                     "historical nominal probe assumption"
                     if entry["source_kind"] == "legacy"
-                    else "measured template"
+                    else ("source metadata" if refine and "box_size_m" in meta else "measured template")
                 ),
                 original_capture_fps=meta.get("source_fps"),
                 frames=len(d["p"]),
@@ -381,7 +480,7 @@ def build():
                 duration_s=(len(d["p"]) - 1) / FPS,
                 windows=len(labels[0]),
                 before_grasp_filter_counts=kinematic_counts,
-                geometry_excluded=int(bad_window.sum()),
+                geometry_excluded=int((tier == 0).sum() if refine else bad_window.sum()),
                 mirror_errors=errors,
                 stored_minus_fk_amp_height=stats(original["base_height"] - metrics[0]["pose"][:, 0]),
                 stored_minus_fk_endpoint_m=stats(
@@ -399,6 +498,11 @@ def build():
                 zip(np.full_like(starts, source), np.full_like(starts, mirrored), starts + offset, lab)
             )
             rows.extend(row)
+            if refine:
+                phase = refine_pools.height_phases(pair[mirrored]["p"][:, 2], g["pose"], refine)
+                details = refine_pools.window_telemetry(g, tier, strict, phase, courses[mirrored])
+                audit_parts.append(details)
+                screening["box_mass_kg"] = float(probe_robot.model.body("reference_box").mass[0])
             frames.append(g["pose"])
             prefix = path.stem + ("_mirror" if mirrored else "_original")
             velocity_stats, measured = heading_stats(pair[mirrored]["p"], pair[mirrored]["q"])
@@ -415,13 +519,16 @@ def build():
                     g["gap"],
                 )
             ).astype("float32")
-            trajectories[prefix + "_windows"] = np.column_stack((lab, row)).astype("float32")
+            window_columns = (lab, row, details) if refine else (lab, row)
+            trajectories[prefix + "_windows"] = np.column_stack(window_columns).astype("float32")
             clips.append((source, mirrored, offset, len(g["pose"])))
             offset += len(g["pose"])
         print(path.name, np.bincount(labels[0] + 1, minlength=9), flush=True)
     index = np.asarray(indices, dtype=np.int32)
     values = np.array(rows)
     pools = {}
+    if refine:
+        audit_values = np.concatenate(audit_parts)
     weights = np.zeros(len(index))
     fig, axes = plt.subplots(2, 4, figsize=(13, 6), constrained_layout=True)
     for pool, name in enumerate(POOLS):
@@ -432,7 +539,12 @@ def build():
         # A source's mass is proportional to its weight times its compatible
         # fraction, divided by two for each partner. Normalize inside each pool.
         mass = np.array([sources[i]["weight"] / (2 * sources[i]["windows"]) for i in src])
-        if pool in (6, 7):
+        if refine:
+            obs = audit_values[mask]
+            mass = refine_pools.pool_mass(
+                pool, index[mask], values[mask], sources, obs[:, 0].astype(int), obs[:, 2].astype(int), refine
+            )
+        elif pool in (6, 7):
             # Equal original/mirror mass inside either turn pool, preserving
             # identical probabilities for sign-reflected rows across the pair.
             for side in (0, 1):
@@ -440,7 +552,12 @@ def build():
                 if not side_mask.any():
                     raise ValueError("Turn pool needs both physical directions: " + name)
                 mass[side_mask] *= 0.5 / mass[side_mask].sum()
-        weights[mask] = mass / mass.sum()
+        if refine and pool == 7:
+            # A matched right window inherits the exact binary probability of its
+            # opposite left window, even if summing CDF masses in a different order.
+            weights[mask] = refine_pools.reflected_mass(index, weights, clips)
+        else:
+            weights[mask] = mass / mass.sum()
         v = values[mask]
         weighted_means = np.average(v, axis=0, weights=weights[mask])
         duration = 0.0
@@ -451,7 +568,9 @@ def build():
                     duration += (SPAN + np.minimum(np.diff(coord), SPAN).sum()) / FPS
         pools[name] = dict(
             covered_clip_time_s=float(duration),
-            sampling_weighted_means=dict(zip(("vx", "vy", "yaw", "pelvis_height", "soft_grasp"), weighted_means)),
+            sampling_weighted_means=dict(
+                zip(("vx", "vy", "yaw", "pelvis_height", "soft_grasp"), weighted_means)
+            ),
             windows=int(mask.sum()),
             original_windows=int((mirror_id == 0).sum()),
             mirrored_windows=int(mirror_id.sum()),
@@ -525,6 +644,20 @@ def build():
         ax.legend(fontsize=7)
     fig.savefig(DEST / "symmetry.png", dpi=110)
     plt.close(fig)
+    if refine:
+        refine_pools.report_comparison(
+            DEST,
+            ROOT / "evaluation" / NAME / "reference_audit",
+            POOLS,
+            pools,
+            sources,
+            np.asarray(clips),
+            index,
+            values,
+            weights,
+            audit_values,
+            refine,
+        )
     bank = DEST / "windows.npz"
     np.savez_compressed(
         bank, frames=np.concatenate(frames), index=index, probability=weights, clips=np.array(clips)
@@ -551,7 +684,8 @@ def build():
                 "left_hand_gap",
                 "right_hand_gap",
             ],
-            window_columns=["pool", "vx", "vy", "yaw_rate", "pelvis_z", "soft_grasp"],
+            window_columns=["pool", "vx", "vy", "yaw_rate", "pelvis_z", "soft_grasp"]
+            + (refine_pools.TELEMETRY if refine else []),
             scheduler_target_mass=dict(
                 hold=0.15, height=0.15, forward=0.15, slow=0.10, backward=0.20, left=0.125, right=0.125
             ),
@@ -563,6 +697,7 @@ def build():
     write_json(
         DEST / "manifest.json",
         dict(
+            **({"parent_manifest_sha256": sha(base_audit / "manifest.json")} if refine else {}),
             config_sha256=sha(CONFIG),
             urdf_sha256=sha(URDF),
             mapping_sha256=sha(MAPPING),
@@ -600,12 +735,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     from pathlib import Path
 
-    parser.add_argument("--output-dir", type=Path, default=DEST)
+    parser.add_argument("--config", type=Path, default=CONFIG)
+    parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--replay", metavar="SOURCE_BASENAME")
     parser.add_argument("--video-dir", default="/tmp/physhsi_v4_replay")
     args = parser.parse_args()
+    CONFIG = args.config.resolve()
+    manifest = yaml.safe_load(CONFIG.read_text())["v4"]["manifest"]
+    DEST = args.output_dir or (CONFIG.parent / manifest).resolve().parent
     if not args.replay:
-        DEST = args.output_dir
         build()
     else:
         from visualize import render
@@ -629,4 +767,10 @@ if __name__ == "__main__":
                 write_json(target.with_suffix(".json"), dict(kinematics="FK", physics="unvalidated"))
                 if path.parent.name in ("hold_synthetic", "carryWith"):
                     template = dict(template, box_size_m=[0.3, 0.3, 0.25], box_mass_kg=1.125)
+                elif path.with_suffix(".json").is_file():
+                    meta = json.loads(path.with_suffix(".json").read_text())
+                    if "box_size_m" in meta:
+                        template = dict(
+                            template, box_size_m=meta["box_size_m"], box_mass_kg=meta["box_mass_kg"]
+                        )
                 render(target, template, Path(args.video_dir))
