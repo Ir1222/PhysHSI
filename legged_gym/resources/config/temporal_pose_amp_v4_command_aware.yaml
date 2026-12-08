@@ -1,0 +1,175 @@
+schema_version: 2
+fps: 60
+dataset_root: ../dataset/dataset_carrybox
+description: Matched command pools. Source weights are normalized within each pool.
+motions:
+  carryWith:
+  - file: carryWith/carrywith1.pt
+    weight: 5
+    source_kind: legacy
+    sha256: da7e7cb38bcc2324a9d6aeac347dfb94d567f624a4d0c8cb86f22c860bffafb9
+    category: legacy_carrywith1
+    sampling_category: forward
+  - file: carryWith/carrywith2.pt
+    weight: 2
+    source_kind: legacy
+    sha256: a35d464857092be005533adbfbe5b4e77ae637f8616210ddeb342f7fdd886ff0
+    category: legacy_carrywith2
+    sampling_category: backward
+  - file: carryWith/carrywith3.pt
+    weight: 5
+    source_kind: legacy
+    sha256: 1f0868733cee5eafeb85f72fd2975c521f8d6d085f7961541c1f55f505c55d29
+    category: legacy_carrywith3
+    sampling_category: left
+  - file: carry_reference_round1/r1_loco_B12_grasp.pt
+    weight: 10
+    source_kind: generated
+    sha256: 89916b0673bc0c99bedc71fad41a1e7120da6010acf075936462f33eee0d81b4
+    metadata_file: carry_reference_round1/r1_loco_B12_grasp.json
+    metadata_sha256: 1da34f9af7fb75f70793a2716a76a81fdc0bae5eae7ed684deab0a83d8be3e1e
+    category: walk_turn_right
+    group: local
+    physics: not_run
+    sampling_category: right
+  - file: carry_reference_round1/r1_loco_B1_grasp.pt
+    weight: 3.75
+    source_kind: generated
+    sha256: 3c5796be4bf15e0522a4c3fc78dda2a255fd9c8559f2c995aa97e71388d53bd7
+    metadata_file: carry_reference_round1/r1_loco_B1_grasp.json
+    metadata_sha256: 8fc782fc334cd0396a092e9c4014f1e6c75f0bc77506308ecb18ffca0d8111cf
+    category: forward_start_stop
+    group: local
+    physics: not_run
+    sampling_category: forward
+  - file: carry_reference_round1/r1_loco_B2_grasp.pt
+    weight: 3.75
+    source_kind: generated
+    sha256: dbb898421c6ea23478ac364690cc3da7d9d0ff5cb62cfef25afe9a6187cccad2
+    metadata_file: carry_reference_round1/r1_loco_B2_grasp.json
+    metadata_sha256: 19bc4f0b2c1e6c3dd3e9bde8f299e329d1f248fa97bee8fb7ccc950dcc823f11
+    category: forward_start_stop
+    group: local
+    physics: not_run
+    sampling_category: forward
+  - file: carry_reference_round1/r1_loco_B3_grasp.pt
+    weight: 7.5
+    source_kind: generated
+    sha256: 191a29bf7fb10ceccc3bec1cc962642ca982f0feec7b149c002d901a644141b6
+    metadata_file: carry_reference_round1/r1_loco_B3_grasp.json
+    metadata_sha256: 5a9ff2e1e81b359e2acc89e54105a2daa91da09c4f8d5d1928092773cf7b54b3
+    category: forward_walk
+    group: local
+    physics: not_run
+    sampling_category: forward
+  - file: carry_reference_round1/r1_loco_B9_grasp_repaired.pt
+    weight: 5
+    source_kind: generated
+    sha256: 2ba7163b77c1267b1fac523b0524ab697231713a1cc3b8c72d6c0b749b6f15ca
+    metadata_file: carry_reference_round1/r1_loco_B9_grasp_repaired.json
+    metadata_sha256: ba5ea6b9114befdf2073446eff2bf720430211db688a0500b034036099b4cb76
+    category: walk_turn_left
+    group: local
+    physics: not_run
+    sampling_category: left
+  - file: carry_reference_round1/r1_omni_backward_1_reviewed.pt
+    weight: 20
+    source_kind: generated
+    sha256: 5194ab8d60a13ebc0267d1af8ae0861705d31098ca1aaab45d51b627d7517469
+    metadata_file: carry_reference_round1/r1_omni_backward_1_reviewed.json
+    metadata_sha256: 4915930b9dae623937f9897569b5d48cf878a0fbc9ab6127b9a822cda6c1b219
+    category: backward
+    group: omni
+    physics: not_run
+    sampling_category: backward
+  - file: carry_reference_round1/r1_omni_slow_walk_1_reviewed.pt
+    weight: 8
+    source_kind: generated
+    sha256: 4d7dbcb20b50465bad016b7f8cdb15e998c6ee5a85f7b6fbf7894371228eed69
+    metadata_file: carry_reference_round1/r1_omni_slow_walk_1_reviewed.json
+    metadata_sha256: 7c0cd0e3498b73faf86d42b0c911400ac4bc1db8db5dc8a6cfb89624a56c6e14
+    category: slow_walk
+    group: omni
+    physics: not_run
+    sampling_category: slow
+  - file: carry_reference_v4/v4_backward_grasp.pt
+    source_kind: generated
+    weight: 2
+    sha256: 3e018f359db1bbebfd69f2eab7d7412bf2397ae2f1cf80a6b3dfac4d203979c9
+    metadata_file: carry_reference_v4/v4_backward_grasp.json
+    metadata_sha256: 3160f3b0ef0d4f0c022e56744114031b6fbf9e5750a775cb6a17bf8e86ea2f35
+    category: backward
+    sampling_category: backward
+    physics: not_run
+  hold:
+  - file: hold_synthetic/hold_carrywith1.pt
+    weight: 3.75
+    source_kind: legacy
+    sha256: 2ed7d1ea525f20bb3e63fffd595cf8b1aa85fd997fc25d6d08570885f6fbac81
+    category: legacy_hold
+    sampling_category: legacy_hold
+  - file: hold_synthetic/hold_carrywith2.pt
+    weight: 3.75
+    source_kind: legacy
+    sha256: 2ade5a3f210d64fe19200b9b8a2720661ed790db0860f45c9b2644d10f021536
+    category: legacy_hold
+    sampling_category: legacy_hold
+  - file: hold_synthetic/hold_pickup2.pt
+    weight: 3.75
+    source_kind: legacy
+    sha256: 8c4ca5989056d4d0587e687e4e157569da2d120c24b3c4dce08a2e129384dcdf
+    category: legacy_hold
+    sampling_category: legacy_hold
+  - file: hold_synthetic/hold_pickup3.pt
+    weight: 3.75
+    source_kind: legacy
+    sha256: 092020cef3d7a496a3235ced00ca7a169c0ef56f4edd508bf371bac3ad0af5d1
+    category: legacy_hold
+    sampling_category: legacy_hold
+  - file: carry_reference_round1/r1_height_cycle.pt
+    weight: 5
+    source_kind: generated
+    sha256: 66635702fe2c135f80895559297ada456ab0474b660306e4d6e83af0d4957e8a
+    metadata_file: carry_reference_round1/r1_height_cycle.json
+    metadata_sha256: 6c2d68b2ff2e1ab80e73dd98e3ae083089464db4f254ef54bd297e367ff73d24
+    category: height_cycle
+    group: height
+    physics: not_run
+    sampling_category: height
+  - file: carry_reference_round1/r1_hold_low.pt
+    weight: 5
+    source_kind: generated
+    sha256: 1cf2db275bde07bb14b8aa12d83244e2fd64a2db93c0f3cc7c22085d171b84d0
+    metadata_file: carry_reference_round1/r1_hold_low.json
+    metadata_sha256: 8cc9590a093d4aa3614a5a3ef56f9203eb5ea654b617c10d126d49d84ff156fb
+    category: hold_low
+    group: height
+    physics: not_run
+    sampling_category: height
+  - file: carry_reference_round1/r1_hold_mid.pt
+    weight: 5
+    source_kind: generated
+    sha256: 17232bda17b628771e9e06a91f2300f29c382ed19b8c59d3dc45cc876fa59e4c
+    metadata_file: carry_reference_round1/r1_hold_mid.json
+    metadata_sha256: fc67630dbd43ea8817230939294c95c3fa6873f75776438bddc59f7c853b3fcf
+    category: hold_mid
+    group: height
+    physics: not_run
+    sampling_category: height
+reference_review:
+  file: evaluation/carry_reference_round1/omni_review_decisions.json
+  sha256: b5deb3a0119d0198a06be281bb361e5aaf4fcf1d9012d297cc65b349ada530b3
+v4:
+  manifest: ../../../evaluation/temporal_pose_amp_v4_command_aware/reference_audit/manifest.json
+  behaviors: [STATIC, FORWARD, SLOW_FORWARD, BACKWARD, LEFT_TURN, RIGHT_TURN]
+  heights: [LOW, MID, HIGH]
+  height_edges: [0.6857728600502014, 0.7107728600502014, 0.7607728600502014, 0.7857728600502014]
+  command_tolerance: 0.000001
+  forward_boundary: 0.4
+  expert:
+    context_s: 1.0
+    static_speed: 0.055
+    min_speed: 0.10
+    straight_yaw_max: 0.12
+    turn_yaw_min: 0.25
+    lateral_max: 0.18

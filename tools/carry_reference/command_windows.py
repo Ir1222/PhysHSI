@@ -1,0 +1,342 @@
+"""Build the content-addressed, clip-local V4 expert index from the released sources."""
+import argparse
+import json
+import xml.etree.ElementTree as ET
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import torch
+import yaml
+from scipy.spatial import ConvexHull, QhullError
+
+from common import (DATA, ENDPOINTS, FPS, MAPPING, NAMES, REPORT, ROOT, URDF, R, Robot,
+                    angular_velocity, derivative, heading_stats, load, sha, transform, write_json)
+from legged_gym.soft_grasp import SoftGraspRegion
+
+NAME = "temporal_pose_amp_v4_command_aware"
+CONFIG = MAPPING.parent / (NAME + ".yaml")
+DEST = ROOT / "evaluation" / NAME / "reference_audit"
+POOLS = ("STATIC_LOW", "STATIC_MID", "STATIC_HIGH", "FORWARD", "SLOW_FORWARD",
+         "BACKWARD", "LEFT_TURN", "RIGHT_TURN")
+S = np.diag([1., -1., 1.])
+SWAP = [1, 0, 3, 2, 4]
+SPAN = 9 * .02 * FPS
+
+
+def joint_mapping():
+    joints = {j.get("name"): j for j in ET.parse(URDF).findall("joint")}
+    axes = np.array([np.fromstring(joints[n].find("axis").get("xyz"), sep=" ") for n in NAMES])
+    other = [NAMES.index(n.replace("left_", "right_") if n.startswith("left_")
+                         else n.replace("right_", "left_")) for n in NAMES]
+    sign = np.sum((-axes[other] @ S) * axes, axis=1)
+    np.testing.assert_allclose(abs(sign), 1, atol=1e-8)
+    np.testing.assert_array_equal(np.array(other)[other], np.arange(29))
+    np.testing.assert_array_equal(sign * sign[other], 1)
+    return other, sign
+
+
+def canonical(path):
+    d = {k: np.asarray(v, dtype=np.float64) for k,v in load(path).items()}
+    p, q = d["base_position"], d["base_quat"]
+    heading = R.from_quat(q).as_euler("xyz")[:, 2]
+    return dict(p=p, q=q, j=d["joint_position"], jv=d["joint_velocity"],
+                b=p+d["box_pos_local"], bq=d.get("box_quat", R.from_euler("z", heading).as_quat()))
+
+
+def mirror(data, other, sign):
+    def rotation(q):
+        matrix = S @ R.from_quat(q).as_matrix() @ S
+        np.testing.assert_allclose(np.linalg.det(matrix), 1, atol=1e-6)
+        return R.from_matrix(matrix).as_quat()
+    return dict(p=data["p"] @ S, q=rotation(data["q"]), j=data["j"][:, other]*sign,
+                jv=data["jv"][:, other]*sign, b=data["b"] @ S, bq=rotation(data["bq"]))
+
+
+def stats(x):
+    x = np.asarray(x)
+    return dict(zip(("min", "p05", "median", "mean", "p95", "max"),
+                    map(float, [x.min(), *np.quantile(x, [.05, .5]), x.mean(),
+                                np.quantile(x, .95), x.max()])))
+
+
+def geometry(data, robot, region):
+    p,q,j,b,bq = (data[k] for k in ("p","q","j","b","bq"))
+    endpoints, palms, feet, sole, gaps, slip, support = [], [], [], [], [], [], []
+    prev = None
+    for pos, quat, joints, box_pos, box_quat in zip(p,q,j,b,bq):
+        robot.set(pos, quat, joints, transform(box_pos, box_quat))
+        ends = [robot.pose(n) for n in ENDPOINTS]
+        endpoints.append(np.array([e[:3,3] for e in ends])-pos)
+        palms.append([np.r_[e[:3,3], R.from_matrix(e[:3,:3]).as_quat()] for e in ends[:2]])
+        clouds = [robot.points(gs[0]) for gs in robot.foot_geoms]
+        feet.append([robot.pose(s+"_ankle_roll_link")[:3,3] for s in ("left","right")])
+        sole.append([c[:,2].min() for c in clouds])
+        if prev is not None:
+            for old,new in zip(prev,clouds):
+                near = (old[:,2]<.015) & (new[:,2]<.015)
+                if near.any():
+                    slip.append(np.median(np.linalg.norm((new-old)[near,:2],axis=1))*FPS)
+        prev = clouds
+        gap=[]
+        for geom in robot.hand_geoms:
+            local=(robot.points(geom)-box_pos) @ R.from_quat(box_quat).as_matrix()
+            face=np.sign(local[:,1].mean())
+            pt=local[np.argmin(face*local[:,1])]
+            separation=face*pt[1]-robot.box_size[1]/2
+            # An extremal vertex projecting inside the face attains the SAT
+            # lower bound. Use the full convex query for all other cases.
+            if separation>=0 and (abs(pt[[0,2]])<=robot.box_size[[0,2]]/2).all():
+                gap.append(separation)
+            else:
+                gap.append(robot.distance(geom)[0])
+        gaps.append(gap)
+        points = np.concatenate(clouds)
+        points = points[points[:,2]<.004,:2]
+        if len(points)>=3:
+            try:
+                eq = ConvexHull(points).equations
+                # World subtree includes the robot and the independent box.
+                com = robot.data.subtree_com[0,:2]
+                support.append((eq[:,:2]@com + eq[:,2]).max())
+            except QhullError:
+                pass
+    ends, palms, feet, sole, gaps = map(np.asarray, (endpoints, palms, feet, sole, gaps))
+    rot = R.from_quat(q)
+    inv = rot.inv().as_matrix()
+    yaw = np.unwrap(rot.as_euler("xyz")[:,2])
+    rotation = (R.from_euler("z",-yaw)*rot).as_matrix()
+    # Same 54 columns as V3. Recompute endpoints from the actual training URDF.
+    box_rel = np.einsum("nij,nj->ni", inv,b-p)
+    if np.any(np.linalg.norm(box_rel[:,:2],axis=-1)>.7):
+        raise ValueError("Distant box would require the inherited AMP distance mask")
+    height = -ends[:,2:4,2].min(1)
+    pose = np.column_stack((height,j,(ends @ inv.transpose(0,2,1)).reshape(len(p),15),
+                            box_rel,rotation[:,:,0],rotation[:,:,2])).astype("float32")
+    assert pose.shape == (len(p),54)
+    def tensor(x):
+        return torch.as_tensor(x,dtype=torch.float32)
+    box = tensor(np.c_[b,bq])
+    choice = region.handoff_half_turn(tensor(q[:1]),box[:1,3:]).expand(len(p))
+    score, errors, wrong = region.measure(tensor(palms),box,tensor(robot.box_size).expand(len(p),3),choice)
+    limits = robot.limits
+    violation = np.maximum(limits[:,0]-j,j-limits[:,1]).max(1).clip(0)
+    speed_excess = (abs(data["jv"])-limits[:,2]).max(1).clip(0)
+    loc = (palms[:,:,:3]-b[:,None,:]) @ R.from_quat(bq).as_matrix()
+    return dict(pose=pose,ends=ends,sole=sole,feet=feet,yaw=yaw,local_palms=loc,
+                gap=gaps,score=score.numpy(), violation=violation,speed_excess=speed_excess,
+                report=dict(amp_height=stats(height), pelvis_height=stats(p[:,2]),
+                    vertical_velocity=stats(derivative(p[:,2])), height_variation_m=float(np.ptp(p[:,2])),
+                    heading_change_rad=float(yaw[-1]-yaw[0]),
+                    upright_heading_derivative_minus_world_omega_z=stats(derivative(yaw)-angular_velocity(q)[:,2]),
+                    sole_clearance_lr=[stats(c) for c in sole.T], stance_slip=stats(slip) if slip else None,
+                    box_translation_pelvis_m=[stats(c) for c in box_rel.T],
+                    box_orientation_pelvis_rotvec_rad=[stats(c) for c in (rot.inv()*R.from_quat(bq)).as_rotvec().T],
+                    hand_mesh_signed_gap_lr=[stats(c) for c in gaps.T],soft_grasp=stats(score.numpy()),
+                    soft_region_error_lr=[stats(c) for c in errors.numpy().T],
+                    wrong_face_fraction_lr=wrong.float().mean(0).tolist(),
+                    joint_limit_excess_rad=stats(violation),joint_speed_excess_rad_s=stats(speed_excess),
+                    support_signed_outside_m=stats(support) if support else None))
+
+
+def classify(data, g, cfg):
+    p = data["p"]
+    _, velocity = heading_stats(p,data["q"])
+    start = np.arange(len(p)-int(np.ceil(SPAN)))
+    mid = start+SPAN/2
+    radius = cfg["expert"]["context_s"]*FPS/2
+    # Truncated symmetric context at boundaries. Fit a line to unwrapped heading
+    # to reduce periodic pelvis sway; require both half-context slopes for turns.
+    x = cfg["expert"]
+    labels, rows = [], []
+    for i,center in zip(start,mid):
+        a,b = max(0,int(np.ceil(center-radius))),min(len(p),int(center+radius)+1)
+        t = np.arange(a,b)/FPS
+        heading = g["yaw"][a:b]
+        slope = lambda tt, yy: np.dot(tt-tt.mean(), yy-yy.mean()) / np.sum((tt-tt.mean())**2)
+        rate = slope(t,heading)
+        half = len(t)//2
+        sub = [slope(t[:half],heading[:half]),slope(t[half:],heading[half:])]
+        vx,vy = velocity[a:b,:2].mean(0)
+        # Sustained turning must also bend the ground trajectory. Ordinary
+        # left/right pelvis sway while progressing along a line is ambiguous.
+        xy=p[a:b,:2]
+        v1=xy[half]-xy[0]
+        v2=xy[-1]-xy[half]
+        course_rate=np.arctan2(v1[0]*v2[1]-v1[1]*v2[0],np.dot(v1,v2)) / ((b-a-1)/FPS/2)
+        z = p[i:i+int(np.ceil(SPAN))+1,2]
+        edges = cfg["height_edges"]
+        bins = np.searchsorted(edges[1:-1],z,side="right")
+        pool = -1
+        straight = abs(rate)<=x["straight_yaw_max"]
+        if np.hypot(vx,vy)<=x["static_speed"] and straight:
+            if bins.min()==bins.max() and z.min()>=edges[0]-1e-6 and z.max()<=edges[-1]+1e-6:
+                pool = int(bins[0])
+        elif abs(vy)<=x["lateral_max"]:
+            if straight and vx>=x["min_speed"]:
+                pool = 3 if vx>=cfg["forward_boundary"] else 4
+            elif straight and vx<=-x["min_speed"]:
+                pool = 5
+            elif vx>=cfg["forward_boundary"] and abs(rate)>=x["turn_yaw_min"] and min(np.sign(rate)*np.array(sub))>0 and np.sign(rate)*course_rate>=x["turn_yaw_min"]:
+                pool = 6 if rate>0 else 7
+        rows.append((vx,vy,rate,z.mean(),g["score"][i:i+12].mean()))
+        labels.append(pool)
+    return np.array(labels),np.array(rows)
+
+
+def compare(original, mirrored, twice, a, b):
+    errors = {}
+    def check(name, residual, tolerance):
+        delta = abs(np.asarray(residual))
+        errors[name] = dict(max=float(delta.max()), mean=float(delta.mean()))
+        if delta.max()>tolerance:
+            raise ValueError(f"{name}: {delta.max()} exceeds {tolerance}")
+    for k in original:
+        d = twice[k]-original[k] if k not in ("q","bq") else (
+            R.from_quat(twice[k])*R.from_quat(original[k]).inv()).magnitude()
+        check("twice_"+k,d,1e-6)
+    check("foot_fk_m",a["feet"][:,::-1]@S-b["feet"],2e-5)
+    check("palm_box_local_m",a["local_palms"][:,::-1]@S-b["local_palms"],2e-5)
+    check("hands_feet_endpoints_m",a["ends"][:,SWAP[:4]]@S-b["ends"][:,:4],2e-5)
+    # mid360_joint is +30 micrometres off the sagittal plane in the URDF.
+    head_displacement = np.linalg.norm(a["ends"][:,4]@S-b["ends"][:,4],axis=1)
+    check("head_offset_residual_m",head_displacement-2*0.00003,2e-6)
+    check("height",original["p"][:,2]-mirrored["p"][:,2],1e-7)
+    va = heading_stats(original["p"],original["q"])[1]
+    vb = heading_stats(mirrored["p"],mirrored["q"])[1]
+    check("vx_vy_heading_rate", va*[1,-1,-1]-vb,2e-5)
+    check("world_omega",angular_velocity(original["q"])@(-S)-angular_velocity(mirrored["q"]),1e-5)
+    return errors
+
+
+def figures(path, pair, metrics, labels, rows):
+    fig, axes = plt.subplots(4,2,figsize=(10,8),sharex=True,constrained_layout=True)
+    for col,(d,g,lab,row) in enumerate(zip(pair,metrics,labels,rows)):
+        t=np.arange(len(d["p"]))/FPS
+        w=(np.arange(len(lab))+SPAN/2)/FPS
+        for i,key in enumerate(("vx","vy","yaw rate")):
+            axes[0,col].plot(w,row[:,i],label=key)
+        axes[0,col].set_title("Mirrored" if col else "Original")
+        axes[1,col].plot(t,d["p"][:,2],label="pelvis z (m)")
+        axes[1,col].plot(t,g["yaw"]-g["yaw"][0],label="heading (rad)")
+        axes[2,col].plot(t,g["sole"][:,0],label="left sole z (m)")
+        axes[2,col].plot(t,g["sole"][:,1],label="right sole z (m)")
+        axes[3,col].step(w,lab,where="mid")
+        axes[3,col].set(yticks=range(-1,8),yticklabels=("ambiguous",)+POOLS,xlabel="time (s)")
+        for ax in axes[:3,col]: ax.legend(fontsize=7)
+    fig.suptitle(path.stem)
+    fig.savefig(DEST/(path.stem+".png"),dpi=95)
+    plt.close(fig)
+
+
+def build():
+    cfg=yaml.safe_load(CONFIG.read_text())
+    settings=cfg["v4"]
+    t=json.loads((REPORT/"grasp_template.json").read_text())
+    robot=Robot(t["box_size_m"],t["box_mass_kg"])
+    region=SoftGraspRegion("cpu")
+    other,sign=joint_mapping()
+    frames,indices,rows,clips,sources=[],[],[],[],[]
+    DEST.mkdir(parents=True,exist_ok=True)
+    offset=0
+    for source,entry in enumerate(sum(cfg["motions"].values(),[])):
+        path=DATA/entry["file"]
+        if sha(path)!=entry["sha256"]: raise ValueError(str(path))
+        d=canonical(path)
+        pair=[d,mirror(d,other,sign)]
+        metrics=[geometry(v,robot,region) for v in pair]
+        errors=compare(*pair,mirror(pair[1],other,sign),*metrics)
+        labels,values=zip(*(classify(v,g,settings) for v,g in zip(pair,metrics)))
+        np.testing.assert_array_equal(np.choose(labels[0]+1,[-1,0,1,2,3,4,5,7,6]),labels[1])
+        # Pair acceptance. A joint-limit failure or loss of calibrated grasp in
+        # either partner excludes that window from both sampling distributions.
+        bad=np.logical_or.reduce([(g["violation"]>1e-6)|(g["speed_excess"]>1e-5)|
+                                  (g["gap"]>.004).any(1)|(g["gap"]<-.003).any(1)|
+                                  (g["score"]<.5) for g in metrics])
+        bad_window=np.lib.stride_tricks.sliding_window_view(bad,12).any(1)
+        kinematic_counts = np.bincount(labels[0]+1,minlength=9).tolist()
+        for label in labels: label[bad_window]=-1
+        figures(path,pair,metrics,labels,values)
+        original=load(path)
+        sources.append(dict(**entry, frames=len(d["p"]), fps=FPS, duration_s=(len(d["p"])-1)/FPS,
+            windows=len(labels[0]), before_grasp_filter_counts=kinematic_counts,geometry_excluded=int(bad_window.sum()),mirror_errors=errors,
+            stored_minus_fk_amp_height=stats(original["base_height"]-metrics[0]["pose"][:,0]),
+            stored_minus_fk_endpoint_m=stats(np.linalg.norm(original["link_position"][:,:5]-metrics[0]["ends"],axis=2)),
+            primary_label=entry["sampling_category"],original=metrics[0]["report"],mirrored=metrics[1]["report"],
+            physics_status=entry.get("physics","unverified_recording")))
+        for mirrored,(g,lab,row) in enumerate(zip(metrics,labels,values)):
+            starts=np.arange(len(lab))
+            indices.extend(zip(np.full_like(starts,source),np.full_like(starts,mirrored),starts+offset,lab))
+            rows.extend(row)
+            frames.append(g["pose"])
+            clips.append((source,mirrored,offset,len(g["pose"])))
+            offset+=len(g["pose"])
+        print(path.name,np.bincount(labels[0]+1,minlength=9),flush=True)
+    index=np.asarray(indices,dtype=np.int32)
+    values=np.array(rows)
+    pools={}
+    weights=np.zeros(len(index))
+    fig,axes=plt.subplots(2,4,figsize=(13,6),constrained_layout=True)
+    for pool,name in enumerate(POOLS):
+        mask=index[:,3]==pool
+        if not mask.any(): raise ValueError("Empty required expert pool "+name)
+        src,mirror_id,start,_=index[mask].T
+        # A source's mass is proportional to its weight times its compatible
+        # fraction, divided by two for each partner. Normalize inside each pool.
+        mass=np.array([sources[i]["weight"]/(2*sources[i]["windows"]) for i in src])
+        weights[mask]=mass/mass.sum()
+        v=values[mask]
+        pools[name]=dict(windows=int(mask.sum()), original_windows=int((mirror_id==0).sum()),
+            mirrored_windows=int(mirror_id.sum()),original_clips=int(len(set(src[mirror_id==0]))),
+            mirrored_clips=int(len(set(src[mirror_id==1]))), start_time_measure_s=float(mask.sum()/FPS),
+            conditional_source_probabilities={sources[i]["file"]:[float(weights[mask][(src==i)&(mirror_id==j)].sum())
+                                              for j in (0,1)] for i in np.unique(src)},
+            distributions={k:stats(col) for k,col in zip(("vx","vy","yaw","pelvis_height","soft_grasp"),v.T)})
+        ax=axes.flat[pool]
+        ax.hist2d(v[:,0],v[:,2],bins=(22,22),range=((-0.8,1.3),(-2.6,2.6)),weights=weights[mask],cmap="Blues")
+        ax.set(title=name,xlabel="heading vx (m/s)",ylabel="signed yaw (rad/s)")
+    fig.savefig(DEST/"coverage.png",dpi=110)
+    plt.close(fig)
+    fig,axes=plt.subplots(1,3,figsize=(12,3.3),constrained_layout=True)
+    for ax,ids,col,signs,title in zip(axes,((6,7),(3,4,5),(0,1,2)),(2,2,3),((1,-1),(1,1,1),(1,1,1)),
+                                    ("Sign-reflected turn yaw","Straight yaw","Static pelvis height")):
+        for i,sign_i in zip(ids,signs):
+            mask=index[:,3]==i
+            ax.hist(values[mask,col]*sign_i,weights=weights[mask],bins=25,histtype="step",label=POOLS[i])
+        ax.set_title(title); ax.legend(fontsize=7)
+    fig.savefig(DEST/"symmetry.png",dpi=110)
+    plt.close(fig)
+    bank=DEST/"windows.npz"
+    np.savez_compressed(bank,frames=np.concatenate(frames),index=index,probability=weights,clips=np.array(clips))
+    write_json(DEST/"coverage.json",dict(pools=pools,ambiguous_windows=int((index[:,3]<0).sum()),sources=sources))
+    write_json(DEST/"manifest.json",dict(config_sha256=sha(CONFIG),urdf_sha256=sha(URDF),mapping_sha256=sha(MAPPING),
+        template_sha256=sha(REPORT/"grasp_template.json"),bank_sha256=sha(bank),bank=bank.name,
+        joint_partner=other,joint_sign=sign.tolist(),reflection=S.tolist(),pools=POOLS,conditions=settings,
+        sources=[{k:v for k,v in e.items() if k in ("file","sha256","source_kind","metadata_file","metadata_sha256","frames","windows","weight")} for e in sources]))
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--replay",metavar="SOURCE_BASENAME")
+    parser.add_argument("--video-dir",default="/tmp/physhsi_v4_replay")
+    args=parser.parse_args()
+    if not args.replay:
+        build()
+    else:
+        from pathlib import Path
+        from visualize import render
+        import tempfile
+        entries=sum(yaml.safe_load(CONFIG.read_text())["motions"].values(),[])
+        path=next(DATA/e["file"] for e in entries if Path(e["file"]).stem==Path(args.replay).stem)
+        original=canonical(path)
+        template=json.loads((REPORT/"grasp_template.json").read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            for suffix,data in (("original",original),("mirrored",mirror(original,*joint_mapping()))):
+                target=Path(tmp)/(path.stem+"_"+suffix+".pt")
+                fields=dict(base_position=data["p"],base_quat=data["q"],joint_position=data["j"],
+                            box_pos_local=data["b"]-data["p"],box_quat=data["bq"])
+                torch.save({k:torch.from_numpy(v) for k,v in fields.items()},target)
+                write_json(target.with_suffix(".json"),dict(kinematics="FK",physics="unvalidated"))
+                render(target,template,Path(args.video_dir))
+

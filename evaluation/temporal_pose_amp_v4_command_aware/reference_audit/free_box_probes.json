@@ -1,0 +1,78 @@
+{
+  "hold_low": {
+    "status": "failed",
+    "metrics": {
+      "min_box_bottom_m": -0.0012209530922181744,
+      "min_base_z_m": 0.16280537843704224,
+      "max_box_error_m": 0.9360078573226929,
+      "bilateral_contact_fraction": 0.0,
+      "max_hand_slip_m": 0.6765109789571635,
+      "max_torque_limit_ratio": 1.0
+    },
+    "controller": "Native PhysHSI joint-target PD; no learned policy or feedforward",
+    "dt": 0.004999999888241291,
+    "box_mass_kg": 0.934346616268158,
+    "box_size_m": [
+      0.33000001311302185,
+      0.27000001072883606,
+      0.32500001788139343
+    ],
+    "external_support": false,
+    "root_state_writes_after_initialization": 0,
+    "free_box": true,
+    "free_base": true,
+    "duration_s": 10.99999975413084
+  },
+  "hold_mid": {
+    "status": "failed",
+    "metrics": {
+      "min_box_bottom_m": -0.0003448189846122496,
+      "min_base_z_m": 0.15720774233341217,
+      "max_box_error_m": 1.0061031579971313,
+      "bilateral_contact_fraction": 0.0,
+      "max_hand_slip_m": 0.7446915293739874,
+      "max_torque_limit_ratio": 1.0
+    },
+    "controller": "Native PhysHSI joint-target PD; no learned policy or feedforward",
+    "dt": 0.004999999888241291,
+    "box_mass_kg": 0.934346616268158,
+    "box_size_m": [
+      0.33000001311302185,
+      0.27000001072883606,
+      0.32500001788139343
+    ],
+    "external_support": false,
+    "root_state_writes_after_initialization": 0,
+    "free_box": true,
+    "free_base": true,
+    "duration_s": 10.99999975413084
+  },
+  "height_cycle": {
+    "status": "failed",
+    "metrics": {
+      "min_box_bottom_m": -0.0006003835341052421,
+      "min_base_z_m": 0.15530210733413696,
+      "max_box_error_m": 1.2277779579162598,
+      "bilateral_contact_fraction": 0.0,
+      "max_hand_slip_m": 1.2434043735491132,
+      "max_torque_limit_ratio": 1.0
+    },
+    "controller": "Native PhysHSI joint-target PD; no learned policy or feedforward",
+    "dt": 0.004999999888241291,
+    "box_mass_kg": 0.934346616268158,
+    "box_size_m": [
+      0.33000001311302185,
+      0.27000001072883606,
+      0.32500001788139343
+    ],
+    "external_support": false,
+    "root_state_writes_after_initialization": 0,
+    "free_box": true,
+    "free_base": true,
+    "duration_s": 10.99999975413084
+  },
+  "baseline": {
+    "file": "evaluation/carry_reference_round1/physics_baseline_pd.json",
+    "status": "failed"
+  }
+}
