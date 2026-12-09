@@ -490,6 +490,45 @@ def turn_reversals(dest):
     save(fig, dest, "turn_reversals.png")
 
 
+def command_response_lines(dest, grid):
+    straight = [r for r in grid if r["yaw"] == 0 and r["vx"] != 0]
+    turns = subset(grid, vx=0.6)
+    standing = [r for r in grid if r["height"] is not None]
+    panels = (
+        (straight, "vx", "steady_vx_measured_mean", 1, "前后速度", "直行，负值为后退", "速度（m/s）",
+         [-0.6, -0.3, 0, 0.3, 0.6, 0.9, 1.2]),
+        (turns, "yaw", "steady_wz_measured_mean", 1, "左右转速", "前进命令固定为 0.6 m/s，负值为右转",
+         "转速（rad/s）", [-0.7, -0.3, 0, 0.3, 0.7]),
+        (standing, "height", "steady_height_measured_mean", 100, "骨盆高度", "原地站立", "高度（cm）",
+         [69, 71, 73, 75, 77, 79]),
+    )
+    with plt.rc_context({"font.family": "sans-serif",
+                         "font.sans-serif": ["Noto Sans CJK SC", "Noto Sans CJK JP", "Droid Sans Fallback",
+                                             "DejaVu Sans"], "font.size": 11}):
+        fig, axes = plt.subplots(1, 3, figsize=(13.6, 5.2))
+        for ax, (rows, target, measured, scale, title, condition, unit, ticks) in zip(axes, panels):
+            commands = [r[target] * scale for r in rows]
+            ax.plot([min(commands), max(commands)], [min(commands), max(commands)],
+                    "--", color="#747980", lw=1.8, label="理想跟踪")
+            for policy, marker in (("V3", "o"), ("V4", "s")):
+                points = sorted(subset(rows, policy=policy), key=lambda r: r[target])
+                x = [r[target] * scale for r in points]
+                y = [r[measured] * scale if r[measured] is not None else np.nan for r in points]
+                ax.plot(x, y, color=COLORS[policy], marker=marker, lw=2.3, ms=5.5, label=policy)
+            ax.set(xticks=ticks, yticks=ticks, xlabel="指令" + unit, ylabel="实测" + unit)
+            low = min(ax.get_xlim()[0], ax.get_ylim()[0])
+            high = max(ax.get_xlim()[1], ax.get_ylim()[1])
+            ax.set(xlim=(low, high), ylim=(low, high), aspect="equal")
+            ax.set_title(title, fontsize=17, pad=30)
+            ax.text(0.5, 1.028, condition, transform=ax.transAxes, ha="center", fontsize=10, color="#4c5054")
+            ax.grid(alpha=0.16)
+            ax.spines[["top", "right"]].set_visible(False)
+        handles, labels = axes[0].get_legend_handles_labels()
+        fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 0.03), ncol=3, frameon=False)
+        fig.subplots_adjust(left=0.062, right=0.99, top=0.84, bottom=0.22, wspace=0.30)
+        save(fig, dest, "command_response.png")
+
+
 def render(dest):
     rows = table(dest / "trials.csv")
     segments = table(dest / "command_segments.csv")
@@ -504,6 +543,7 @@ def render(dest):
     plt.rcParams.update(
         {"axes.spines.top": False, "axes.spines.right": False, "font.size": 9, "legend.frameon": False}
     )
+    command_response_lines(dest, grid)
     overview(dest, summary)
     errors(dest, summary)
     heatmaps(dest, grid)
