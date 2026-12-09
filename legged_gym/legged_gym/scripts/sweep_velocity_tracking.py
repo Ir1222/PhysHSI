@@ -92,6 +92,21 @@ def save_json(path, value):
     temp.replace(path)
 
 
+# Tokens describe successive targets; the stationary-only scheduler owns the ramps and dwell times.
+HEIGHT_CYCLES = ("L-H-L", "H-L-H", "F-H-L-H-F", "F-L-H-L-F")
+
+
+def set_height_cycle_programs(scheduler, cases, height_range):
+    from legged_gym.decoupled_command import FORWARD, HEIGHT
+
+    low, high = height_range
+    stages = {"L": (HEIGHT, 0., 0., low), "H": (HEIGHT, 0., 0., high), "F": (FORWARD, .6, 0., 0.)}
+    programs = [[stages[token] for token in case["program"].split("-")] for case in cases]
+    width = max(map(len, programs))
+    scheduler.sequence_end = scheduler.mode.new_tensor([len(p) - 1 for p in programs])
+    scheduler.sequence_programs = scheduler.dwell.new_tensor([p + [p[-1]] * (width - len(p)) for p in programs])
+
+
 def worker(manifest_path, seed):
     # No torch import may precede Isaac Gym in this process.
     import isaacgym
@@ -143,6 +158,8 @@ def worker(manifest_path, seed):
     env, _ = task_registry.make_env("carrybox_vel_track_pose_amp", args=args, env_cfg=cfg)
     if sequence:
         env.scheduler.enable_evaluation_sequence(command_aware=suite)
+        if manifest.get("height_cycle_cases"):
+            set_height_cycle_programs(env.scheduler, cases, height_cfg["range_m"])
     streams = []
     try:
         if cfg.handoff.mode == "fixed":
@@ -342,6 +359,8 @@ def main():
     parser.add_argument("--mode", choices=("fixed", "mixed", "sequence"), default="fixed",
                         help="Fixed grid, native random commands, or a decoupled forward/lower/forward sequence")
     parser.add_argument("--mixed_envs", type=int, default=16, help="Independent first episodes per seed in mixed mode")
+    parser.add_argument("--height_cycle_cases", action="store_true",
+                        help="Sequence evaluation: full-range stationary height round trips, with and without walking")
     parser.add_argument("--command_aware_cases", action="store_true", help="Run V4 acceptance cases on a compatible V3/V4 checkpoint")
     parser.add_argument("--command_subset", choices=("all", "in_distribution", "ood"), default=None,
                         help="Temporal checkpoints: retain the legacy grid, or select its in-distribution/OOD targets")
@@ -376,6 +395,10 @@ def main():
     decoupled = contract in DECOUPLED_CONTRACTS
     v4 = contract == COMMAND_AWARE_CONTRACT
     stationary_only = contract in (STATIONARY_HEIGHT_CONTRACT, COMMAND_AWARE_CONTRACT)
+    if args.height_cycle_cases:
+        if args.mode != "sequence" or not stationary_only or not args.command_aware_cases:
+            parser.error("--height_cycle_cases requires --mode sequence --command_aware_cases and a stationary-height checkpoint")
+        manifest["height_cycle_cases"] = True
     if args.command_aware_cases and not stationary_only:
         parser.error("--command_aware_cases requires stationary-only V3 or V4")
     if v4:
@@ -405,6 +428,9 @@ def main():
             parser.error("Mixed mode requires positive --mixed_envs and does not accept a fixed grid")
         cases = [dict(name="{}_{:03d}".format(args.mode, i), axis=args.mode, value=0., command=None,
                       **({"height": None} if height_cfg else {})) for i in range(args.mixed_envs)]
+        if args.height_cycle_cases:
+            for i, case in enumerate(cases):
+                case["program"] = HEIGHT_CYCLES[i % len(HEIGHT_CYCLES)]
     elif height_cfg:
         low, high = height_cfg["range_m"]
         grid = (json.loads(args.grid_json.read_text()) if args.grid_json else
