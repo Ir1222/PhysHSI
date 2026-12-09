@@ -4,6 +4,8 @@ Branch `temporal_pose_amp_v4_reference_refinement` starts at `6b13743d71b605b755
 
 The refined bank puts 90.0% of each turning pool inside **both** the commanded forward-speed and yaw ranges. The original yaw-range fraction was 8.18%. Each static pool now allocates 30% to lowering and 30% to raising. The real GPU verification below tests the data path. The trained 10,000-iteration checkpoint has since completed 105 fixed, mixed and sequence trials. [Policy results and figures](../evaluation/temporal_pose_amp_v4_reference_refined/model_10000/README.md)
 
+A subsequent matched evaluation covers 288 first episodes per checkpoint, including seven stationary heights, 32 speed–yaw combinations and full-range lowering and raising. [V3 versus refined V4 results, figures and replay commands](../evaluation/temporal_pose_amp_v4_reference_refined/paired_10000/README.md)
+
 ## Coverage and sampling
 
 Durations below are the union of eligible intervals on each physical clip, counting overlapping windows and their mirrors once. Distinct adaptations from the same take share one source family. Captured seconds measure retained intervals on source recordings. Synthesized seconds include fixed poses and the adapted height trajectories. The left and right turning pools share the same physical time.

@@ -1,0 +1,652 @@
+{
+  "policies": {
+    "V3": "93b19c9245ee7a91d4605bb1e659cb09e71119a101ea6bc85102936b6fb03436",
+    "V4": "e69e0e59407aec6f78121c674823f0cb814ea4aaf1d3a527fbcd71ae7e0c2d67"
+  },
+  "teacher_sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+  "sources": {
+    "V3_fixed": {
+      "folder": "experiments/temporal_pose_amp_v4_reference_refined/paired_10000/v3/fixed",
+      "manifest_sha256": "c419b650601c27f062a11752344db55adee1d4f72d4e09a6ed0da5cedef5db37",
+      "sweep_sha256": "7558a1bcdbe7a91cdf2fc575dbab09550e288c61e4c65b9979e1be35df788054",
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "cases": 11,
+      "created_utc": "2026-12-09T07:43:15.910410+00:00"
+    },
+    "V4_fixed": {
+      "folder": "experiments/temporal_pose_amp_v4_command_aware/acceptance/v4/fixed",
+      "manifest_sha256": "c9b9b40545d271b01680fb27609747e266d48ddcb12b6d63ec73efec927994b1",
+      "sweep_sha256": "7558a1bcdbe7a91cdf2fc575dbab09550e288c61e4c65b9979e1be35df788054",
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "cases": 11,
+      "created_utc": "2026-12-09T06:47:23.585945+00:00"
+    },
+    "V3_mixed": {
+      "folder": "experiments/temporal_pose_amp_v4_reference_refined/paired_10000/v3/mixed",
+      "manifest_sha256": "04027bac985f0b1b931d7cd3ea4270ed9f65c27afe4d26c191a7b1f9c86af1c2",
+      "sweep_sha256": "7558a1bcdbe7a91cdf2fc575dbab09550e288c61e4c65b9979e1be35df788054",
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "cases": 12,
+      "created_utc": "2026-12-09T07:51:55.774770+00:00"
+    },
+    "V4_mixed": {
+      "folder": "experiments/temporal_pose_amp_v4_reference_refined/eval_10000/v4/mixed",
+      "manifest_sha256": "e2b430ad45d9afc856478c34b237f2852fd6df15df0b01293c34f1344d781c50",
+      "sweep_sha256": "7558a1bcdbe7a91cdf2fc575dbab09550e288c61e4c65b9979e1be35df788054",
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "cases": 12,
+      "created_utc": "2026-12-09T06:41:48.847452+00:00"
+    },
+    "V3_sequence": {
+      "folder": "experiments/temporal_pose_amp_v4_reference_refined/paired_10000/v3/sequence",
+      "manifest_sha256": "7cadc986df1007d6d620e5db4cf6b2421510d2a1c6175ca601e72120c42ca4fb",
+      "sweep_sha256": "7558a1bcdbe7a91cdf2fc575dbab09550e288c61e4c65b9979e1be35df788054",
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "cases": 12,
+      "created_utc": "2026-12-09T08:05:25.462446+00:00"
+    },
+    "V4_sequence": {
+      "folder": "experiments/temporal_pose_amp_v4_command_aware/acceptance/v4/sequence",
+      "manifest_sha256": "8371e8d7daa852f925798b4e92ff68e56d2fe42e5264009583fa61a34bc0fc07",
+      "sweep_sha256": "7558a1bcdbe7a91cdf2fc575dbab09550e288c61e4c65b9979e1be35df788054",
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "cases": 12,
+      "created_utc": "2026-12-09T06:52:55.901499+00:00"
+    },
+    "V3_grid": {
+      "folder": "experiments/temporal_pose_amp_v4_reference_refined/paired_10000/v3/grid",
+      "manifest_sha256": "cdb01cbadf6bb2bda181c7a62cd60d33e1f1af1ddad31d4842ee51efca48f6d1",
+      "sweep_sha256": "7558a1bcdbe7a91cdf2fc575dbab09550e288c61e4c65b9979e1be35df788054",
+      "seeds": [
+        4,
+        5,
+        6
+      ],
+      "cases": 49,
+      "created_utc": "2026-12-09T07:57:21.379141+00:00"
+    },
+    "V4_grid": {
+      "folder": "experiments/temporal_pose_amp_v4_reference_refined/paired_10000/v4/grid",
+      "manifest_sha256": "fcd56502e3d1664b9b4664faba0c19804db0f54b107a99560c2ed71d94307324",
+      "sweep_sha256": "7558a1bcdbe7a91cdf2fc575dbab09550e288c61e4c65b9979e1be35df788054",
+      "seeds": [
+        4,
+        5,
+        6
+      ],
+      "cases": 49,
+      "created_utc": "2026-12-09T07:44:17.014325+00:00"
+    },
+    "V3_cycles": {
+      "folder": "experiments/temporal_pose_amp_v4_reference_refined/paired_10000/v3/cycles",
+      "manifest_sha256": "b4c394170928b02b75d5d5a4be8dabbd3d78be02a6ccf245d8e3ee6bdeba7973",
+      "sweep_sha256": "0b729c2639c4b5363ca1a5a5d451f3bbee8a5d6fe19934795ce9c228652ba63f",
+      "seeds": [
+        4,
+        5,
+        6
+      ],
+      "cases": 12,
+      "created_utc": "2026-12-09T07:51:06.727072+00:00"
+    },
+    "V4_cycles": {
+      "folder": "experiments/temporal_pose_amp_v4_reference_refined/paired_10000/v4/cycles",
+      "manifest_sha256": "a76b0346433686975eaa4e576d9589a3eb4c1f52580a737e23c5cc7cc1a9d9dc",
+      "sweep_sha256": "0b729c2639c4b5363ca1a5a5d451f3bbee8a5d6fe19934795ce9c228652ba63f",
+      "seeds": [
+        4,
+        5,
+        6
+      ],
+      "cases": 12,
+      "created_utc": "2026-12-09T08:04:21.625339+00:00"
+    }
+  },
+  "suites": {
+    "fixed": {
+      "V3": {
+        "n": 33,
+        "student": 32,
+        "outcomes": {
+          "student_failure": 9,
+          "student_timeout": 23,
+          "teacher_failure": 1
+        },
+        "all_vx_rmse": 0.22809620611453468,
+        "all_vx_rmse_n": 32,
+        "all_vy_rmse": 0.1394164638464716,
+        "all_vy_rmse_n": 32,
+        "all_wz_rmse": 0.6310289005901601,
+        "all_wz_rmse_n": 32,
+        "all_height_rmse": 0.023121144261207708,
+        "all_height_rmse_n": 32,
+        "steady_vx_rmse": 0.35045467705924843,
+        "steady_vx_rmse_n": 26,
+        "steady_vy_rmse": 0.19211039532800137,
+        "steady_vy_rmse_n": 26,
+        "steady_wz_rmse": 0.660668735295559,
+        "steady_wz_rmse_n": 26,
+        "steady_height_rmse": 0.03907478608565567,
+        "steady_height_rmse_n": 9,
+        "all_contact": 0.9063578754593562,
+        "failure_reasons": {
+          "inherited_physical_failure": 4,
+          "box_drop": 2,
+          "grasp_loss": 3
+        }
+      },
+      "V4": {
+        "n": 33,
+        "student": 31,
+        "outcomes": {
+          "student_timeout": 21,
+          "student_failure": 10,
+          "teacher_failure": 2
+        },
+        "all_vx_rmse": 0.14249386999071745,
+        "all_vx_rmse_n": 31,
+        "all_vy_rmse": 0.1152382609773788,
+        "all_vy_rmse_n": 31,
+        "all_wz_rmse": 0.2367002692725551,
+        "all_wz_rmse_n": 31,
+        "all_height_rmse": 0.005937651964229362,
+        "all_height_rmse_n": 31,
+        "steady_vx_rmse": 0.0999216091678105,
+        "steady_vx_rmse_n": 25,
+        "steady_vy_rmse": 0.11265677460471485,
+        "steady_vy_rmse_n": 25,
+        "steady_wz_rmse": 0.21940677142384438,
+        "steady_wz_rmse_n": 25,
+        "steady_height_rmse": 0.004606455904424557,
+        "steady_height_rmse_n": 7,
+        "all_contact": 0.9311761565325792,
+        "failure_reasons": {
+          "grasp_loss": 3,
+          "inherited_physical_failure": 5,
+          "box_drop": 3
+        }
+      },
+      "matched": {
+        "total": 33,
+        "identical_initial": 33,
+        "identical_teacher_prefix": 20,
+        "horizon_pairs": {
+          "both": 18,
+          "v3_only": 5,
+          "v4_only": 3,
+          "neither": 7
+        },
+        "steady_vx_rmse": {
+          "n": 22,
+          "V3": 0.19548796009886524,
+          "V4": 0.10045590794630077
+        },
+        "steady_vy_rmse": {
+          "n": 22,
+          "V3": 0.13060954251939957,
+          "V4": 0.1133667578080713
+        },
+        "steady_wz_rmse": {
+          "n": 22,
+          "V3": 0.5486193131134187,
+          "V4": 0.21903538859632923
+        },
+        "steady_height_rmse": {
+          "n": 7,
+          "V3": 0.03467427399509431,
+          "V4": 0.004606455904424557
+        }
+      }
+    },
+    "mixed": {
+      "V3": {
+        "n": 36,
+        "student": 34,
+        "outcomes": {
+          "student_timeout": 22,
+          "student_failure": 12,
+          "teacher_failure": 1,
+          "teacher_timeout": 1
+        },
+        "all_vx_rmse": 0.19325961640488,
+        "all_vx_rmse_n": 34,
+        "all_vy_rmse": 0.14694028713070556,
+        "all_vy_rmse_n": 34,
+        "all_wz_rmse": 0.5841167988096256,
+        "all_wz_rmse_n": 34,
+        "all_height_rmse": 0.030186191455117542,
+        "all_height_rmse_n": 34,
+        "steady_vx_rmse": 0.2828056297773056,
+        "steady_vx_rmse_n": 29,
+        "steady_vy_rmse": 0.20180130623476047,
+        "steady_vy_rmse_n": 29,
+        "steady_wz_rmse": 0.6663963230491616,
+        "steady_wz_rmse_n": 29,
+        "steady_height_rmse": 0.04179822869699794,
+        "steady_height_rmse_n": 25,
+        "all_contact": 0.8764029515898907,
+        "failure_reasons": {
+          "box_drop": 7,
+          "grasp_loss": 2,
+          "inherited_physical_failure": 4
+        }
+      },
+      "V4": {
+        "n": 36,
+        "student": 34,
+        "outcomes": {
+          "student_timeout": 24,
+          "student_failure": 10,
+          "teacher_failure": 1,
+          "teacher_timeout": 1
+        },
+        "all_vx_rmse": 0.17479791997839367,
+        "all_vx_rmse_n": 34,
+        "all_vy_rmse": 0.12527282113306218,
+        "all_vy_rmse_n": 34,
+        "all_wz_rmse": 0.2525967679872554,
+        "all_wz_rmse_n": 34,
+        "all_height_rmse": 0.007062117649699377,
+        "all_height_rmse_n": 34,
+        "steady_vx_rmse": 0.11919752407261291,
+        "steady_vx_rmse_n": 29,
+        "steady_vy_rmse": 0.10789502823880823,
+        "steady_vy_rmse_n": 29,
+        "steady_wz_rmse": 0.220199859038601,
+        "steady_wz_rmse_n": 29,
+        "steady_height_rmse": 0.004218757964361869,
+        "steady_height_rmse_n": 28,
+        "all_contact": 0.939504048127196,
+        "failure_reasons": {
+          "grasp_loss": 4,
+          "inherited_physical_failure": 2,
+          "box_drop": 4
+        }
+      },
+      "matched": {
+        "total": 36,
+        "identical_initial": 36,
+        "identical_teacher_prefix": 17,
+        "horizon_pairs": {
+          "both": 19,
+          "v3_only": 3,
+          "v4_only": 5,
+          "neither": 9
+        },
+        "steady_vx_rmse": {
+          "n": 24,
+          "V3": 0.290146196717413,
+          "V4": 0.11989319891185446
+        },
+        "steady_vy_rmse": {
+          "n": 24,
+          "V3": 0.16859566883799149,
+          "V4": 0.10912495712679433
+        },
+        "steady_wz_rmse": {
+          "n": 24,
+          "V3": 0.6015594733740328,
+          "V4": 0.2216979414651839
+        },
+        "steady_height_rmse": {
+          "n": 21,
+          "V3": 0.03629140995806279,
+          "V4": 0.003908176912050805
+        }
+      }
+    },
+    "sequence": {
+      "V3": {
+        "n": 36,
+        "student": 33,
+        "outcomes": {
+          "student_timeout": 21,
+          "student_failure": 12,
+          "teacher_timeout": 2,
+          "teacher_failure": 1
+        },
+        "all_vx_rmse": 0.18663618495249773,
+        "all_vx_rmse_n": 33,
+        "all_vy_rmse": 0.15295269354301227,
+        "all_vy_rmse_n": 33,
+        "all_wz_rmse": 0.7345260696822087,
+        "all_wz_rmse_n": 33,
+        "all_height_rmse": 0.02668495635562744,
+        "all_height_rmse_n": 33,
+        "steady_vx_rmse": 0.1687214634688046,
+        "steady_vx_rmse_n": 24,
+        "steady_vy_rmse": 0.1503791770019498,
+        "steady_vy_rmse_n": 24,
+        "steady_wz_rmse": 0.6461157251741081,
+        "steady_wz_rmse_n": 24,
+        "steady_height_rmse": 0.04197455152382234,
+        "steady_height_rmse_n": 11,
+        "all_contact": 0.8626853506775192,
+        "failure_reasons": {
+          "grasp_loss": 3,
+          "inherited_physical_failure": 4,
+          "box_drop": 5
+        }
+      },
+      "V4": {
+        "n": 36,
+        "student": 34,
+        "outcomes": {
+          "student_timeout": 20,
+          "student_failure": 14,
+          "teacher_timeout": 1,
+          "teacher_failure": 1
+        },
+        "all_vx_rmse": 0.21606273792732122,
+        "all_vx_rmse_n": 34,
+        "all_vy_rmse": 0.13196771106937158,
+        "all_vy_rmse_n": 34,
+        "all_wz_rmse": 0.27954747448067185,
+        "all_wz_rmse_n": 34,
+        "all_height_rmse": 0.005906769788082344,
+        "all_height_rmse_n": 34,
+        "steady_vx_rmse": 0.17486492736717815,
+        "steady_vx_rmse_n": 23,
+        "steady_vy_rmse": 0.14215946301099042,
+        "steady_vy_rmse_n": 23,
+        "steady_wz_rmse": 0.4005350366253448,
+        "steady_wz_rmse_n": 23,
+        "steady_height_rmse": 0.00583086941134309,
+        "steady_height_rmse_n": 10,
+        "all_contact": 0.897400190860826,
+        "failure_reasons": {
+          "grasp_loss": 4,
+          "box_drop": 4,
+          "inherited_physical_failure": 6
+        }
+      },
+      "matched": {
+        "total": 36,
+        "identical_initial": 36,
+        "identical_teacher_prefix": 18,
+        "horizon_pairs": {
+          "both": 16,
+          "v3_only": 5,
+          "v4_only": 4,
+          "neither": 11
+        },
+        "steady_vx_rmse": {
+          "n": 20,
+          "V3": 0.15776373011367326,
+          "V4": 0.17460645503521244
+        },
+        "steady_vy_rmse": {
+          "n": 20,
+          "V3": 0.12022312114383713,
+          "V4": 0.14766853976978483
+        },
+        "steady_wz_rmse": {
+          "n": 20,
+          "V3": 0.6159981236677831,
+          "V4": 0.4201720225237463
+        },
+        "steady_height_rmse": {
+          "n": 10,
+          "V3": 0.04327522657152507,
+          "V4": 0.00583086941134309
+        }
+      }
+    },
+    "grid": {
+      "V3": {
+        "n": 147,
+        "student": 122,
+        "outcomes": {
+          "student_timeout": 85,
+          "teacher_timeout": 21,
+          "teacher_failure": 4,
+          "student_failure": 37
+        },
+        "all_vx_rmse": 0.22694155653329048,
+        "all_vx_rmse_n": 122,
+        "all_vy_rmse": 0.1467611895310356,
+        "all_vy_rmse_n": 122,
+        "all_wz_rmse": 0.6775125071078278,
+        "all_wz_rmse_n": 122,
+        "all_height_rmse": 0.01959069449118692,
+        "all_height_rmse_n": 122,
+        "steady_vx_rmse": 0.1869416386707339,
+        "steady_vx_rmse_n": 97,
+        "steady_vy_rmse": 0.16600279746766688,
+        "steady_vy_rmse_n": 97,
+        "steady_wz_rmse": 0.6656695979582858,
+        "steady_wz_rmse_n": 97,
+        "steady_height_rmse": 0.03590597831151838,
+        "steady_height_rmse_n": 19,
+        "all_contact": 0.8776717402697599,
+        "failure_reasons": {
+          "box_drop": 17,
+          "grasp_loss": 11,
+          "inherited_physical_failure": 10
+        }
+      },
+      "V4": {
+        "n": 147,
+        "student": 124,
+        "outcomes": {
+          "student_timeout": 86,
+          "teacher_timeout": 18,
+          "student_failure": 38,
+          "teacher_failure": 5
+        },
+        "all_vx_rmse": 0.20860026019512515,
+        "all_vx_rmse_n": 124,
+        "all_vy_rmse": 0.12555910675236145,
+        "all_vy_rmse_n": 124,
+        "all_wz_rmse": 0.2850635618139314,
+        "all_wz_rmse_n": 124,
+        "all_height_rmse": 0.005275935362754619,
+        "all_height_rmse_n": 124,
+        "steady_vx_rmse": 0.18002836235858552,
+        "steady_vx_rmse_n": 103,
+        "steady_vy_rmse": 0.1209355540686328,
+        "steady_vy_rmse_n": 103,
+        "steady_wz_rmse": 0.24964650298005187,
+        "steady_wz_rmse_n": 103,
+        "steady_height_rmse": 0.005947292219920192,
+        "steady_height_rmse_n": 20,
+        "all_contact": 0.9366540741907318,
+        "failure_reasons": {
+          "box_drop": 22,
+          "grasp_loss": 5,
+          "inherited_physical_failure": 13
+        }
+      },
+      "matched": {
+        "total": 147,
+        "identical_initial": 147,
+        "identical_teacher_prefix": 39,
+        "horizon_pairs": {
+          "both": 72,
+          "v3_only": 13,
+          "v4_only": 14,
+          "neither": 48
+        },
+        "steady_vx_rmse": {
+          "n": 90,
+          "V3": 0.14036868393423585,
+          "V4": 0.1814505649822801
+        },
+        "steady_vy_rmse": {
+          "n": 90,
+          "V3": 0.12887747010873637,
+          "V4": 0.12275371575472248
+        },
+        "steady_wz_rmse": {
+          "n": 90,
+          "V3": 0.6213394422220396,
+          "V4": 0.2483721969804108
+        },
+        "steady_height_rmse": {
+          "n": 19,
+          "V3": 0.03590597831151838,
+          "V4": 0.0059857896011158256
+        }
+      }
+    },
+    "cycles": {
+      "V3": {
+        "n": 36,
+        "student": 29,
+        "outcomes": {
+          "student_failure": 11,
+          "teacher_timeout": 4,
+          "teacher_failure": 3,
+          "student_timeout": 18
+        },
+        "all_vx_rmse": 0.2155539370057011,
+        "all_vx_rmse_n": 29,
+        "all_vy_rmse": 0.14305840949101878,
+        "all_vy_rmse_n": 29,
+        "all_wz_rmse": 0.5198893228433562,
+        "all_wz_rmse_n": 29,
+        "all_height_rmse": 0.039349292913867615,
+        "all_height_rmse_n": 29,
+        "steady_vx_rmse": 0.2211837884423962,
+        "steady_vx_rmse_n": 23,
+        "steady_vy_rmse": 0.15074490261986512,
+        "steady_vy_rmse_n": 23,
+        "steady_wz_rmse": 0.47096594635187644,
+        "steady_wz_rmse_n": 23,
+        "steady_height_rmse": 0.04661169799951298,
+        "steady_height_rmse_n": 21,
+        "all_contact": 0.8723217124051792,
+        "failure_reasons": {
+          "box_drop": 7,
+          "inherited_physical_failure": 3,
+          "grasp_loss": 1
+        }
+      },
+      "V4": {
+        "n": 36,
+        "student": 30,
+        "outcomes": {
+          "student_timeout": 23,
+          "student_failure": 7,
+          "teacher_timeout": 4,
+          "teacher_failure": 2
+        },
+        "all_vx_rmse": 0.1511064604031074,
+        "all_vx_rmse_n": 30,
+        "all_vy_rmse": 0.11025820177776678,
+        "all_vy_rmse_n": 30,
+        "all_wz_rmse": 0.2200270924340348,
+        "all_wz_rmse_n": 30,
+        "all_height_rmse": 0.008083886786493117,
+        "all_height_rmse_n": 30,
+        "steady_vx_rmse": 0.14177155517574022,
+        "steady_vx_rmse_n": 27,
+        "steady_vy_rmse": 0.10250495415165556,
+        "steady_vy_rmse_n": 27,
+        "steady_wz_rmse": 0.19532493988046173,
+        "steady_wz_rmse_n": 27,
+        "steady_height_rmse": 0.005308989126932269,
+        "steady_height_rmse_n": 25,
+        "all_contact": 0.9619501574284224,
+        "failure_reasons": {
+          "box_drop": 4,
+          "inherited_physical_failure": 2,
+          "grasp_loss": 1
+        }
+      },
+      "matched": {
+        "total": 36,
+        "identical_initial": 36,
+        "identical_teacher_prefix": 20,
+        "horizon_pairs": {
+          "both": 16,
+          "v3_only": 2,
+          "v4_only": 7,
+          "neither": 11
+        },
+        "steady_vx_rmse": {
+          "n": 22,
+          "V3": 0.18359166879120453,
+          "V4": 0.15366674089982485
+        },
+        "steady_vy_rmse": {
+          "n": 22,
+          "V3": 0.14726916358636144,
+          "V4": 0.10394284044476057
+        },
+        "steady_wz_rmse": {
+          "n": 22,
+          "V3": 0.46480026878690767,
+          "V4": 0.19640066266599768
+        },
+        "steady_height_rmse": {
+          "n": 19,
+          "V3": 0.047894820714880874,
+          "V4": 0.005528007640869289
+        }
+      }
+    }
+  },
+  "evaluator_versions": {
+    "7558a1bcdbe7a91cdf2fc575dbab09550e288c61e4c65b9979e1be35df788054": {
+      "legged_gym/legged_gym/scripts/sweep_velocity_tracking.py": "7558a1bcdbe7a91cdf2fc575dbab09550e288c61e4c65b9979e1be35df788054",
+      "legged_gym/legged_gym/scripts/analyze_velocity_tracking.py": "3f834821f6fc8b2d5f24208ca81e347d89d98ded71c20a23774314a156230a05",
+      "legged_gym/legged_gym/scripts/summarize_velocity_sweep.py": "6c376a1d9e8a2162b5ba82abf4f091250a658e63e1ad433f3bd5276470574f80",
+      "legged_gym/legged_gym/scripts/height_sweep_figures.py": "0590e976ccc25fbb29ece31182f651f0d7d796cd955d0c3bae21ff3a239e290e",
+      "legged_gym/legged_gym/mixed_handoff.py": "f9d14813a15d6b4c2df85b5423e58c53eaa5d6eec457b7de44b31c8a1ee0f00d",
+      "legged_gym/legged_gym/height_command.py": "6b18c0e27c6e655dc4a077223277aea4a7d4c0976646d5ce90337c61894589ea",
+      "legged_gym/legged_gym/envs/g1/carrybox_vel_track_pose_amp.py": "11103d7afecc2e8db7265b7008143a03ce53da9721becabc3b8f6c42fececaeb",
+      "legged_gym/legged_gym/envs/g1/carrybox_vel_track_pose_amp_config.py": "c2ae15f2ee13f159a273d8c5d824c5e30e2a4668345ca3bd00921b14edc928e1",
+      "legged_gym/legged_gym/envs/g1/carrybox.py": "e9500aabcab87f4f039b53f63a1d4d76dc61a8b5776201283092ad910b71af81",
+      "legged_gym/legged_gym/envs/g1/carrybox_config.py": "492d990267da41e750cc06c3e5d4bd3a03cfbc88a311d26b2b654117ed2d3cca",
+      "rsl_rl/rsl_rl/runners/vel_track_pose_amp_on_policy_runner.py": "53d0fa8afd90bb0b06dc1c658bcbbbad9cd2315e2b509798829c76175a8e33fa",
+      "legged_gym/legged_gym/decoupled_command.py": "a280a66dfc973ca13f8c2bb75150511730dd0c86ff5570f73e9b7cdcea6c6158",
+      "legged_gym/legged_gym/decoupled_metrics.py": "8f00301b4bc553532b5023d85f01c22b5010c958a171c46ab4a9b3f3d28fc4ac",
+      "legged_gym/legged_gym/soft_grasp.py": "9577655602442784b7de4a5c5eaba8f2557f77af6ccf8be08234781c058f3334",
+      "legged_gym/legged_gym/command_aware.py": "25691dc56ddd80496e3d69cf7f67cc996e0d9285d03011f9019588ebca7eadeb",
+      "legged_gym/legged_gym/pelvis_height.py": "6572190d575e3283e5200b96c84a41799d564056bf90c7b9604562b598e512cf"
+    },
+    "0b729c2639c4b5363ca1a5a5d451f3bbee8a5d6fe19934795ce9c228652ba63f": {
+      "legged_gym/legged_gym/scripts/sweep_velocity_tracking.py": "0b729c2639c4b5363ca1a5a5d451f3bbee8a5d6fe19934795ce9c228652ba63f",
+      "legged_gym/legged_gym/scripts/analyze_velocity_tracking.py": "3f834821f6fc8b2d5f24208ca81e347d89d98ded71c20a23774314a156230a05",
+      "legged_gym/legged_gym/scripts/summarize_velocity_sweep.py": "6c376a1d9e8a2162b5ba82abf4f091250a658e63e1ad433f3bd5276470574f80",
+      "legged_gym/legged_gym/scripts/height_sweep_figures.py": "0590e976ccc25fbb29ece31182f651f0d7d796cd955d0c3bae21ff3a239e290e",
+      "legged_gym/legged_gym/mixed_handoff.py": "f9d14813a15d6b4c2df85b5423e58c53eaa5d6eec457b7de44b31c8a1ee0f00d",
+      "legged_gym/legged_gym/height_command.py": "6b18c0e27c6e655dc4a077223277aea4a7d4c0976646d5ce90337c61894589ea",
+      "legged_gym/legged_gym/envs/g1/carrybox_vel_track_pose_amp.py": "11103d7afecc2e8db7265b7008143a03ce53da9721becabc3b8f6c42fececaeb",
+      "legged_gym/legged_gym/envs/g1/carrybox_vel_track_pose_amp_config.py": "c2ae15f2ee13f159a273d8c5d824c5e30e2a4668345ca3bd00921b14edc928e1",
+      "legged_gym/legged_gym/envs/g1/carrybox.py": "e9500aabcab87f4f039b53f63a1d4d76dc61a8b5776201283092ad910b71af81",
+      "legged_gym/legged_gym/envs/g1/carrybox_config.py": "492d990267da41e750cc06c3e5d4bd3a03cfbc88a311d26b2b654117ed2d3cca",
+      "rsl_rl/rsl_rl/runners/vel_track_pose_amp_on_policy_runner.py": "53d0fa8afd90bb0b06dc1c658bcbbbad9cd2315e2b509798829c76175a8e33fa",
+      "legged_gym/legged_gym/decoupled_command.py": "a280a66dfc973ca13f8c2bb75150511730dd0c86ff5570f73e9b7cdcea6c6158",
+      "legged_gym/legged_gym/decoupled_metrics.py": "8f00301b4bc553532b5023d85f01c22b5010c958a171c46ab4a9b3f3d28fc4ac",
+      "legged_gym/legged_gym/soft_grasp.py": "9577655602442784b7de4a5c5eaba8f2557f77af6ccf8be08234781c058f3334",
+      "legged_gym/legged_gym/command_aware.py": "25691dc56ddd80496e3d69cf7f67cc996e0d9285d03011f9019588ebca7eadeb",
+      "legged_gym/legged_gym/pelvis_height.py": "6572190d575e3283e5200b96c84a41799d564056bf90c7b9604562b598e512cf"
+    }
+  }
+}
