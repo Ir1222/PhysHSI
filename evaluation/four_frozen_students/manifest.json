@@ -1,0 +1,80 @@
+{
+  "teacher_sha256": "09f1a9bdab3471f00a895ae164354ee04384cd13a407998e93af51dd2fde9b0f",
+  "dt_s": 0.02,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "checkpoints": {
+    "V1": {
+      "path": "Nov03_11-48-17_pose_amp_v1/model_8000.pt",
+      "training_commit": "c75efd8",
+      "actor_obs": 738,
+      "sha256": "0704b4bb34363ebadb43d331e0605fa2953ae5ac36f9e9208f6e9eb579179248"
+    },
+    "V1H": {
+      "path": "Dec03_12-58-30_pose_amp_v1_height_teacher_init/model_20000.pt",
+      "training_commit": "0968c58",
+      "actor_obs": 739,
+      "sha256": "0014fddc8fd7db8aa90f03d9b5d26d7a0819f33c11845747d77ea623c5f17a9c"
+    },
+    "V3": {
+      "path": "temporal_pose_amp_v3_decoupled_grasp_7ddccd3_seed1/model_10000.pt",
+      "training_commit": "7ddccd3",
+      "actor_obs": 739,
+      "sha256": "93b19c9245ee7a91d4605bb1e659cb09e71119a101ea6bc85102936b6fb03436"
+    },
+    "V4": {
+      "path": "temporal_pose_amp_v4_reference_refined_seed1/model_10000.pt",
+      "training_commit": "2aaedbc",
+      "actor_obs": 741,
+      "sha256": "e69e0e59407aec6f78121c674823f0cb814ea4aaf1d3a527fbcd71ae7e0c2d67"
+    }
+  },
+  "evaluation_base_commit": "0d474738f4cd52701a57c1f0686b4bb3363df679",
+  "teacher_budget_s": 20,
+  "fixed_student_horizon_s": 10,
+  "sequence_student_horizon_s": 15,
+  "handoffs": {
+    "1": {
+      "sha256": "e092a152d0f692b0eeee5474b1aa8b5934b8eb28ce23e709dc92e19e039cfa89",
+      "scene_hash": "f912b46329f32a5e4ecc3c79328a2ea191ece5807036ee9e0e479924f181a90a",
+      "scheduled": 76,
+      "gated": 66,
+      "teacher_failure": 1,
+      "teacher_timeout": 9
+    },
+    "2": {
+      "sha256": "d7fa1aac8644c8a2c3d11726d8ca533ac5e0a737bf7bdcf091af65031c89996c",
+      "scene_hash": "642492217a119acf8ab33a0414cdf6506e5a4cee389f695ad7a86929c7cb1b70",
+      "scheduled": 76,
+      "gated": 68,
+      "teacher_failure": 0,
+      "teacher_timeout": 8
+    },
+    "3": {
+      "sha256": "a467569e0f4974d4b7d804569a1f4a13b3e3bf7103f3046ad062a8482d7593a2",
+      "scene_hash": "c7d88485180a4a7661542a3bec6da59f855b2f171052758f115cf0a42ed96374",
+      "scheduled": 76,
+      "gated": 70,
+      "teacher_failure": 2,
+      "teacher_timeout": 4
+    }
+  },
+  "raw_traces": {
+    "V1_1.npz": "1d7a827fbe021f70aa5d39ddf70272dd219cf68de8bc2b8770d48d78e91eef0f",
+    "V1H_1.npz": "3e49deeaeded4bf045c23b17b76f3e3e698cc04d000c87cca4e784da0cc63e16",
+    "V3_1.npz": "a956ff5150a97a21ecb5b01756c2b8ea61f33febd65ae7f3e371545a168264ce",
+    "V4_1.npz": "d8f87c5d86482e86de0dba6e41382139ac81e016cc572877e5ddc0deee5a6dc5",
+    "V1_2.npz": "4ebbae33b1aecf0c1a756a6632459ad0c42b460663395db2d658714c106459fc",
+    "V1H_2.npz": "595d278738bba2ce3d8a3f5f01885bf2c34f61ffc5c3d63d8ab2d015f465255d",
+    "V3_2.npz": "a810a29749e796bf3270952279213806ea8297d0814fc81f7ddd6a543b135c4c",
+    "V4_2.npz": "0f77fc6ee0699745502d3049cad84da2ebdb5a406e764bd7a53b440d1642a3d2",
+    "V1_3.npz": "49c752ca7e027b5cfaddb480a0f1dac444b20633e4850d935b709dc9ecb15ba3",
+    "V1H_3.npz": "269afff6a6509b6509ab57964f18768cbeb104a0e8031a6db0bd640f48089522",
+    "V3_3.npz": "2b105c25bfdae029618df1bdce61385ff9fbdf4edd29f253bbcb5b85601691d7",
+    "V4_3.npz": "1fce3a6eb44c3b2134f2234ff2fec00c99b75952d93f2c95bb0a92f533e06385"
+  },
+  "pairs_validated": true
+}
